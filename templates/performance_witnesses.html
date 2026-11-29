@@ -857,6 +857,34 @@
     .witness-qr .qr-container canvas + img[src=""] {
         display: none !important;
     }
+    .witness-qr-item.qr-only.has-video-badge {
+        gap: 3px;
+        padding: 4px;
+    }
+    .witness-qr-video-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        padding: 1px 6px;
+        border-radius: 4px;
+        background: #fff7ed;
+        border: 1px solid #fb923c;
+        color: #9a3412;
+        font-size: 9px;
+        font-weight: 700;
+        line-height: 1.3;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+    .witness-qr-video-badge:hover {
+        background: #ffedd5;
+        text-decoration: none;
+    }
+    .witness-qr-video-badge svg {
+        flex-shrink: 0;
+        display: block;
+    }
 
     /* ===== شارة ربط التقرير الشاهد وبطاقة التقرير المنسوخة أسفل الجدول ===== */
     .witness-report-ref {
@@ -2619,7 +2647,7 @@
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true">كشف المتابعة اليومي</div></td>
-                    <td class="col-evidence" style="width:35%;"><div class="witness-evidence-cell"></div></td>
+                    <td class="col-evidence" style="width:35%;" data-witness='{"images":[],"links":[{"url":"https://drive.google.com/file/d/1VS9RIaNK3aDpa9OSm4ujK5Ucg_xrLMb5/view?usp=drivesdk","hideLabel":true,"mediaType":"video"}],"hideLabels":true,"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"opposite","columns":"auto"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
             </tbody>
         </table>
@@ -2709,7 +2737,7 @@
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true">يوم المعلم (الاحتفاء بالمعلمات وتكريمهن)</div></td>
-                    <td class="col-evidence" style="width:35%;"><div class="witness-evidence-cell"></div></td>
+                    <td class="col-evidence" style="width:35%;" data-witness='{"images":[],"links":[{"url":"https://drive.google.com/file/d/1FOQSZTERnYH_YdJv2TkNmfIzOSaoL-2T/view?usp=drivesdk","hideLabel":true,"mediaType":"video"},{"url":"https://drive.google.com/file/d/1Jt83EhhQo1walbLzfTv6L8X3ENBoRkWl/view?usp=drivesdk","hideLabel":true,"mediaType":"video"}],"hideLabels":true,"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"opposite","columns":"auto"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true">أسبوع الفضاء العالمي</div></td>
@@ -3240,7 +3268,7 @@ function normalizeWitnessData(rawData) {
     const sizeNum = parseInt(d.imageSize, 10);
     return {
         images: Array.isArray(d.images) ? d.images : [],
-        links: Array.isArray(d.links) ? d.links.map(l => (l && typeof l === 'object' ? { ...l, hideLabel: Boolean(l.hideLabel) } : l)) : [],
+        links: Array.isArray(d.links) ? d.links.map(l => (l && typeof l === 'object' ? { ...l, hideLabel: Boolean(l.hideLabel), mediaType: l.mediaType === 'video' ? 'video' : '' } : l)) : [],
         hideLabels: Boolean(d.hideLabels),
         imageSize: Number.isFinite(sizeNum) && sizeNum >= 70 ? Math.min(620, sizeNum) : 160,
         imageSizeMode: d.imageSizeMode === 'full' ? 'full' : 'px',
@@ -3759,14 +3787,23 @@ function buildQrMarkup(data) {
         const safeUrl = escapeWitnessHtml(link.url || '');
         const safeTitle = escapeWitnessHtml(link.title || link.url || '');
         const hideLabel = Boolean(data.hideLabels || (link && link.hideLabel));
+        const isVideo = Boolean(link && (link.mediaType === 'video' || link.videoBadge));
+        const videoBadgeHtml = isVideo
+            ? `<a class="witness-qr-video-badge" href="${safeUrl}" target="_blank" rel="noopener noreferrer" title="مقطع فيديو">
+                <svg viewBox="0 0 16 16" width="10" height="10" fill="currentColor" aria-hidden="true"><path d="M2 3.5A1.5 1.5 0 0 1 3.5 2h9A1.5 1.5 0 0 1 14 3.5v9a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 12.5v-9zm4.5 2.2v4.6a.4.4 0 0 0 .61.34l3.7-2.3a.4.4 0 0 0 0-.68l-3.7-2.3a.4.4 0 0 0-.61.34z"/></svg>
+                <span>مقطع فيديو</span>
+            </a>`
+            : '';
         if (hideLabel) {
-            html += `<div class="witness-qr-item qr-only">
+            html += `<div class="witness-qr-item qr-only${isVideo ? ' has-video-badge' : ''}">
                 <div class="qr-container" data-url="${safeUrl}" data-qr-size="60" style="margin:0 auto;"></div>
+                ${videoBadgeHtml}
             </div>`;
         } else {
             html += `<div class="witness-qr-item">
                 <div class="qr-container" data-url="${safeUrl}" style="margin:2px auto;"></div>
                 <a class="witness-qr-label" href="${safeUrl}" target="_blank" rel="noopener noreferrer">${safeTitle}</a>
+                ${videoBadgeHtml}
             </div>`;
         }
     });
@@ -4048,7 +4085,7 @@ function addNewPage() {
 }
 
 /* ============ الحفظ والاسترجاع ============ */
-const DEFAULT_CONTENT_VERSION = '2026-11-29-v10';
+const DEFAULT_CONTENT_VERSION = '2026-11-29-v11';
 let hasUserEdited = false;
 let pendingConfirmCb = null;
 

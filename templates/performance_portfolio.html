@@ -1829,7 +1829,7 @@
                 <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true"></div></td>
                 <td class="col-empty check-cell" onclick="toggleCheck(this)"></td>
                 <td class="col-empty check-cell" onclick="toggleCheck(this)">✔</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:16px;">إطلاق مبادرات تعليمية</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:16px;">المشاركة في المبادرات التعليمية</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
             <tr>
@@ -1837,13 +1837,6 @@
                 <td class="col-empty check-cell" onclick="toggleCheck(this)"></td>
                 <td class="col-empty check-cell" onclick="toggleCheck(this)">✔</td>
                 <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:16px;">تنفيذ وتبادل الزيارات الصفية.</div></td>
-                <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
-            </tr>
-            <tr>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true"></div></td>
-                <td class="col-empty check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-empty check-cell" onclick="toggleCheck(this)">✔</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:16px;">المشاركة في تنفيذ مبادرة الانضباط المدرسي.</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
             <tr>
@@ -3992,9 +3985,9 @@ const MODEL_VERSION_KEYS = {
     primary: 'perf_form_version_v1',
     secondary: 'perf_form_branch_copy2_ver_v1'
 };
-const DEFAULT_CONTENT_VERSION = '2026-11-29-v7';
-const ACCEPTED_PRIMARY_VERSIONS = new Set(['2026-11-29-v7']);
-const ACCEPTED_CONTENT_VERSIONS = new Set(['2026-11-25-v2', '2026-11-27-v6', '2026-11-29-v7']);
+const DEFAULT_CONTENT_VERSION = '2026-11-29-v8';
+const ACCEPTED_PRIMARY_VERSIONS = new Set(['2026-11-29-v8']);
+const ACCEPTED_CONTENT_VERSIONS = new Set(['2026-11-25-v2', '2026-11-27-v6', '2026-11-29-v8']);
 let activePortfolioModel = 'primary';
 const defaultModelsHTML = { primary: '', secondary: '' };
 const draftModelsHTML = { primary: null, secondary: null };

@@ -156,6 +156,9 @@
         outline: none !important;
         pointer-events: none;
     }
+    body.print-preview-mode .witness-report-card input[type="checkbox"] {
+        pointer-events: none;
+    }
     .preview-bar .preview-title { font-weight: 900; color: #ffd166; margin-left: 8px; }
     .preview-bar button {
         background: #0d9488; color: #fff; border: none; padding: 7px 13px;
@@ -815,6 +818,324 @@
     }
     .witness-qr .qr-url {
         display: none !important;
+    }
+
+    /* ===== شارة ربط التقرير الشاهد وبطاقة التقرير المنسوخة أسفل الجدول ===== */
+    .witness-report-ref {
+        width: 100%;
+        background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+        border: 1.5px solid #f59e0b;
+        border-radius: 8px;
+        padding: 7px 10px;
+        text-align: center;
+        cursor: pointer;
+        transition: 0.2s;
+        box-shadow: 0 2px 6px rgba(180, 83, 9, 0.12);
+    }
+    .witness-report-ref:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(180, 83, 9, 0.2);
+    }
+    .witness-report-ref .wr-ref-badge {
+        font-size: 11px;
+        font-weight: 900;
+        color: #b45309;
+        margin-bottom: 2px;
+    }
+    .witness-report-ref .wr-ref-title {
+        font-size: 12px;
+        font-weight: 800;
+        color: #1f2937;
+        line-height: 1.4;
+    }
+
+    .witness-report-card {
+        margin-top: 18px;
+        padding: 18px 20px;
+        background: #ffffff;
+        border: 2px solid #f59e0b;
+        border-top: 5px solid #b45309;
+        border-radius: 12px;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+        page-break-inside: auto;
+        transition: box-shadow 0.3s ease;
+    }
+    .witness-report-card.wr-highlight {
+        box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.45), 0 6px 20px rgba(180, 83, 9, 0.2);
+    }
+    .wr-linked-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 7px 12px;
+        margin-bottom: 12px;
+        background: #faf5ff;
+        border: 1px dashed var(--purple);
+        border-radius: 8px;
+        font-size: 12.5px;
+        color: var(--dark);
+        font-weight: 800;
+    }
+    .wr-linked-header .wr-source-tag {
+        background: var(--purple);
+        color: #ffffff;
+        padding: 2px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 800;
+    }
+    .wr-report-title {
+        font-size: 18px;
+        font-weight: 800;
+        color: #ffffff;
+        padding: 12px 16px;
+        border-radius: 9px;
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+        page-break-after: avoid;
+    }
+    .wr-report-title.orange {
+        background: linear-gradient(135deg, #b45309 0%, #f59e0b 100%);
+    }
+    .wr-report-title .num {
+        background: #ffffff;
+        color: #111827;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 900;
+        font-size: 15px;
+        flex-shrink: 0;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+    .wr-info-table,
+    .wr-eval-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 10px 0 14px 0;
+        background: #ffffff;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.06);
+        page-break-inside: avoid;
+    }
+    .wr-info-table th {
+        width: 32%;
+        background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%);
+        color: #ffffff;
+        padding: 9px 12px;
+        text-align: right;
+        font-weight: 700;
+        font-size: 13.5px;
+        border: 1px solid #cbd5e1;
+    }
+    .wr-info-table td {
+        width: 68%;
+        padding: 9px 12px;
+        text-align: right;
+        font-size: 13.5px;
+        font-weight: 700;
+        color: #1f2937;
+        border: 1px solid #e5e7eb;
+    }
+    .wr-info-table tr:nth-child(even) td,
+    .wr-eval-table tr:nth-child(even) td {
+        background: #f9fafb;
+    }
+    .wr-percentage-box {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 12px;
+        background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+        border: 2px solid #22c55e;
+        border-radius: 999px;
+        font-weight: 800;
+        color: #166534;
+        font-size: 13px;
+    }
+    .wr-percentage-box .value {
+        background: #166534;
+        color: #ffffff;
+        padding: 2px 10px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: 800;
+    }
+    .wr-sub-heading {
+        display: block;
+        width: 100%;
+        font-size: 15px;
+        font-weight: 800;
+        margin: 14px 0 8px 0;
+        padding: 8px 14px;
+        border-radius: 6px;
+        page-break-after: avoid;
+    }
+    .wr-sub-heading.orange {
+        color: #b45309;
+        background: linear-gradient(90deg, #fef3c7 0%, #fffbeb 100%);
+        border-right: 5px solid #f59e0b;
+    }
+    .wr-sub-heading.green {
+        color: #166534;
+        background: linear-gradient(90deg, #dcfce7 0%, #f0fdf4 100%);
+        border-right: 5px solid #22c55e;
+    }
+    .wr-goals-list,
+    .wr-pros-list,
+    .wr-cons-list {
+        list-style: none;
+        padding: 0;
+        margin: 8px 0 12px 0;
+        page-break-inside: avoid;
+    }
+    .wr-goals-list li,
+    .wr-pros-list li,
+    .wr-cons-list li {
+        padding: 8px 40px 8px 12px;
+        margin: 6px 0;
+        background: #ffffff;
+        border-radius: 7px;
+        position: relative;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+        border: 1px solid #e5e7eb;
+        border-right: 4px solid #3b82f6;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.65;
+        color: #1f2937;
+        text-align: right;
+    }
+    .wr-goals-list li::before {
+        content: '✓';
+        position: absolute;
+        right: 10px;
+        top: 9px;
+        background: #166534;
+        color: #ffffff;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 800;
+    }
+    .wr-pros-list li { border-right-color: #22c55e; }
+    .wr-pros-list li::before {
+        content: '👍';
+        position: absolute;
+        right: 10px;
+        top: 9px;
+        width: 22px;
+        height: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+    }
+    .wr-cons-list li { border-right-color: #f59e0b; }
+    .wr-cons-list li::before {
+        content: '💡';
+        position: absolute;
+        right: 10px;
+        top: 9px;
+        width: 22px;
+        height: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+    }
+    .wr-narrative {
+        padding: 11px 14px;
+        border-radius: 8px;
+        margin: 8px 0;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.75;
+        color: #1f2937;
+        text-align: justify;
+    }
+    .wr-narrative.orange {
+        background: #fffbeb;
+        border-right: 4px solid #f59e0b;
+    }
+    .wr-narrative.blue {
+        background: #e0f2fe;
+        border-right: 4px solid #3b82f6;
+    }
+    .wr-eval-table th {
+        background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%);
+        color: #ffffff;
+        padding: 9px 10px;
+        text-align: center;
+        font-weight: 700;
+        font-size: 13px;
+        border: 1px solid #cbd5e1;
+    }
+    .wr-eval-table td {
+        padding: 8px 10px;
+        text-align: center;
+        font-size: 13px;
+        font-weight: 700;
+        color: #1f2937;
+        border: 1px solid #e5e7eb;
+    }
+    .wr-eval-table td:first-child {
+        text-align: right;
+        background: #f0fdfa;
+    }
+    .wr-eval-table input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        accent-color: #16a34a;
+    }
+    .wr-signatures {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 2px dashed #cbd5e1;
+        page-break-inside: avoid;
+    }
+    .wr-signature-box {
+        text-align: center;
+        padding: 12px;
+        background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+        border-radius: 8px;
+        border: 1.5px solid #e5e7eb;
+    }
+    .wr-signature-box .label {
+        font-weight: 800;
+        color: #1e3a8a;
+        margin-bottom: 5px;
+        font-size: 13px;
+    }
+    .wr-signature-box .name {
+        font-size: 13.5px;
+        color: #111827;
+        margin: 5px 0;
+        font-weight: 800;
+    }
+    .wr-signature-box .line {
+        margin-top: 18px;
+        border-top: 2px dotted #9ca3af;
+        padding-top: 5px;
+        color: #6b7280;
+        font-size: 11.5px;
     }
 
     /* ===== نافذة الشواهد المنبثقة ===== */
@@ -1680,7 +2001,7 @@
 </div>
 
 <!-- ================= صفحة 10: التفاعل مع المجتمع المهني ================= -->
-<div class="page">
+<div class="page has-overflow-witness">
     <div class="witness-page">
         <div class="witness-title">٢- التفاعل مع المجتمع المهني</div>
         <div class="witness-weight">الوزن النسبي: ١٠٪</div>
@@ -1706,7 +2027,7 @@
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true">المشاركة في المبادرات التعليمية</div></td>
-                    <td class="col-evidence" style="width:35%;"><div class="witness-evidence-cell"></div></td>
+                    <td class="col-evidence" style="width:35%;" data-witness='{"images":[],"links":[],"reportRef":{"targetId":"witness-report-discipline-initiative","title":"تقرير تنفيذ مبادرة الانضباط المدرسي","badge":"شاهد مرفق أسفل الجدول"}}'><div class="witness-evidence-cell"></div></td>
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true">الالتحاق ببرامج تدريبية حديثة</div></td>
@@ -1722,6 +2043,71 @@
                 </tr>
             </tbody>
         </table>
+
+        <!-- شاهد فقرة المشاركة في المبادرات التعليمية (منقول من ملف التقارير والبرامج التربوية - تقرير 18) -->
+        <div id="witness-report-discipline-initiative" class="witness-report-card">
+            <div class="wr-linked-header">
+                <span>📌 شاهد فقرة: <strong class="editable-area" contenteditable="true">المشاركة في المبادرات التعليمية</strong></span>
+                <span class="wr-source-tag">منقول من ملف التقارير والبرامج التربوية</span>
+            </div>
+            <div class="wr-report-title orange">
+                <div class="num">18</div>
+                <div class="editable-area" contenteditable="true">تقرير تنفيذ مبادرة الانضباط المدرسي</div>
+            </div>
+            <table class="wr-info-table">
+                <tbody>
+                    <tr><th>اسم المبادرة</th><td class="editable-area" contenteditable="true">مبادرة الانضباط المدرسي</td></tr>
+                    <tr><th>فترة التنفيذ</th><td class="editable-area" contenteditable="true">من تاريخ ٧ / ١١ / ٢٠٢٦ ولمدة أسبوعين</td></tr>
+                    <tr><th>فريق العمل المنفذ</th><td class="editable-area" contenteditable="true">المدير، الوكيل، الموجه الطلابي، كادر المدرسة، مجلس الطلاب</td></tr>
+                    <tr><th>الهدف العام</th><td class="editable-area" contenteditable="true">تعزيز الانضباط المدرسي وبناء بيئة تعليمية محفزة ومستقرة</td></tr>
+                    <tr><th>نسبة تحقق الهدف</th><td><span class="wr-percentage-box">✅ <span class="value editable-area" contenteditable="true">100%</span></span></td></tr>
+                </tbody>
+            </table>
+            <div class="wr-sub-heading orange editable-area" contenteditable="true">🎯 الأهـــــــــــداف</div>
+            <ul class="wr-goals-list">
+                <li class="editable-area editable-block" contenteditable="true">تعزيز قيم الانضباط والالتزام بالمواعيد المدرسية لدى الطلاب والطالبات</li>
+                <li class="editable-area editable-block" contenteditable="true">تكامل الجهود بين الكادر التعليمي والإداري والأسر لدعم الانضباط المدرسي</li>
+                <li class="editable-area editable-block" contenteditable="true">تفعيل المجالس الطلابية لتكون شريكاً فاعلاً في غرس السلوك الإيجابي</li>
+                <li class="editable-area editable-block" contenteditable="true">تقدير وتكريم الفصول الأكثر التزاماً والمعلمين المتميزين في تعزيز الانضباط</li>
+            </ul>
+            <div class="wr-sub-heading orange editable-area" contenteditable="true">📝 ما تم تنفيذه</div>
+            <p class="wr-narrative orange editable-area editable-block" contenteditable="true">
+                تم تنفيذ هذه المبادرة ككادر تعليمي متكامل في المدرسة، حيث تضمنت توزيع الأدوار والمسؤوليات على فريق العمل (المدير، الوكيل، الموجه الطلابي، كادر المدرسة، ومجلس الطلاب) لضمان تكامل الجهود. وشملت المبادرة تعزيز التواصل بين المدرسة والأسرة لدعم الانضباط، وتفعيل المجالس الطلابية، وتخصيص شعار لفظي مميز يعزز القيمة، بالإضافة إلى تكريم الفصول الأكثر التزاماً والمعلمين المتميزين في تعزيز الانضباط المدرسي. وكانت الفترة من تاريخ ٧/١١/٢٠٢٦ ولمدة أسبوعين.
+            </p>
+            <div class="wr-sub-heading orange editable-area" contenteditable="true">📝 تقرير تنفيذ فرصة تطوعية</div>
+            <p class="wr-narrative blue editable-area editable-block" contenteditable="true">
+                في إطار حرص المعلمة على تفعيل المسؤولية المجتمعية والتحول الرقمي، قامت بتصميم وإطلاق فرصة تطوعية رقمية (عن بُعد) بعنوان "وعي رقمي"؛ وتهدف إلى تصميم منشورات ومقاطع فيديو توعوية قصيرة لتوعية الطالبات وأولياء الأمور بأهمية المواطنة الرقمية والاستخدام الآمن للإنترنت، وحماية الطالبات من المخاطر الإلكترونية. وقد لاقت هذه الفرصة تفاعلاً إيجابياً وموافقة من قبل أولياء الأمور، مما يعكس الشراكة الفاعلة بين المدرسة والأسرة. (من 15/11 إلى 19/11).
+            </p>
+            <div class="wr-sub-heading orange editable-area" contenteditable="true">📋 عناصر التقييم المناسبة للمبادرة</div>
+            <table class="wr-eval-table">
+                <thead><tr><th>عنصر التقييم</th><th>متحقق</th><th>متحقق جزئياً</th><th>غير متحقق</th></tr></thead>
+                <tbody>
+                    <tr><td class="editable-area" contenteditable="true">توزيع الأدوار والمسؤوليات بوضوح على فريق العمل</td><td class="check-cell"><input type="checkbox" checked="checked"></td><td class="check-cell"><input type="checkbox"></td><td class="check-cell"><input type="checkbox"></td></tr>
+                    <tr><td class="editable-area" contenteditable="true">فعالية الشراكة والتواصل المستمر مع الأسرة</td><td class="check-cell"><input type="checkbox" checked="checked"></td><td class="check-cell"><input type="checkbox"></td><td class="check-cell"><input type="checkbox"></td></tr>
+                    <tr><td class="editable-area" contenteditable="true">تفعيل المجالس الطلابية بفاعلية داخل المدرسة</td><td class="check-cell"><input type="checkbox" checked="checked"></td><td class="check-cell"><input type="checkbox"></td><td class="check-cell"><input type="checkbox"></td></tr>
+                    <tr><td class="editable-area" contenteditable="true">نجاح تخصيص الشعار اللفظي المميز لتعزيز الانضباط</td><td class="check-cell"><input type="checkbox" checked="checked"></td><td class="check-cell"><input type="checkbox"></td><td class="check-cell"><input type="checkbox"></td></tr>
+                    <tr><td class="editable-area" contenteditable="true">تحقيق الأثر الملموس في التزام الفصول الدراسية</td><td class="check-cell"><input type="checkbox" checked="checked"></td><td class="check-cell"><input type="checkbox"></td><td class="check-cell"><input type="checkbox"></td></tr>
+                    <tr><td class="editable-area" contenteditable="true">تكريم الفصول والمعلمين المتميزين في الوقت المحدد</td><td class="check-cell"><input type="checkbox" checked="checked"></td><td class="check-cell"><input type="checkbox"></td><td class="check-cell"><input type="checkbox"></td></tr>
+                </tbody>
+            </table>
+            <div class="wr-sub-heading green editable-area" contenteditable="true">👍 الإيجابيات</div>
+            <ul class="wr-pros-list">
+                <li class="editable-area editable-block" contenteditable="true">تكاتف جهود الكادر الإداري والتعليمي والطلاب لتحقيق أهداف المبادرة</li>
+                <li class="editable-area editable-block" contenteditable="true">ارتفاع ملحوظ في نسبة الانضباط المدرسي وحضور الطلاب بانتظام</li>
+                <li class="editable-area editable-block" contenteditable="true">تعزيز الشراكة الإيجابية والفعالة مع أولياء الأمور</li>
+                <li class="editable-area editable-block" contenteditable="true">نشر ثقافة التحفيز والتقدير للفصول والمعلمين المتميزين</li>
+            </ul>
+            <div class="wr-sub-heading orange editable-area" contenteditable="true">💡 التوصيات</div>
+            <ul class="wr-cons-list">
+                <li class="editable-area editable-block" contenteditable="true">استمرار تفعيل الشعار اللفظي وبرامج الانضباط طوال العام الدراسي</li>
+                <li class="editable-area editable-block" contenteditable="true">تنفيذ حملات تحفيزية دورية لتكريم الطلاب الملتزمين</li>
+                <li class="editable-area editable-block" contenteditable="true">تعزيز دور المجالس الطلابية في نشر الوعي السلوكي بشكل مستمر</li>
+            </ul>
+            <div class="wr-signatures">
+                <div class="wr-signature-box"><div class="label">معلم/ة المادة</div><div class="name editable-area" contenteditable="true">أ/ أسماء ياسين الخيري</div><div class="line">التوقيع</div></div>
+                <div class="wr-signature-box"><div class="label">مدير/ة المدرسة</div><div class="name editable-area" contenteditable="true">أ. البتول ال دويس</div><div class="line">التوقيع</div></div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -2219,7 +2605,12 @@ function normalizeWitnessData(rawData) {
         imageSizeMode: d.imageSizeMode === 'full' ? 'full' : 'px',
         imageFit: d.imageFit === 'cover' ? 'cover' : 'contain',
         placement: ['opposite', 'below', 'full-row'].includes(d.placement) ? d.placement : 'opposite',
-        columns: [1, 2, 3].includes(Number(d.columns)) ? Number(d.columns) : 'auto'
+        columns: [1, 2, 3].includes(Number(d.columns)) ? Number(d.columns) : 'auto',
+        reportRef: (d.reportRef && typeof d.reportRef === 'object' && d.reportRef.title) ? {
+            targetId: String(d.reportRef.targetId || ''),
+            title: String(d.reportRef.title || ''),
+            badge: String(d.reportRef.badge || 'شاهد مرفق أسفل الجدول')
+        } : null
     };
 }
 
@@ -2662,10 +3053,12 @@ function saveWitness() {
     if (pendingUrl) {
         addLink();
     }
+    const existing = getWitnessData(currentWitnessCell);
     const data = normalizeWitnessData({
         images: currentImages,
         links: currentLinks,
-        ...currentWitnessSettings
+        ...currentWitnessSettings,
+        reportRef: existing.reportRef || null
     });
     currentWitnessCell.dataset.witness = JSON.stringify(data);
     renderWitnessCell(currentWitnessCell);
@@ -2802,9 +3195,32 @@ function removeImageFromWitness(btn, idx) {
 }
 
 function updatePageOverflowFlag(el) {
-    const page = el ? el.closest('.page') : null;
+    const page = el ? (el.classList && el.classList.contains('page') ? el : el.closest('.page')) : null;
     if (!page) return;
-    page.classList.toggle('has-overflow-witness', page.scrollHeight > 1130);
+    page.classList.toggle('has-overflow-witness', page.scrollHeight > 1130 || Boolean(page.querySelector('.witness-report-card')));
+}
+
+function updateAllPagesOverflowFlags() {
+    document.querySelectorAll('#pagesWrap > .page').forEach(page => updatePageOverflowFlag(page));
+}
+
+function buildReportRefMarkup(data) {
+    if (!data.reportRef || !data.reportRef.title) return '';
+    const safeId = escapeWitnessHtml(data.reportRef.targetId || '');
+    const safeTitle = escapeWitnessHtml(data.reportRef.title || '');
+    const safeBadge = escapeWitnessHtml(data.reportRef.badge || 'شاهد مرفق أسفل الجدول');
+    return `<div class="witness-report-ref" ${safeId ? `onclick="scrollToWitnessReport('${safeId}')"` : ''} title="الانتقال إلى التقرير الشاهد أسفل الجدول">
+        <div class="wr-ref-badge">📄 ${safeBadge}</div>
+        <div class="wr-ref-title">${safeTitle} ⬇️</div>
+    </div>`;
+}
+
+function scrollToWitnessReport(targetId) {
+    const el = document.getElementById(targetId);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el.classList.add('wr-highlight');
+    setTimeout(() => el.classList.remove('wr-highlight'), 1800);
 }
 
 function renderWitnessCell(cell) {
@@ -2812,6 +3228,7 @@ function renderWitnessCell(cell) {
     const data = getWitnessData(cell);
     const hasImages = data.images && data.images.length > 0;
     const hasLinks = data.links && data.links.length > 0;
+    const hasReportRef = Boolean(data.reportRef && data.reportRef.title);
     const tr = cell.closest('tr');
     const witnessTd = tr ? tr.querySelector('td.col-witness') : null;
     let subTr = null;
@@ -2827,6 +3244,10 @@ function renderWitnessCell(cell) {
     html += `<div class="witness-actions edit-only">
         <button type="button" onclick="openWitnessModal(this.closest('td'))" title="إضافة/تعديل الشواهد">📎</button>
     </div>`;
+
+    if (hasReportRef) {
+        html += buildReportRefMarkup(data);
+    }
 
     if (hasImages || hasLinks) {
         if (data.placement === 'opposite') {
@@ -2872,7 +3293,7 @@ function renderWitnessCell(cell) {
                 html += buildQrMarkup(data);
             }
         }
-    } else {
+    } else if (!hasReportRef) {
         html += '<span style="font-size:11px;color:#999;" class="edit-only">اضغط 📎 لإضافة شاهد</span>';
     }
 
@@ -2929,6 +3350,7 @@ function initWitnessCells() {
             renderWitnessCell(td);
         }
     });
+    updateAllPagesOverflowFlags();
 }
 
 /* ============ إضافة صفحة جديدة ============ */
@@ -2950,7 +3372,7 @@ function addNewPage() {
 }
 
 /* ============ الحفظ والاسترجاع ============ */
-const DEFAULT_CONTENT_VERSION = '2026-11-29-v3';
+const DEFAULT_CONTENT_VERSION = '2026-11-29-v4';
 let hasUserEdited = false;
 let pendingConfirmCb = null;
 
@@ -3046,6 +3468,7 @@ function renderAllWitnesses(force = false) {
         }
         renderWitnessCell(cell);
     });
+    updateAllPagesOverflowFlags();
 }
 
 /* ============ معاينة قبل الطباعة ============ */
@@ -3159,6 +3582,14 @@ async function exportHTML() {
                 }
             `,
             onAfterClone: (clone) => {
+                const srcChecks = Array.from(pagesWrap.querySelectorAll('input[type="checkbox"]'));
+                const dstChecks = Array.from(clone.querySelectorAll('input[type="checkbox"]'));
+                srcChecks.forEach((srcCb, idx) => {
+                    const dstCb = dstChecks[idx];
+                    if (!dstCb) return;
+                    if (srcCb.checked) dstCb.setAttribute('checked', 'checked');
+                    else dstCb.removeAttribute('checked');
+                });
                 clone.querySelectorAll('.page').forEach(p => {
                     p.style.transform = '';
                     p.style.marginBottom = '';
@@ -3179,8 +3610,16 @@ function buildWitnessesParentPrintPayload() {
     const pagesWrap = document.getElementById('pagesWrap');
     if (!pagesWrap) return { stylesHtml: styleTags, bodyHtml: '' };
     const srcCanvases = Array.from(pagesWrap.querySelectorAll('.witness-qr canvas'));
+    const srcChecks = Array.from(pagesWrap.querySelectorAll('input[type="checkbox"]'));
     const clone = pagesWrap.cloneNode(true);
     const dstCanvases = Array.from(clone.querySelectorAll('.witness-qr canvas'));
+    const dstChecks = Array.from(clone.querySelectorAll('input[type="checkbox"]'));
+    srcChecks.forEach((srcCb, idx) => {
+        const dstCb = dstChecks[idx];
+        if (!dstCb) return;
+        if (srcCb.checked) dstCb.setAttribute('checked', 'checked');
+        else dstCb.removeAttribute('checked');
+    });
     srcCanvases.forEach((srcCanvas, idx) => {
         const dstCanvas = dstCanvases[idx];
         if (!dstCanvas || !dstCanvas.parentNode) return;
@@ -4087,6 +4526,8 @@ function applyCanvaTemplateToContent(tpl, openPreview = true) {
             .witness-table td, .eval-table-page td { border-color: ${p}88 !important; }
             .eval-table-page td:first-child, .cv-skill-tag { background: ${softTint} !important; color: ${p} !important; }
             .witness-weight, .cv-section-title, .toc-list li .page-num { color: ${p} !important; }
+            .wr-linked-header { border-color: ${p} !important; background: ${softTint} !important; color: ${s} !important; }
+            .wr-linked-header .wr-source-tag { background: ${p} !important; color: #ffffff !important; }
         `;
     }
 

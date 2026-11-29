@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="/static/js/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="/static/js/edu_html_exporter.js"></script>
@@ -66,6 +66,11 @@
         page-break-after: always; display: flex; flex-direction: column;
         margin: 0 auto 20px auto;
     }
+    .page.has-overflow-witness {
+        height: auto !important;
+        min-height: 297mm !important;
+        overflow: visible !important;
+    }
     @media print {
         .toolbar, .preview-bar, .preview-page-badge, .pdf-overlay, .pdf-ready-banner, .img-lightbox, .canva-hub-modal, .cropper-modal { display: none !important; }
         html, body {
@@ -97,6 +102,7 @@
         .witness-thumbnails { display: flex !important; }
         .witness-thumb .remove-thumb { display: none !important; }
         .witness-qr { display: block !important; }
+        .witness-below-container .witness-qr, .witness-subrow .witness-qr { display: grid !important; }
         .witness-info .link-count { display: none !important; }
         .page.has-overflow-witness { height: auto !important; min-height: 297mm !important; overflow: visible !important; }
     }
@@ -141,6 +147,8 @@
     body.print-preview-mode .witness-thumbnails { display: flex !important; }
     body.print-preview-mode .page.has-overflow-witness { height: auto !important; min-height: 1123px !important; overflow: visible !important; }
     body.print-preview-mode .witness-qr { display: block !important; }
+    body.print-preview-mode .witness-below-container .witness-qr,
+    body.print-preview-mode .witness-subrow .witness-qr { display: grid !important; }
     body.print-preview-mode .editable-area,
     body.print-preview-mode .cell-content {
         background: transparent !important;
@@ -199,8 +207,11 @@
     body.pdf-exporting .witness-qr .qr-url,
     body.pdf-exporting .preview-page-badge { display: none !important; }
     body.pdf-exporting * { animation: none !important; transition: none !important; backdrop-filter: none !important; }
+    body.pdf-exporting .page.has-overflow-witness { height: auto !important; min-height: 1123px !important; overflow: visible !important; }
     body.pdf-exporting .witness-thumbnails { display: flex !important; }
     body.pdf-exporting .witness-qr { display: block !important; }
+    body.pdf-exporting .witness-below-container .witness-qr,
+    body.pdf-exporting .witness-subrow .witness-qr { display: grid !important; }
     body.pdf-exporting .editable-area,
     body.pdf-exporting .cell-content { background: transparent !important; box-shadow: none !important; outline: none !important; }
 
@@ -767,6 +778,36 @@
     }
     .witness-qr {
         display: block; margin-top: 5px;
+    }
+    .witness-below-container .witness-qr,
+    .witness-subrow .witness-qr {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 8px;
+        width: 100%;
+    }
+    .witness-qr-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        padding: 6px 4px;
+        border: 1px solid rgba(139, 124, 181, 0.35);
+        border-radius: 6px;
+        background: #faf9ff;
+        text-align: center;
+    }
+    .witness-qr-label {
+        font-size: 10.5px;
+        font-weight: 700;
+        color: var(--dark);
+        text-decoration: none;
+        line-height: 1.3;
+        word-break: break-word;
+    }
+    .witness-qr-label:hover {
+        text-decoration: underline;
     }
     .witness-qr canvas, .witness-qr img {
         width: 68px !important; height: 68px !important;
@@ -1627,11 +1668,11 @@
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true">المشاركة في الإشراف والمناسبات وحصص الانتظار</div></td>
-                    <td class="col-evidence" style="width:35%;"><div class="witness-evidence-cell"></div></td>
+                    <td class="col-evidence" style="width:35%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261102-WA0010.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261102-WA0016.jpg","/assets/aistudio/IMG-20261102-WA0038_d979d12d.jpg","/assets/aistudio/IMG-20261102-WA0030_654f2211.jpg"],"links":[],"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"below","columns":2}'><div class="witness-evidence-cell"></div></td>
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true">إعداد ومتابعة الدروس والواجبات والاختبارات</div></td>
-                    <td class="col-evidence" style="width:35%;"><div class="witness-evidence-cell"></div></td>
+                    <td class="col-evidence" style="width:35%;" data-witness='{"images":[],"links":[{"url":"https://docs.google.com/presentation/d/1urZ5OA8cZr9CQcKG9Y1l-N0jIbkqMeVW/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"سجل متابعة الدروس والواجبات (1)"},{"url":"https://docs.google.com/presentation/d/1YG0Nl8hhYIpEgrSyTZtDUR7_aU2uJbWc/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"سجل متابعة الدروس والواجبات (2)"},{"url":"https://docs.google.com/presentation/d/1MoWvI2PdqnNCuckDuhd2mayFEg91huJ3/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"سجل متابعة الدروس والواجبات (3)"},{"url":"https://docs.google.com/presentation/d/1lpdljaVELsj-Bv_pYfhQmHbNxP0HL7jb/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"سجل متابعة الدروس والواجبات (4)"},{"url":"https://docs.google.com/presentation/d/1wh2topSLeiW8tR3CJwhk-kxznMw8zNjy/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"سجل متابعة الدروس والواجبات (5)"},{"url":"https://docs.google.com/presentation/d/1h64P41jtkobKZuW35_QayEL2cOuDMVOE/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"سجل متابعة الدروس والواجبات (6)"}],"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"below","columns":"auto"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
             </tbody>
         </table>
@@ -1733,7 +1774,7 @@
             <tbody>
                 <tr>
                     <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true">تقرير تنفيذ استراتيجية تعليمية</div></td>
-                    <td class="col-evidence" style="width:35%;"><div class="witness-evidence-cell"></div></td>
+                    <td class="col-evidence" style="width:35%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261112-WA0001.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261111-WA0026.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261115-WA0004.jpg"],"links":[],"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"below","columns":3}'><div class="witness-evidence-cell"></div></td>
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true">شهادة شكر حول تفعيل الاستراتيجية</div></td>
@@ -1801,7 +1842,7 @@
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true">إعداد الدروس اليومية</div></td>
-                    <td class="col-evidence" style="width:35%;"><div class="witness-evidence-cell"></div></td>
+                    <td class="col-evidence" style="width:35%;" data-witness='{"images":[],"links":[{"url":"https://docs.google.com/presentation/d/1J6RL6EC7cL3nd6XkrhZcmE_-5r0mvWck/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"تحضير درس إلكتروني - مدرستي (1)"},{"url":"https://docs.google.com/presentation/d/1IHOfEw-GmV5fszZ4C9UdcyGMaiOhwxPG/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"تحضير درس إلكتروني - مدرستي (2)"},{"url":"https://docs.google.com/presentation/d/1aZFYA91iR0NtLagjrH6Bbvh-A8SW1qRT/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"تحضير درس إلكتروني - مدرستي (3)"},{"url":"https://docs.google.com/presentation/d/1wXcEF1c-yc7R0mqLQsrZ2hSkvSjhwpBe/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"تحضير درس إلكتروني - مدرستي (4)"},{"url":"https://docs.google.com/presentation/d/1B3qsK4laaEgFJgLzRtNnJBpMBLbEF9En/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"تحضير درس إلكتروني - مدرستي (5)"},{"url":"https://docs.google.com/presentation/d/1l6FNnO0XLG1gSBtiu4BFAjI1nidsZv2m/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"تحضير درس إلكتروني - مدرستي (6)"}],"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"below","columns":"auto"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true">نماذج من الواجبات والاختبارات</div></td>
@@ -1827,11 +1868,11 @@
             <tbody>
                 <tr>
                     <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true">صور من التقنية في التعليم</div></td>
-                    <td class="col-evidence" style="width:35%;"><div class="witness-evidence-cell"></div></td>
+                    <td class="col-evidence" style="width:35%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261102-WA0007.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261102-WA0047.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261102-WA0049.jpg"],"links":[],"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"below","columns":3}'><div class="witness-evidence-cell"></div></td>
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true">نماذج من عروض الدروس</div></td>
-                    <td class="col-evidence" style="width:35%;"><div class="witness-evidence-cell"></div></td>
+                    <td class="col-evidence" style="width:35%;" data-witness='{"images":[],"links":[{"url":"https://docs.google.com/presentation/d/1VSU1NNNZhi-RZ3wC5pEBfSABHFFPKQ6l/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"عرض درس تفاعلي (1)"},{"url":"https://docs.google.com/presentation/d/1Q9-AoCIragV-UwhVR1Yw-kMohA767d2e/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"عرض درس تفاعلي (2)"},{"url":"https://docs.google.com/presentation/d/1nt09_P4Ny9VP0yC2dsPeQrCo40Y7MAGw/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"عرض درس تفاعلي (3)"},{"url":"https://docs.google.com/presentation/d/1AuSZvLgK6rzmyIiz1MhRakSTJLUsyrKg/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"عرض درس تفاعلي (4)"},{"url":"https://docs.google.com/presentation/d/1fUnpuCSbtwSnmDZKncSFssmhCh0AHxqx/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"عرض درس تفاعلي (5)"},{"url":"https://docs.google.com/presentation/d/1cljTfRLDamYr8ZD-XLMaiyNli0Y3ev6e/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"عرض درس تفاعلي (6)"}],"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"below","columns":"auto"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true">صور من الوسائل التعليمية</div></td>
@@ -2027,7 +2068,7 @@
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true">استراتيجية العصف الذهني</div></td>
-                    <td class="col-evidence" style="width:35%;"><div class="witness-evidence-cell"></div></td>
+                    <td class="col-evidence" style="width:35%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261111-WA0026.jpg"],"links":[],"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"below","columns":1}'><div class="witness-evidence-cell"></div></td>
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true">استراتيجية التعلم النشط</div></td>
@@ -2633,6 +2674,15 @@ function saveWitness() {
     setStatus('✅ تم حفظ الشواهد وإعدادات العرض');
 }
 
+function escapeWitnessHtml(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 function buildThumbnailsMarkup(cell, data) {
     if (!data.images || !data.images.length) return '';
     const isFull = data.imageSizeMode === 'full';
@@ -2653,9 +2703,26 @@ function buildThumbnailsMarkup(cell, data) {
         const finalWidth = (data.columns === 2 || data.columns === 3) && !isFull
             ? `min(${data.imageSize}px, 100%)`
             : thumbWidth;
+        const corsAttr = /^https?:\/\//i.test(img) ? ' crossorigin="anonymous"' : '';
+        const safeSrc = escapeWitnessHtml(img);
         html += `<div class="witness-thumb${fitClass}" style="width:${finalWidth};" onclick="viewImage(this.querySelector('img').src)">
-            <img src="${img}" alt="شاهد">
+            <img src="${safeSrc}"${corsAttr} alt="شاهد">
             <button type="button" class="remove-thumb edit-only" onclick="event.stopPropagation();removeImageFromWitness(this, ${idx})" title="حذف الصورة">✕</button>
+        </div>`;
+    });
+    html += '</div>';
+    return html;
+}
+
+function buildQrMarkup(data) {
+    if (!data.links || !data.links.length) return '';
+    let html = '<div class="witness-qr">';
+    data.links.forEach((link) => {
+        const safeUrl = escapeWitnessHtml(link.url || '');
+        const safeTitle = escapeWitnessHtml(link.title || link.url || '');
+        html += `<div class="witness-qr-item">
+            <div class="qr-container" data-url="${safeUrl}" style="margin:2px auto;"></div>
+            <a class="witness-qr-label" href="${safeUrl}" target="_blank" rel="noopener noreferrer">${safeTitle}</a>
         </div>`;
     });
     html += '</div>';
@@ -2747,6 +2814,7 @@ function renderWitnessCell(cell) {
     const hasLinks = data.links && data.links.length > 0;
     const tr = cell.closest('tr');
     const witnessTd = tr ? tr.querySelector('td.col-witness') : null;
+    let subTr = null;
 
     if (witnessTd) {
         witnessTd.querySelectorAll('.witness-below-container').forEach(el => el.remove());
@@ -2760,42 +2828,51 @@ function renderWitnessCell(cell) {
         <button type="button" onclick="openWitnessModal(this.closest('td'))" title="إضافة/تعديل الشواهد">📎</button>
     </div>`;
 
-    if (hasImages && data.placement === 'opposite') {
-        html += buildThumbnailsMarkup(cell, data);
-        html += buildQuickControlsMarkup(data);
-    } else if (hasImages && data.placement === 'below') {
-        html += `<span class="witness-below-hint edit-only">⬇️ معروض تحت اسم العنصر</span>`;
-        html += buildQuickControlsMarkup(data);
-        if (witnessTd) {
-            const belowDiv = document.createElement('div');
-            belowDiv.className = 'witness-below-container';
-            belowDiv.innerHTML = buildThumbnailsMarkup(cell, data) + buildQuickControlsMarkup(data);
-            witnessTd.appendChild(belowDiv);
+    if (hasImages || hasLinks) {
+        if (data.placement === 'opposite') {
+            if (hasImages) {
+                html += buildThumbnailsMarkup(cell, data);
+                html += buildQuickControlsMarkup(data);
+            }
+            if (hasLinks) {
+                html += buildQrMarkup(data);
+            }
+        } else if (data.placement === 'below') {
+            html += `<span class="witness-below-hint edit-only">⬇️ معروض تحت اسم العنصر</span>`;
+            if (hasImages) {
+                html += buildQuickControlsMarkup(data);
+            }
+            if (witnessTd) {
+                const belowDiv = document.createElement('div');
+                belowDiv.className = 'witness-below-container';
+                belowDiv.innerHTML =
+                    (hasImages ? buildThumbnailsMarkup(cell, data) + buildQuickControlsMarkup(data) : '') +
+                    (hasLinks ? buildQrMarkup(data) : '');
+                witnessTd.appendChild(belowDiv);
+            } else if (hasLinks) {
+                html += buildQrMarkup(data);
+            }
+        } else if (data.placement === 'full-row') {
+            html += `<span class="witness-below-hint edit-only">⬛ معروض أسفل الصف بعرض الجدول</span>`;
+            if (hasImages) {
+                html += buildQuickControlsMarkup(data);
+            }
+            if (tr && tr.parentNode) {
+                subTr = document.createElement('tr');
+                subTr.className = 'witness-subrow';
+                const subTd = document.createElement('td');
+                subTd.colSpan = 2;
+                subTd.className = 'witness-subrow-cell';
+                subTd.innerHTML =
+                    (hasImages ? buildThumbnailsMarkup(cell, data) + buildQuickControlsMarkup(data) : '') +
+                    (hasLinks ? buildQrMarkup(data) : '');
+                subTr.appendChild(subTd);
+                tr.parentNode.insertBefore(subTr, tr.nextSibling);
+            } else if (hasLinks) {
+                html += buildQrMarkup(data);
+            }
         }
-    } else if (hasImages && data.placement === 'full-row') {
-        html += `<span class="witness-below-hint edit-only">⬛ معروض أسفل الصف بعرض الجدول</span>`;
-        html += buildQuickControlsMarkup(data);
-        if (tr && tr.parentNode) {
-            const subTr = document.createElement('tr');
-            subTr.className = 'witness-subrow';
-            const subTd = document.createElement('td');
-            subTd.colSpan = 2;
-            subTd.className = 'witness-subrow-cell';
-            subTd.innerHTML = buildThumbnailsMarkup(cell, data) + buildQuickControlsMarkup(data);
-            subTr.appendChild(subTd);
-            tr.parentNode.insertBefore(subTr, tr.nextSibling);
-        }
-    }
-
-    if (hasLinks) {
-        html += '<div class="witness-qr">';
-        data.links.forEach((link) => {
-            html += `<div class="qr-container" data-url="${link.url}" style="margin:3px auto;"></div>`;
-        });
-        html += '</div>';
-    }
-
-    if (!hasImages && !hasLinks) {
+    } else {
         html += '<span style="font-size:11px;color:#999;" class="edit-only">اضغط 📎 لإضافة شاهد</span>';
     }
 
@@ -2803,19 +2880,21 @@ function renderWitnessCell(cell) {
     cell.innerHTML = html;
 
     if (hasLinks) {
-        cell.querySelectorAll('.qr-container').forEach(el => {
-            const url = el.dataset.url;
-            el.innerHTML = '';
-            if (typeof QRCode !== 'undefined') {
-                new QRCode(el, {
-                    text: url,
-                    width: 68,
-                    height: 68,
-                    colorDark: '#000000',
-                    colorLight: '#ffffff',
-                    correctLevel: QRCode.CorrectLevel.L
-                });
-            }
+        [cell, witnessTd, subTr].filter(Boolean).forEach(scopeEl => {
+            scopeEl.querySelectorAll('.qr-container').forEach(el => {
+                const url = el.dataset.url;
+                el.innerHTML = '';
+                if (typeof QRCode !== 'undefined' && url) {
+                    new QRCode(el, {
+                        text: url,
+                        width: 68,
+                        height: 68,
+                        colorDark: '#000000',
+                        colorLight: '#ffffff',
+                        correctLevel: QRCode.CorrectLevel.L
+                    });
+                }
+            });
         });
     }
 
@@ -2871,7 +2950,7 @@ function addNewPage() {
 }
 
 /* ============ الحفظ والاسترجاع ============ */
-const DEFAULT_CONTENT_VERSION = '2026-11-25-v1';
+const DEFAULT_CONTENT_VERSION = '2026-11-29-v2';
 let hasUserEdited = false;
 let pendingConfirmCb = null;
 
@@ -2955,7 +3034,14 @@ function resetAll() {
 function renderAllWitnesses(force = false) {
     document.querySelectorAll('.col-evidence').forEach(cell => {
         if (!cell.dataset.witness) return;
-        if (!force && cell.dataset.renderedWitness === cell.dataset.witness && cell.querySelector('.witness-display')) {
+        const data = getWitnessData(cell);
+        const tr = cell.closest('tr');
+        const subTr = (tr && tr.nextElementSibling && tr.nextElementSibling.classList.contains('witness-subrow')) ? tr.nextElementSibling : null;
+        const hasQrRendered = !data.links.length || Boolean(
+            (tr && tr.querySelector('.qr-container canvas, .qr-container img')) ||
+            (subTr && subTr.querySelector('.qr-container canvas, .qr-container img'))
+        );
+        if (!force && cell.dataset.renderedWitness === cell.dataset.witness && cell.querySelector('.witness-evidence-cell') && hasQrRendered) {
             return;
         }
         renderWitnessCell(cell);

@@ -102,6 +102,7 @@
         .witness-thumbnails { display: flex !important; }
         .witness-thumb .remove-thumb { display: none !important; }
         .witness-qr { display: block !important; }
+        td.col-evidence .witness-qr:not(.qr-only-grid) { display: grid !important; }
         .witness-qr.qr-only-grid { display: flex !important; }
         .witness-below-container .witness-qr, .witness-subrow .witness-qr { display: grid !important; }
         .witness-info .link-count { display: none !important; }
@@ -148,6 +149,7 @@
     body.print-preview-mode .witness-thumbnails { display: flex !important; }
     body.print-preview-mode .page.has-overflow-witness { height: auto !important; min-height: 1123px !important; overflow: visible !important; }
     body.print-preview-mode .witness-qr { display: block !important; }
+    body.print-preview-mode td.col-evidence .witness-qr:not(.qr-only-grid) { display: grid !important; }
     body.print-preview-mode .witness-qr.qr-only-grid { display: flex !important; }
     body.print-preview-mode .witness-below-container .witness-qr,
     body.print-preview-mode .witness-subrow .witness-qr { display: grid !important; }
@@ -215,6 +217,7 @@
     body.pdf-exporting .page.has-overflow-witness { height: auto !important; min-height: 1123px !important; overflow: visible !important; }
     body.pdf-exporting .witness-thumbnails { display: flex !important; }
     body.pdf-exporting .witness-qr { display: block !important; }
+    body.pdf-exporting td.col-evidence .witness-qr:not(.qr-only-grid) { display: grid !important; }
     body.pdf-exporting .witness-qr.qr-only-grid { display: flex !important; }
     body.pdf-exporting .witness-below-container .witness-qr,
     body.pdf-exporting .witness-subrow .witness-qr { display: grid !important; }
@@ -784,6 +787,12 @@
     }
     .witness-qr {
         display: block; margin-top: 5px;
+    }
+    td.col-evidence .witness-qr:not(.qr-only-grid) {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+        gap: 6px;
+        width: 100%;
     }
     .witness-below-container .witness-qr,
     .witness-subrow .witness-qr {
@@ -2262,7 +2271,7 @@
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true">تأدية الحصص الدراسية وفق الجدول الدراسي</div></td>
-                    <td class="col-evidence" style="width:35%;"><div class="witness-evidence-cell"></div></td>
+                    <td class="col-evidence" style="width:35%;" data-witness='{"images":[],"links":[{"url":"https://drive.google.com/file/d/1c-yRoUNup_gHrNM4ohD4JgnUFClQoI-L/view?usp=drivesdk","title":"شاهد تأدية الحصص (1)"},{"url":"https://drive.google.com/file/d/1S8npPKtRe_pH2Z-H4FktfU6H3zDVLgzh/view?usp=drivesdk","title":"شاهد تأدية الحصص (2)"}],"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"opposite","columns":"auto"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true">المشاركة في الإشراف والمناسبات وحصص الانتظار</div></td>
@@ -4039,7 +4048,7 @@ function addNewPage() {
 }
 
 /* ============ الحفظ والاسترجاع ============ */
-const DEFAULT_CONTENT_VERSION = '2026-11-29-v8';
+const DEFAULT_CONTENT_VERSION = '2026-11-29-v9';
 let hasUserEdited = false;
 let pendingConfirmCb = null;
 

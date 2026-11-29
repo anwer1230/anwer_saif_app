@@ -1411,6 +1411,9 @@
         text-align: right;
         word-break: break-all;
     }
+    .witness-section-qr-box .wr-evidence-photo {
+        border-color: rgba(139, 124, 181, 0.45);
+    }
 
     /* ===== نافذة الشواهد المنبثقة ===== */
     .witness-modal {
@@ -2514,7 +2517,7 @@
 </div>
 
 <!-- ================= صفحة 15: التقنيات ================= -->
-<div class="page">
+<div class="page has-overflow-witness">
     <div class="witness-page">
         <div class="witness-title">٧- توظيف تقنيات ووسائل التعلم</div>
         <div class="witness-weight">الوزن النسبي: ١٠٪</div>
@@ -2544,6 +2547,17 @@
                 </tr>
             </tbody>
         </table>
+
+        <!-- شواهد قسم توظيف تقنيات ووسائل التعلم (ثابتة في الكود الرئيسي أسفل القسم) -->
+        <div class="witness-section-qr-box" id="section-witnesses-tech-employment">
+            <div class="section-qr-badge editable-area" contenteditable="true">📸 شواهد قسم: توظيف تقنيات ووسائل التعلم</div>
+            <div class="wr-evidence-grid cols-2">
+                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').src)"><img src="https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261102-WA0055.jpg" crossorigin="anonymous" alt="شاهد توظيف التقنية 1"></div>
+                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').src)"><img src="https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261102-WA0049.jpg" crossorigin="anonymous" alt="شاهد توظيف التقنية 2"></div>
+                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').src)"><img src="https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261111-WA0024.jpg" crossorigin="anonymous" alt="شاهد توظيف التقنية 3"></div>
+                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').src)"><img src="https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261102-WA0060.jpg" crossorigin="anonymous" alt="شاهد توظيف التقنية 4"></div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -2592,7 +2606,7 @@
             <tbody>
                 <tr>
                     <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true">القوانين الصفية</div></td>
-                    <td class="col-evidence" style="width:35%;"><div class="witness-evidence-cell"></div></td>
+                    <td class="col-evidence" style="width:35%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/screenshot_VID-20261111-WA0032_1795516623829.png","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/screenshot_VID-20261111-WA0032_1795516616676.png","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/screenshot_VID-20261111-WA0032_1795516615357.png"],"links":[],"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"below","columns":3}'><div class="witness-evidence-cell"></div></td>
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true">كشف المتابعة اليومي</div></td>
@@ -3826,7 +3840,7 @@ function removeImageFromWitness(btn, idx) {
 function updatePageOverflowFlag(el) {
     const page = el ? (el.classList && el.classList.contains('page') ? el : el.closest('.page')) : null;
     if (!page) return;
-    page.classList.toggle('has-overflow-witness', page.scrollHeight > 1130 || Boolean(page.querySelector('.witness-report-card')));
+    page.classList.toggle('has-overflow-witness', page.scrollHeight > 1130 || Boolean(page.querySelector('.witness-report-card, #section-witnesses-tech-employment')));
 }
 
 function updateAllPagesOverflowFlags() {
@@ -4025,7 +4039,7 @@ function addNewPage() {
 }
 
 /* ============ الحفظ والاسترجاع ============ */
-const DEFAULT_CONTENT_VERSION = '2026-11-29-v7';
+const DEFAULT_CONTENT_VERSION = '2026-11-29-v8';
 let hasUserEdited = false;
 let pendingConfirmCb = null;
 
@@ -5188,6 +5202,7 @@ function applyCanvaTemplateToContent(tpl, openPreview = true) {
             .witness-section-qr-box .section-qr-item { border-color: ${p}66 !important; }
             .witness-section-qr-box .section-qr-title { color: ${s} !important; }
             .witness-section-qr-box .witness-qr-label { color: ${p} !important; }
+            .witness-section-qr-box .wr-evidence-photo { border-color: ${p}66 !important; }
             .wr-section-banner { background: linear-gradient(135deg, ${p} 0%, ${s} 100%) !important; color: #ffffff !important; }
             .witness-report-card.blue-card { border-color: ${p} !important; border-top-color: ${s} !important; }
         `;

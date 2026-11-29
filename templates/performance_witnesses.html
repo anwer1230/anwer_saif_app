@@ -102,6 +102,7 @@
         .witness-thumbnails { display: flex !important; }
         .witness-thumb .remove-thumb { display: none !important; }
         .witness-qr { display: block !important; }
+        .witness-qr.qr-only-grid { display: flex !important; }
         .witness-below-container .witness-qr, .witness-subrow .witness-qr { display: grid !important; }
         .witness-info .link-count { display: none !important; }
         .page.has-overflow-witness { height: auto !important; min-height: 297mm !important; overflow: visible !important; }
@@ -147,6 +148,7 @@
     body.print-preview-mode .witness-thumbnails { display: flex !important; }
     body.print-preview-mode .page.has-overflow-witness { height: auto !important; min-height: 1123px !important; overflow: visible !important; }
     body.print-preview-mode .witness-qr { display: block !important; }
+    body.print-preview-mode .witness-qr.qr-only-grid { display: flex !important; }
     body.print-preview-mode .witness-below-container .witness-qr,
     body.print-preview-mode .witness-subrow .witness-qr { display: grid !important; }
     body.print-preview-mode .editable-area,
@@ -213,6 +215,7 @@
     body.pdf-exporting .page.has-overflow-witness { height: auto !important; min-height: 1123px !important; overflow: visible !important; }
     body.pdf-exporting .witness-thumbnails { display: flex !important; }
     body.pdf-exporting .witness-qr { display: block !important; }
+    body.pdf-exporting .witness-qr.qr-only-grid { display: flex !important; }
     body.pdf-exporting .witness-below-container .witness-qr,
     body.pdf-exporting .witness-subrow .witness-qr { display: grid !important; }
     body.pdf-exporting .editable-area,
@@ -817,6 +820,32 @@
         border: 1px solid #ddd; border-radius: 4px;
     }
     .witness-qr .qr-url {
+        display: none !important;
+    }
+    .witness-qr.qr-only-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        justify-content: center;
+        align-items: center;
+        margin-top: 2px;
+    }
+    .witness-qr-item.qr-only {
+        padding: 3px;
+        gap: 0;
+        border: 1px solid rgba(139, 124, 181, 0.35);
+        border-radius: 6px;
+        background: #fff;
+    }
+    .witness-qr-item.qr-only canvas,
+    .witness-qr-item.qr-only img {
+        width: 60px !important;
+        height: 60px !important;
+        border: none !important;
+        display: block;
+    }
+    .witness-qr .qr-container img[src^="data:"] + canvas,
+    .witness-qr .qr-container canvas + img[src=""] {
         display: none !important;
     }
 
@@ -2226,7 +2255,7 @@
             <tbody>
                 <tr>
                     <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true">التقييد بالدوام الرسمي</div></td>
-                    <td class="col-evidence" style="width:35%;"><div class="witness-evidence-cell"></div></td>
+                    <td class="col-evidence" style="width:35%;" data-witness='{"images":[],"links":[{"url":"https://drive.google.com/file/d/19ocj5dJgsTVjvFvG8vSwg658h5FG2y_e/view?usp=drivesdk","hideLabel":true},{"url":"https://drive.google.com/file/d/1jcfLxeyaHaV51fL9SVYJ7bLTbdHr0DJI/view?usp=drivesdk","hideLabel":true},{"url":"https://drive.google.com/file/d/1GJHpb4fdTKGPRz7g33sSP4nsj5auLRBJ/view?usp=drivesdk","hideLabel":true}],"hideLabels":true,"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"opposite","columns":"auto"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true">تأدية الحصص الدراسية وفق الجدول الدراسي</div></td>
@@ -3188,7 +3217,8 @@ function normalizeWitnessData(rawData) {
     const sizeNum = parseInt(d.imageSize, 10);
     return {
         images: Array.isArray(d.images) ? d.images : [],
-        links: Array.isArray(d.links) ? d.links : [],
+        links: Array.isArray(d.links) ? d.links.map(l => (l && typeof l === 'object' ? { ...l, hideLabel: Boolean(l.hideLabel) } : l)) : [],
+        hideLabels: Boolean(d.hideLabels),
         imageSize: Number.isFinite(sizeNum) && sizeNum >= 70 ? Math.min(620, sizeNum) : 160,
         imageSizeMode: d.imageSizeMode === 'full' ? 'full' : 'px',
         imageFit: d.imageFit === 'cover' ? 'cover' : 'contain',
@@ -3622,8 +3652,10 @@ function renderLinkList() {
     currentLinks.forEach((link, idx) => {
         const item = document.createElement('div');
         item.className = 'link-item';
+        const safeUrl = escapeWitnessHtml(link.url || '');
+        const safeLabel = escapeWitnessHtml(link.title || link.url || '');
         item.innerHTML = `
-            <a href="${link.url}" target="_blank">${link.title}</a>
+            <a href="${safeUrl}" target="_blank">${safeLabel}</a>
             <button class="del-link" onclick="removeLink(${idx})">✕</button>
         `;
         list.appendChild(item);
@@ -3645,6 +3677,7 @@ function saveWitness() {
     const data = normalizeWitnessData({
         images: currentImages,
         links: currentLinks,
+        hideLabels: Boolean(existing.hideLabels),
         ...currentWitnessSettings,
         reportRef: existing.reportRef || null
     });
@@ -3697,14 +3730,22 @@ function buildThumbnailsMarkup(cell, data) {
 
 function buildQrMarkup(data) {
     if (!data.links || !data.links.length) return '';
-    let html = '<div class="witness-qr">';
+    const allHide = Boolean(data.hideLabels) || data.links.every(l => l && l.hideLabel);
+    let html = `<div class="witness-qr${allHide ? ' qr-only-grid' : ''}">`;
     data.links.forEach((link) => {
         const safeUrl = escapeWitnessHtml(link.url || '');
         const safeTitle = escapeWitnessHtml(link.title || link.url || '');
-        html += `<div class="witness-qr-item">
-            <div class="qr-container" data-url="${safeUrl}" style="margin:2px auto;"></div>
-            <a class="witness-qr-label" href="${safeUrl}" target="_blank" rel="noopener noreferrer">${safeTitle}</a>
-        </div>`;
+        const hideLabel = Boolean(data.hideLabels || (link && link.hideLabel));
+        if (hideLabel) {
+            html += `<div class="witness-qr-item qr-only">
+                <div class="qr-container" data-url="${safeUrl}" data-qr-size="60" style="margin:0 auto;"></div>
+            </div>`;
+        } else {
+            html += `<div class="witness-qr-item">
+                <div class="qr-container" data-url="${safeUrl}" style="margin:2px auto;"></div>
+                <a class="witness-qr-label" href="${safeUrl}" target="_blank" rel="noopener noreferrer">${safeTitle}</a>
+            </div>`;
+        }
     });
     html += '</div>';
     return html;
@@ -3894,10 +3935,11 @@ function renderWitnessCell(cell) {
                 const url = el.dataset.url;
                 el.innerHTML = '';
                 if (typeof QRCode !== 'undefined' && url) {
+                    const qrSize = parseInt(el.dataset.qrSize, 10) || 68;
                     new QRCode(el, {
                         text: url,
-                        width: 68,
-                        height: 68,
+                        width: qrSize,
+                        height: qrSize,
                         colorDark: '#000000',
                         colorLight: '#ffffff',
                         correctLevel: QRCode.CorrectLevel.L
@@ -3983,7 +4025,7 @@ function addNewPage() {
 }
 
 /* ============ الحفظ والاسترجاع ============ */
-const DEFAULT_CONTENT_VERSION = '2026-11-29-v6';
+const DEFAULT_CONTENT_VERSION = '2026-11-29-v7';
 let hasUserEdited = false;
 let pendingConfirmCb = null;
 
@@ -4241,8 +4283,9 @@ function buildWitnessesParentPrintPayload() {
                 const img = document.createElement('img');
                 img.src = dataUrl;
                 img.alt = 'QR Code';
-                img.style.width = '68px';
-                img.style.height = '68px';
+                const qrPx = srcCanvas.closest('.qr-only') ? '60px' : '68px';
+                img.style.width = qrPx;
+                img.style.height = qrPx;
                 dstCanvas.parentNode.replaceChild(img, dstCanvas);
             }
         } catch (e) {}

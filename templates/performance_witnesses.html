@@ -1067,6 +1067,51 @@
         color: #1f2937;
         text-align: justify;
     }
+    .wr-report-title.blue {
+        background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+    }
+    .witness-report-card.blue-card {
+        border-color: #3b82f6;
+        border-top-color: #1e40af;
+    }
+    .wr-section-banner {
+        margin-top: 18px;
+        padding: 12px 18px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #1e3a8a 0%, #0f766e 100%);
+        color: #ffffff;
+        font-family: var(--font-academic);
+        font-size: 20px;
+        font-weight: 800;
+        text-align: center;
+        box-shadow: 0 3px 10px rgba(30, 58, 138, 0.18);
+        page-break-after: avoid;
+    }
+    .wr-sub-heading.blue {
+        color: #1e40af;
+        background: linear-gradient(90deg, #dbeafe 0%, #f8fafc 100%);
+        border-right: 5px solid #3b82f6;
+    }
+    .wr-content-list {
+        list-style: none;
+        padding: 0;
+        margin: 8px 0 12px 0;
+        page-break-inside: avoid;
+    }
+    .wr-content-list li {
+        padding: 8px 14px;
+        margin: 6px 0;
+        background: #ffffff;
+        border-radius: 7px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+        border: 1px solid #e5e7eb;
+        border-right: 4px solid #3b82f6;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.65;
+        color: #1f2937;
+        text-align: right;
+    }
     .wr-narrative.orange {
         background: #fffbeb;
         border-right: 4px solid #f59e0b;
@@ -1075,6 +1120,132 @@
         background: #e0f2fe;
         border-right: 4px solid #3b82f6;
     }
+    .wr-narrative.soft-blue {
+        background: #eff6ff;
+        border-right: 4px solid #3b82f6;
+    }
+    .wr-narrative.green {
+        background: #f0fdf4;
+        border-right: 4px solid #22c55e;
+    }
+    .wr-narrative.slate {
+        background: #f8fafc;
+        border-right: 4px solid #0f766e;
+    }
+    .wr-narrative.amber {
+        background: #fefce8;
+        border-right: 4px solid #f59e0b;
+    }
+    .wr-checkbox-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        margin: 8px 0 12px 0;
+        padding: 10px;
+        background: #f8fafc;
+        border-radius: 8px;
+        border: 1.5px dashed #cbd5e1;
+        page-break-inside: avoid;
+    }
+    .wr-checkbox-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 8px;
+        background: #ffffff;
+        border-radius: 6px;
+        border: 1px solid #e2e8f0;
+        font-size: 12px;
+        font-weight: 700;
+        color: #1f2937;
+    }
+    .wr-checkbox-item input[type="checkbox"] {
+        width: 15px;
+        height: 15px;
+        accent-color: #2563eb;
+        flex-shrink: 0;
+    }
+    .wr-evidence-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin: 10px 0;
+        page-break-inside: avoid;
+    }
+    .wr-evidence-grid.cols-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .wr-evidence-photo {
+        background: #ffffff;
+        border: 1.5px solid #93c5fd;
+        border-radius: 8px;
+        padding: 5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        cursor: pointer;
+    }
+    .wr-evidence-photo img {
+        width: 100%;
+        height: 170px;
+        object-fit: contain;
+        border-radius: 6px;
+        display: block;
+    }
+    .wr-evidence-qr {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        margin-top: 0 !important;
+    }
+    .wr-evidence-qr .witness-qr-item {
+        width: 100%;
+        height: 100%;
+        justify-content: center;
+        padding: 8px;
+    }
+    .wr-evidence-qr .qr-container canvas,
+    .wr-evidence-qr .qr-container img {
+        width: 82px !important;
+        height: 82px !important;
+    }
+    .wr-evidence-qr .qr-container img[src^="data:"] + canvas,
+    .wr-evidence-qr .qr-container canvas + img[src=""] {
+        display: none !important;
+    }
+    .wr-static-card {
+        background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+        border: 2px solid #f59e0b;
+        border-radius: 9px;
+        padding: 12px;
+        text-align: center;
+        color: #78350f;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+    }
+    .wr-static-card .icon { font-size: 24px; line-height: 1; }
+    .wr-static-card .card-title { font-size: 13px; font-weight: 900; color: #b45309; }
+    .wr-static-card .card-body { font-size: 12px; font-weight: 700; line-height: 1.6; color: #451a03; }
+    .wr-evidence-placeholder {
+        background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+        border: 1.5px dashed #94a3b8;
+        border-radius: 8px;
+        padding: 14px 10px;
+        text-align: center;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 700;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+    }
+    .wr-evidence-placeholder .icon { font-size: 22px; }
     .wr-eval-table th {
         background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%);
         color: #ffffff;
@@ -2510,7 +2681,7 @@
 </div>
 
 <!-- ================= صفحة 21: استراتيجيات التعليم ================= -->
-<div class="page">
+<div class="page has-overflow-witness">
     <div class="witness-page">
         <div class="witness-title">١٣- استراتيجيات التعليم المستخدمة</div>
         <div class="witness-weight">الوزن النسبي: ١٠٪</div>
@@ -2528,7 +2699,7 @@
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true">استراتيجية العصف الذهني</div></td>
-                    <td class="col-evidence" style="width:35%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261111-WA0026.jpg"],"links":[],"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"below","columns":1}'><div class="witness-evidence-cell"></div></td>
+                    <td class="col-evidence" style="width:35%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261111-WA0026.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261111-WA0027.jpg"],"links":[{"url":"https://drive.google.com/file/d/1kKfJo2IHuZtwFsyhQtzhTnsvOB7NE30L/view?usp=drivesdk","title":"شواهد التنوع في استراتيجيات التدريس"}],"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"below","columns":2,"reportRef":{"targetId":"witness-report-strategy-6","title":"تقرير استخدام استراتيجية العصف الذهني","badge":"شاهد مرفق أسفل الجدول"}}'><div class="witness-evidence-cell"></div></td>
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true">استراتيجية التعلم النشط</div></td>
@@ -2544,7 +2715,7 @@
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true">استراتيجية التعلم باللعب</div></td>
-                    <td class="col-evidence" style="width:35%;"><div class="witness-evidence-cell"></div></td>
+                    <td class="col-evidence" style="width:35%;" data-witness='{"images":[],"links":[],"reportRef":{"targetId":"witness-report-strategy-8","title":"تقرير تنفيذ استراتيجية مختصرة (بطاقة الخروج 3-2-1 والتفكير العليا والربط بالوطن)","badge":"تقرير مرفق أسفل الجدول"}}'><div class="witness-evidence-cell"></div></td>
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true">استراتيجية حل المشكلات</div></td>
@@ -2562,6 +2733,22 @@
                     <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true">استراتيجية الفصل المقلوب</div></td>
                     <td class="col-evidence" style="width:35%;"><div class="witness-evidence-cell"></div></td>
                 </tr>
+                <tr>
+                    <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true">استراتيجية البطاقات الملونة</div></td>
+                    <td class="col-evidence" style="width:35%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261112-WA0001.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261112-WA0002.jpg"],"links":[{"url":"https://drive.google.com/file/d/1XMJzbdVL71c4CzqX0PtuUrkPsSatdjUz/view?usp=drivesdk","title":"شواهد استراتيجيات التعلم النشط والتقويم البديل"}],"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"below","columns":2,"reportRef":{"targetId":"witness-report-strategy-5","title":"تقرير تنفيذ استراتيجية البطاقات الملونة","badge":"شاهد مرفق أسفل الجدول"}}'><div class="witness-evidence-cell"></div></td>
+                </tr>
+                <tr>
+                    <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true">استراتيجية الدقيقة الواحدة (One-Minute Paper)</div></td>
+                    <td class="col-evidence" style="width:35%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261115-WA0004(1).jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261115-WA0004.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261115-WA0005.jpg"],"links":[],"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"below","columns":3,"reportRef":{"targetId":"witness-report-strategy-7","title":"تقرير تنفيذ استراتيجية الدقيقة الواحدة","badge":"شاهد مرفق أسفل الجدول"}}'><div class="witness-evidence-cell"></div></td>
+                </tr>
+                <tr>
+                    <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true">استراتيجية بطاقة الخروج (3-2-1) والتفكير العليا والربط بالوطن</div></td>
+                    <td class="col-evidence" style="width:35%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261111-WA0024.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261111-WA0025.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261112-WA0003.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261112-WA0004.jpg"],"links":[],"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"below","columns":2,"reportRef":{"targetId":"witness-report-strategy-8","title":"تقرير تنفيذ استراتيجية مختصرة (بطاقة الخروج 3-2-1 والتفكير العليا والربط بالوطن)","badge":"شاهد مرفق أسفل الجدول"}}'><div class="witness-evidence-cell"></div></td>
+                </tr>
+                <tr>
+                    <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true">استراتيجية 1-2-3 (أو 3-2-1)</div></td>
+                    <td class="col-evidence" style="width:35%;" data-witness='{"images":[],"links":[],"reportRef":{"targetId":"witness-report-strategy-9","title":"تقرير تنفيذ استراتيجية 1-2-3 (أو 3-2-1)","badge":"شاهد مرفق أسفل الجدول"}}'><div class="witness-evidence-cell"></div></td>
+                </tr>
             </tbody>
         </table>
 
@@ -2576,6 +2763,319 @@
                         <a class="witness-qr-label" href="https://drive.google.com/file/d/1kKfJo2IHuZtwFsyhQtzhTnsvOB7NE30L/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">https://drive.google.com/file/d/1kKfJo2IHuZtwFsyhQtzhTnsvOB7NE30L/view?usp=drivesdk</a>
                     </div>
                 </div>
+            </div>
+        </div>
+
+        <!-- ==================== تقارير استراتيجيات التدريس والتعلم النشط وشواهدها (منقولة من ملف التقارير التربوية) ==================== -->
+        <div class="wr-section-banner editable-area" contenteditable="true">🎯 تقارير استراتيجيات التدريس والتعلم النشط وشواهدها</div>
+
+        <!-- تقرير 5: استراتيجية البطاقات الملونة -->
+        <div id="witness-report-strategy-5" class="witness-report-card blue-card">
+            <div class="wr-linked-header">
+                <span>📌 شاهد فقرة: <strong class="editable-area" contenteditable="true">استراتيجية البطاقات الملونة</strong></span>
+                <span class="wr-source-tag">منقول من ملف التقارير والبرامج التربوية</span>
+            </div>
+            <div class="wr-report-title blue">
+                <div class="num">5</div>
+                <div class="editable-area" contenteditable="true">تقرير تنفيذ استراتيجية البطاقات الملونة</div>
+            </div>
+            <table class="wr-info-table">
+                <tbody>
+                    <tr><th>الاستراتيجية</th><td class="editable-area" contenteditable="true">استراتيجية البطاقات الملونة</td></tr>
+                    <tr><th>المادة</th><td class="editable-area" contenteditable="true">الدراسات الاجتماعية</td></tr>
+                    <tr><th>الدرس التابع له</th><td class="editable-area" contenteditable="true">المواطنة: الهوية الوطنية</td></tr>
+                    <tr><th>الفصل</th><td class="editable-area" contenteditable="true">الصف الرابع (الفصل الدراسي الأول)</td></tr>
+                    <tr><th>الحصة</th><td class="editable-area" contenteditable="true">الحصة الخامسة (يوم الأحد) أو الحصة الرابعة (يوم الثلاثاء)</td></tr>
+                    <tr><th>التاريخ</th><td class="editable-area" contenteditable="true">1448-03-17هـ (الأحد) أو 1448-03-19هـ (الثلاثاء) — الأسبوع الثاني عشر</td></tr>
+                    <tr><th>مكان التنفيذ</th><td class="editable-area" contenteditable="true">الفصل الدراسي</td></tr>
+                    <tr><th>الهدف العام</th><td class="editable-area" contenteditable="true">تنظيم مفاهيم الهوية الوطنية ومقومات المواطنة الصالحة وتحويلها إلى بطاقات بصرية ملونة تسهل التصنيف والربط والاستيعاب</td></tr>
+                    <tr><th>نسبة تحقق الهدف</th><td><span class="wr-percentage-box">✅ <span class="value editable-area" contenteditable="true">100%</span></span></td></tr>
+                </tbody>
+            </table>
+            <div class="wr-sub-heading blue editable-area" contenteditable="true">🎯 الأهـــــــــــداف</div>
+            <ul class="wr-goals-list">
+                <li class="editable-area editable-block" contenteditable="true">تبسيط مفاهيم المواطنة والهوية الوطنية ومقوماتها وتصنيفها باستخدام الترميز اللوني</li>
+                <li class="editable-area editable-block" contenteditable="true">رفع مستوى الانتباه والتركيز والمشاركة التفاعلية لطالبات الصف الرابع</li>
+                <li class="editable-area editable-block" contenteditable="true">ترسيخ قيم الانتماء والاعتزاز بالهوية الوطنية في ذهن المتعلمة بعيداً عن الحفظ والتلقين</li>
+                <li class="editable-area editable-block" contenteditable="true">تنمية مهارات العمل التعاوني والتصنيف المفاهيمي السريع</li>
+            </ul>
+            <div class="wr-sub-heading blue editable-area" contenteditable="true">📝 ما تم تنفيذه</div>
+            <p class="wr-narrative green editable-area editable-block" contenteditable="true">حرصت المعلمة على تفعيل «استراتيجية البطاقات الملونة» في تدريس درس «المواطنة: الهوية الوطنية» لطالبات الصف الرابع (الفصل الدراسي الأول)، وذلك خلال الحصة الخامسة يوم الأحد 1448-03-17هـ أو الحصة الرابعة يوم الثلاثاء 1448-03-19هـ (الأسبوع الثاني عشر). تم تقسيم الطالبات إلى مجموعات تعاونية وتوزيع مفاهيم الهوية الوطنية ومقوماتها (الدين، اللغة، الوطن، القيادة، الرموز الوطنية) على بطاقات بألوان مختلفة؛ مما أسهم في تنظيم المعرفة بصرياً وتسهيل عملية التصنيف والربط بين المفهوم ودلالته، وأثر إيجابياً على تركيز الطالبات وترسيخ الفهم.</p>
+            <div class="wr-sub-heading green editable-area" contenteditable="true">👍 الإيجابيات</div>
+            <ul class="wr-pros-list">
+                <li class="editable-area editable-block" contenteditable="true">سهولة التمييز والتصنيف البصري لمقومات الهوية الوطنية وخصائص المواطنة</li>
+                <li class="editable-area editable-block" contenteditable="true">حماس وتفاعل الطالبات أثناء التوزيع والمناقشة الجماعية داخل الصف</li>
+                <li class="editable-area editable-block" contenteditable="true">بقاء أثر التعلم وتحسن نتائج التقويم البنائي الفوري</li>
+            </ul>
+            <div class="wr-sub-heading orange editable-area" contenteditable="true">💡 التوصيات</div>
+            <ul class="wr-cons-list">
+                <li class="editable-area editable-block" contenteditable="true">تعميم البطاقات الملونة في دروس المفاهيم الوطنية والتصنيفات المتعددة</li>
+                <li class="editable-area editable-block" contenteditable="true">توظيف الألوان المتناسقة في الخرائط الذهنية وأوراق العمل الإثرائية</li>
+            </ul>
+            <div class="wr-sub-heading blue editable-area" contenteditable="true">📸 الشواهد وباركود التوثيق وشهادة الشكر</div>
+            <div class="wr-evidence-grid">
+                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').src)"><img src="https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261112-WA0001.jpg" crossorigin="anonymous" alt="شاهد البطاقات الملونة 1"></div>
+                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').src)"><img src="https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261112-WA0002.jpg" crossorigin="anonymous" alt="شاهد البطاقات الملونة 2"></div>
+                <div class="witness-qr wr-evidence-qr">
+                    <div class="witness-qr-item">
+                        <div class="qr-container" data-url="https://drive.google.com/file/d/1XMJzbdVL71c4CzqX0PtuUrkPsSatdjUz/view?usp=drivesdk"></div>
+                        <a class="witness-qr-label" href="https://drive.google.com/file/d/1XMJzbdVL71c4CzqX0PtuUrkPsSatdjUz/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">شواهد استراتيجيات التعلم النشط والتقويم البديل</a>
+                    </div>
+                </div>
+            </div>
+            <div class="wr-static-card">
+                <div class="icon">🏅</div>
+                <div class="card-title editable-area" contenteditable="true">شهادة شكر وتقدير حول تفعيل الاستراتيجية</div>
+                <div class="card-body editable-area" contenteditable="true">تتقدم إدارة مدرسة آمنة بنت عفان بخالص الشكر والتقدير للمعلمة أ/ أسماء ياسين الخيري نظير تميزها في تفعيل استراتيجيات التعلم النشط والبطاقات الملونة وتنويع أساليب التدريس في درس «المواطنة: الهوية الوطنية».</div>
+            </div>
+            <div class="wr-signatures">
+                <div class="wr-signature-box"><div class="label">معلم/ة المادة</div><div class="name editable-area" contenteditable="true">أ/ أسماء ياسين الخيري</div><div class="line">التوقيع</div></div>
+                <div class="wr-signature-box"><div class="label">مدير/ة المدرسة</div><div class="name editable-area" contenteditable="true">أ. البتول ال دويس</div><div class="line">التوقيع</div></div>
+            </div>
+        </div>
+
+        <!-- تقرير 6: استراتيجية العصف الذهني -->
+        <div id="witness-report-strategy-6" class="witness-report-card blue-card">
+            <div class="wr-linked-header">
+                <span>📌 شاهد فقرة: <strong class="editable-area" contenteditable="true">استراتيجية العصف الذهني</strong></span>
+                <span class="wr-source-tag">منقول من ملف التقارير والبرامج التربوية</span>
+            </div>
+            <div class="wr-report-title blue">
+                <div class="num">6</div>
+                <div class="editable-area" contenteditable="true">تقرير استخدام استراتيجية العصف الذهني</div>
+            </div>
+            <table class="wr-info-table">
+                <tbody>
+                    <tr><th>الاستراتيجية</th><td class="editable-area" contenteditable="true">استراتيجية العصف الذهني</td></tr>
+                    <tr><th>المادة</th><td class="editable-area" contenteditable="true">الدراسات الاجتماعية</td></tr>
+                    <tr><th>الدرس التابع له</th><td class="editable-area" contenteditable="true">المواطنة: الهوية الوطنية</td></tr>
+                    <tr><th>الفصل</th><td class="editable-area" contenteditable="true">الصف الرابع (الفصل الدراسي الأول)</td></tr>
+                    <tr><th>الحصة</th><td class="editable-area" contenteditable="true">الحصة الخامسة (يوم الأحد) أو الحصة الرابعة (يوم الثلاثاء)</td></tr>
+                    <tr><th>التاريخ</th><td class="editable-area" contenteditable="true">1448-03-17هـ (الأحد) أو 1448-03-19هـ (الثلاثاء) — الأسبوع الحادي عشر</td></tr>
+                    <tr><th>عدد المستفيدين</th><td class="editable-area" contenteditable="true">جميع طالبات الفصل</td></tr>
+                    <tr><th>مكان التنفيذ</th><td class="editable-area" contenteditable="true">الفصل الدراسي</td></tr>
+                    <tr><th>الموضوع</th><td class="editable-area" contenteditable="true">توظيف استراتيجية العصف الذهني لتنمية التفكير الإبداعي وتعزيز الوعي بالهوية الوطنية</td></tr>
+                    <tr><th>نسبة تحقق الهدف</th><td><span class="wr-percentage-box">✅ <span class="value editable-area" contenteditable="true">100%</span></span></td></tr>
+                    <tr><th>الفئة المنفذة</th><td class="editable-area" contenteditable="true">معلمة المادة</td></tr>
+                </tbody>
+            </table>
+            <div class="wr-sub-heading blue editable-area" contenteditable="true">🎯 الأهـــــــــــداف</div>
+            <ul class="wr-goals-list">
+                <li class="editable-area editable-block" contenteditable="true">تنمية مهارات التفكير الإبداعي والناقد لدى الطالبات من خلال توليد أفكار متنوعة حول الهوية الوطنية</li>
+                <li class="editable-area editable-block" contenteditable="true">تحفيز الطالبات على المشاركة الفاعلة وبناء الثقة في التعبير عن مشاعر الانتماء والمواطنة</li>
+                <li class="editable-area editable-block" contenteditable="true">تعزيز مهارات الحوار والنقاش واحترام الرأي الآخر داخل الصف</li>
+                <li class="editable-area editable-block" contenteditable="true">إثراء درس «المواطنة: الهوية الوطنية» بأفكار تطبيقية تسهم في رفع مستوى الفهم والتحصيل</li>
+            </ul>
+            <div class="wr-sub-heading blue editable-area" contenteditable="true">📝 ما تم تنفيذه</div>
+            <ul class="wr-content-list">
+                <li class="editable-area editable-block" contenteditable="true">تفعيل استراتيجية العصف الذهني في التمهيد لدرس «المواطنة: الهوية الوطنية» لطالبات الصف الرابع (الفصل الدراسي الأول) خلال الحصة الخامسة يوم الأحد 1448-03-17هـ أو الحصة الرابعة يوم الثلاثاء 1448-03-19هـ (الأسبوع الحادي عشر).</li>
+                <li class="editable-area editable-block" contenteditable="true">طرح أسئلة مفتوحة محفزة (مثل: ما العناصر التي تميز وطننا وتجسد هويتنا الوطنية؟ وكيف تعبر الطالبة عن انتمائها لوطنها؟) لربط الخبرات السابقة بمفاهيم الدرس.</li>
+                <li class="editable-area editable-block" contenteditable="true">فتح باب المشاركة الحرة وتدوين كافة المقترحات والأفكار على السبورة دون تقييد أو نقد فوري.</li>
+                <li class="editable-area editable-block" contenteditable="true">مناقشة الأفكار المجمعة وتصنيفها مع الطالبات وربطها بمحاور الدرس وقيم المواطنة الصالحة.</li>
+            </ul>
+            <div class="wr-sub-heading green editable-area" contenteditable="true">👍 الإيجابيات</div>
+            <ul class="wr-pros-list">
+                <li class="editable-area editable-block" contenteditable="true">زيادة دافعية الطالبات للمشاركة وتوليد أفكار أصيلة حول الهوية الوطنية</li>
+                <li class="editable-area editable-block" contenteditable="true">تنمية مهارات التفكير الإبداعي والناقد والاستنتاج</li>
+                <li class="editable-area editable-block" contenteditable="true">تعزيز مهارات التواصل واحترام آراء الزميلات</li>
+                <li class="editable-area editable-block" contenteditable="true">إثراء الموقف التعليمي بعدد كبير من الأمثلة الواقعية المنبثقة من الطالبات أنفسهن</li>
+            </ul>
+            <div class="wr-sub-heading orange editable-area" contenteditable="true">💡 التوصيات</div>
+            <ul class="wr-cons-list">
+                <li class="editable-area editable-block" contenteditable="true">تشجيع كافة الإجابات والأفكار الإبداعية أثناء مرحلة التوليد قبل الفرز والتصنيف</li>
+                <li class="editable-area editable-block" contenteditable="true">إدارة الوقت بدقة لضمان إتاحة الفرصة لأكبر عدد من الطالبات</li>
+                <li class="editable-area editable-block" contenteditable="true">توثيق أبرز الأفكار الناتجة وربطها بالمخرجات التعليمية لدرس الهوية الوطنية</li>
+            </ul>
+            <div class="wr-sub-heading blue editable-area" contenteditable="true">📸 الشواهد وباركود التوثيق</div>
+            <div class="wr-evidence-grid">
+                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').src)"><img src="https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261111-WA0026.jpg" crossorigin="anonymous" alt="شاهد العصف الذهني 1"></div>
+                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').src)"><img src="https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261111-WA0027.jpg" crossorigin="anonymous" alt="شاهد العصف الذهني 2"></div>
+                <div class="witness-qr wr-evidence-qr">
+                    <div class="witness-qr-item">
+                        <div class="qr-container" data-url="https://drive.google.com/file/d/1kKfJo2IHuZtwFsyhQtzhTnsvOB7NE30L/view?usp=drivesdk"></div>
+                        <a class="witness-qr-label" href="https://drive.google.com/file/d/1kKfJo2IHuZtwFsyhQtzhTnsvOB7NE30L/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">شواهد التنوع في استراتيجيات التدريس</a>
+                    </div>
+                </div>
+            </div>
+            <div class="wr-signatures">
+                <div class="wr-signature-box"><div class="label">معلم/ة المادة</div><div class="name editable-area" contenteditable="true">أ/ أسماء ياسين الخيري</div><div class="line">التوقيع</div></div>
+                <div class="wr-signature-box"><div class="label">مدير/ة المدرسة</div><div class="name editable-area" contenteditable="true">أ. البتول ال دويس</div><div class="line">التوقيع</div></div>
+            </div>
+        </div>
+
+        <!-- تقرير 7: استراتيجية الدقيقة الواحدة -->
+        <div id="witness-report-strategy-7" class="witness-report-card blue-card">
+            <div class="wr-linked-header">
+                <span>📌 شاهد فقرة: <strong class="editable-area" contenteditable="true">استراتيجية الدقيقة الواحدة (One-Minute Paper)</strong></span>
+                <span class="wr-source-tag">منقول من ملف التقارير والبرامج التربوية</span>
+            </div>
+            <div class="wr-report-title blue">
+                <div class="num">7</div>
+                <div class="editable-area" contenteditable="true">تقرير تنفيذ استراتيجية الدقيقة الواحدة</div>
+            </div>
+            <table class="wr-info-table">
+                <tbody>
+                    <tr><th>الاستراتيجية</th><td class="editable-area" contenteditable="true">استراتيجية الدقيقة الواحدة (One-Minute Paper)</td></tr>
+                    <tr><th>المادة</th><td class="editable-area" contenteditable="true">الدراسات الاجتماعية</td></tr>
+                    <tr><th>المرحلة</th><td class="editable-area" contenteditable="true">الابتدائية</td></tr>
+                    <tr><th>التاريخ</th><td class="editable-area" contenteditable="true">15 / 11 / 2026 م</td></tr>
+                    <tr><th>مكان التنفيذ</th><td class="editable-area" contenteditable="true">الفصل الدراسي</td></tr>
+                    <tr><th>الهدف العام</th><td class="editable-area" contenteditable="true">قياس استيعاب الطالبات الفوري وتلخيص أهم مفاهيم الدرس خلال دقيقة واحدة</td></tr>
+                    <tr><th>نسبة تحقق الهدف</th><td><span class="wr-percentage-box">✅ <span class="value editable-area" contenteditable="true">100%</span></span></td></tr>
+                </tbody>
+            </table>
+            <div class="wr-sub-heading blue editable-area" contenteditable="true">🎯 الأهـــــــــــداف</div>
+            <ul class="wr-goals-list">
+                <li class="editable-area editable-block" contenteditable="true">قياس مدى فهم الطالبات لأهداف الدرس بسرعة ودقة في نهاية الحصة</li>
+                <li class="editable-area editable-block" contenteditable="true">تنمية مهارة التركيز والتفكير السريع والتعبير الموجز لدى الطالبات</li>
+                <li class="editable-area editable-block" contenteditable="true">تقديم تغذية راجعة فورية للمعلمة حول المفاهيم التي تحتاج إلى تعزيز</li>
+                <li class="editable-area editable-block" contenteditable="true">تعزيز إدارة الوقت والانضباط الصفي أثناء الأنشطة الختامية</li>
+            </ul>
+            <div class="wr-sub-heading blue editable-area" contenteditable="true">📝 ما تم تنفيذه</div>
+            <ul class="wr-content-list">
+                <li class="editable-area editable-block" contenteditable="true">عرض سؤال ختامي محدد على الشاشة مع تفعيل مؤقت الدقيقة الواحدة (60 ثانية)</li>
+                <li class="editable-area editable-block" contenteditable="true">تدوين الطالبات للإجابة المختصرة أو الفكرة الرئيسية للدرس في بطاقة سريعة</li>
+                <li class="editable-area editable-block" contenteditable="true">استعراض أبرز الإجابات وتصحيح المفاهيم غير الدقيقة فور انتهاء المؤقت</li>
+            </ul>
+            <div class="wr-sub-heading green editable-area" contenteditable="true">👍 الإيجابيات</div>
+            <ul class="wr-pros-list">
+                <li class="editable-area editable-block" contenteditable="true">حماس عالٍ وتنافس إيجابي بين الطالبات للإنجاز ضمن الوقت المحدد</li>
+                <li class="editable-area editable-block" contenteditable="true">وضوح مستوى الفهم الفردي لكل طالبة بنهاية الحصة مباشرة</li>
+                <li class="editable-area editable-block" contenteditable="true">تنمية مهارة التلخيص وتنظيم الأفكار</li>
+            </ul>
+            <div class="wr-sub-heading orange editable-area" contenteditable="true">💡 التوصيات</div>
+            <ul class="wr-cons-list">
+                <li class="editable-area editable-block" contenteditable="true">استخدام المؤقت المرئي بانتظام في أنشطة الغلق الصفي</li>
+                <li class="editable-area editable-block" contenteditable="true">تنويع أسئلة الدقيقة الواحدة بين الأسئلة المعرفية ومهارات التفكير العليا</li>
+            </ul>
+            <div class="wr-sub-heading blue editable-area" contenteditable="true">📸 الشواهد</div>
+            <div class="wr-evidence-grid">
+                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').src)"><img src="https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261115-WA0004(1).jpg" crossorigin="anonymous" alt="شاهد الدقيقة الواحدة 1"></div>
+                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').src)"><img src="https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261115-WA0004.jpg" crossorigin="anonymous" alt="شاهد الدقيقة الواحدة 2"></div>
+                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').src)"><img src="https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261115-WA0005.jpg" crossorigin="anonymous" alt="شاهد الدقيقة الواحدة 3"></div>
+            </div>
+            <div class="wr-signatures">
+                <div class="wr-signature-box"><div class="label">معلم/ة المادة</div><div class="name editable-area" contenteditable="true">أ/ أسماء ياسين الخيري</div><div class="line">التوقيع</div></div>
+                <div class="wr-signature-box"><div class="label">مدير/ة المدرسة</div><div class="name editable-area" contenteditable="true">أ. البتول ال دويس</div><div class="line">التوقيع</div></div>
+            </div>
+        </div>
+
+        <!-- تقرير 8: استراتيجية بطاقة الخروج 3-2-1 والتفكير العليا والربط بالوطن -->
+        <div id="witness-report-strategy-8" class="witness-report-card blue-card">
+            <div class="wr-linked-header">
+                <span>📌 شاهد فقرة: <strong class="editable-area" contenteditable="true">استراتيجية بطاقة الخروج (3-2-1) والتفكير العليا والربط بالوطن / التعلم باللعب</strong></span>
+                <span class="wr-source-tag">منقول من ملف التقارير والبرامج التربوية</span>
+            </div>
+            <div class="wr-report-title blue">
+                <div class="num">8</div>
+                <div class="editable-area" contenteditable="true">تقرير تنفيذ استراتيجية مختصرة (بطاقة الخروج 3-2-1 والتفكير العليا والربط بالوطن)</div>
+            </div>
+            <table class="wr-info-table">
+                <tbody>
+                    <tr><th>الاستراتيجية</th><td class="editable-area" contenteditable="true">استراتيجية بطاقة الخروج (3-2-1) / التفكير العليا / التعلم باللعب</td></tr>
+                    <tr><th>المادة</th><td class="editable-area" contenteditable="true">الدراسات الاجتماعية</td></tr>
+                    <tr><th>الدرس التابع له</th><td class="editable-area" contenteditable="true">المواطنة: الهوية الوطنية</td></tr>
+                    <tr><th>الفصل</th><td class="editable-area" contenteditable="true">الصف الرابع (الفصل الدراسي الأول)</td></tr>
+                    <tr><th>الحصة</th><td class="editable-area" contenteditable="true">الحصة الخامسة (يوم الأحد) أو الحصة الرابعة (يوم الثلاثاء)</td></tr>
+                    <tr><th>التاريخ</th><td class="editable-area" contenteditable="true">1448-03-17هـ (الأحد) أو 1448-03-19هـ (الثلاثاء) — الأسبوع الحادي عشر</td></tr>
+                    <tr><th>المرحلة الدراسية</th><td class="editable-area" contenteditable="true">الابتدائية</td></tr>
+                    <tr><th>عدد الطالبات</th><td class="editable-area" contenteditable="true">28 طالبة</td></tr>
+                </tbody>
+            </table>
+            <div class="wr-sub-heading blue editable-area" contenteditable="true">🛠️ الأدوات والوسائل التعليمية المستخدمة</div>
+            <div class="wr-checkbox-grid">
+                <label class="wr-checkbox-item"><input type="checkbox" checked="checked"> <span class="editable-area" contenteditable="true">سبورة تقليدية</span></label>
+                <label class="wr-checkbox-item"><input type="checkbox" checked="checked"> <span class="editable-area" contenteditable="true">جهاز عرض</span></label>
+                <label class="wr-checkbox-item"><input type="checkbox" checked="checked"> <span class="editable-area" contenteditable="true">سبورة ذكية</span></label>
+                <label class="wr-checkbox-item"><input type="checkbox" checked="checked"> <span class="editable-area" contenteditable="true">جهاز الحاسب</span></label>
+                <label class="wr-checkbox-item"><input type="checkbox" checked="checked"> <span class="editable-area" contenteditable="true">بطاقات تعليمية</span></label>
+                <label class="wr-checkbox-item"><input type="checkbox" checked="checked"> <span class="editable-area" contenteditable="true">صور توضيحية</span></label>
+                <label class="wr-checkbox-item"><input type="checkbox" checked="checked"> <span class="editable-area" contenteditable="true">أوراق عمل</span></label>
+                <label class="wr-checkbox-item"><input type="checkbox" checked="checked"> <span class="editable-area" contenteditable="true">عرض تقديمي</span></label>
+            </div>
+            <div class="wr-sub-heading blue editable-area" contenteditable="true">🎯 الأهـــــــــــداف</div>
+            <ul class="wr-goals-list">
+                <li class="editable-area editable-block" contenteditable="true">قياس تحقق نواتج التعلم في درس «المواطنة: الهوية الوطنية» عبر بطاقة الخروج الختامية (3-2-1)</li>
+                <li class="editable-area editable-block" contenteditable="true">تنمية مهارات التفكير العليا (التحليل والاستنتاج والربط) وربط المفاهيم بالانتماء الوطني</li>
+                <li class="editable-area editable-block" contenteditable="true">تعزيز التفاعل الصفي الإيجابي ومراعاة الفروق الفردية بين الطالبات</li>
+                <li class="editable-area editable-block" contenteditable="true">تشخيص الفجوات الفردية فورياً من خلال التقويم الختامي البديل ومعالجتها</li>
+            </ul>
+            <div class="wr-sub-heading blue editable-area" contenteditable="true">📝 ما تم تنفيذه</div>
+            <ul class="wr-content-list">
+                <li class="editable-area editable-block" contenteditable="true">تنوعت استراتيجيات التدريس والتقويم المطبقة في درس «المواطنة: الهوية الوطنية» لتناسب الفروق الفردية وترفع دافعية طالبات الصف الرابع (الفصل الدراسي الأول).</li>
+                <li class="editable-area editable-block" contenteditable="true">تطبيق استراتيجية بطاقة الخروج الختامية في ختام الحصة (الحصة الخامسة يوم الأحد 1448-03-17هـ أو الحصة الرابعة يوم الثلاثاء 1448-03-19هـ — الأسبوع الحادي عشر) للتحقق الفوري من الاستيعاب.</li>
+                <li class="editable-area editable-block" contenteditable="true">طرح أسئلة تفكير عليا تربط مفاهيم الهوية الوطنية بواقع المملكة العربية السعودية ومسيرة التنمية في ظل رؤية 2030.</li>
+            </ul>
+            <div class="wr-sub-heading blue editable-area" contenteditable="true">📝 تقرير استراتيجية بطاقة الخروج (التقويم الختامي 3-2-1)</div>
+            <p class="wr-narrative soft-blue editable-area editable-block" contenteditable="true">طبقت المعلمة «استراتيجية بطاقة الخروج (3-2-1)» كأداة تقويم ختامي بديلة لدرس «المواطنة: الهوية الوطنية» في الصف الرابع (الفصل الدراسي الأول)، وذلك خلال الحصة الخامسة يوم الأحد 1448-03-17هـ أو الحصة الرابعة يوم الثلاثاء 1448-03-19هـ (الأسبوع الحادي عشر). طُلب من الطالبات تدوين ثلاث أفكار مستفادة من الدرس، وقيمتين وطنيتين تعتزّان بهما، وسؤال إثرائي يودن استكشافه؛ وقد أظهرت البطاقات ارتفاع مستوى الاستيعاب لأهداف الدرس وساعدت في تحديد الاحتياجات الفردية لتعزيزها لاحقاً.</p>
+            <div class="wr-sub-heading blue editable-area" contenteditable="true">📝 ملخص تنفيذ استراتيجية البطاقات الملونة (الأسبوع الثاني عشر)</div>
+            <p class="wr-narrative green editable-area editable-block" contenteditable="true">استكمالاً للتكامل الاستراتيجي في درس «المواطنة: الهوية الوطنية» لطالبات الصف الرابع (الفصل الدراسي الأول)، تم تنفيذ «استراتيجية البطاقات الملونة» خلال الحصة الخامسة يوم الأحد 1448-03-17هـ أو الحصة الرابعة يوم الثلاثاء 1448-03-19هـ (الأسبوع الثاني عشر) لتصنيف مقومات الهوية الوطنية بأسلوب بصري جاذب يعزز التركيز والتعلم التعاوني.</p>
+            <div class="wr-sub-heading blue editable-area" contenteditable="true">📝 تقرير مهارات التفكير العليا والربط بالوطن</div>
+            <p class="wr-narrative amber editable-area editable-block" contenteditable="true">وظفت المعلمة أسئلة الاستقصاء ومهارات التفكير العليا في درس «المواطنة: الهوية الوطنية» عبر تحفيز الطالبات على تحليل دور الفرد في صون المكتسبات الوطنية وربط الهوية السعودية بالمشاريع التنموية والحضارية في رؤية المملكة 2030، مما عمّق الفهم الوطني وأثرى الحوار الصفي.</p>
+            <div class="wr-sub-heading blue editable-area" contenteditable="true">📸 الشواهد (استراتيجيات التدريس والتقويم)</div>
+            <div class="wr-evidence-grid cols-2">
+                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').src)"><img src="https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261111-WA0024.jpg" crossorigin="anonymous" alt="شاهد استراتيجيات التدريس والتقويم 1"></div>
+                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').src)"><img src="https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261111-WA0025.jpg" crossorigin="anonymous" alt="شاهد استراتيجيات التدريس والتقويم 2"></div>
+                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').src)"><img src="https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261112-WA0003.jpg" crossorigin="anonymous" alt="شاهد استراتيجيات التدريس والتقويم 3"></div>
+                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').src)"><img src="https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261112-WA0004.jpg" crossorigin="anonymous" alt="شاهد استراتيجيات التدريس والتقويم 4"></div>
+            </div>
+            <div class="wr-signatures">
+                <div class="wr-signature-box"><div class="label">معلم/ة المادة</div><div class="name editable-area" contenteditable="true">أ/ أسماء ياسين الخيري</div><div class="line">التوقيع</div></div>
+                <div class="wr-signature-box"><div class="label">مدير/ة المدرسة</div><div class="name editable-area" contenteditable="true">أ. البتول ال دويس</div><div class="line">التوقيع</div></div>
+            </div>
+        </div>
+
+        <!-- تقرير 9: استراتيجية 1-2-3 (أو 3-2-1) -->
+        <div id="witness-report-strategy-9" class="witness-report-card blue-card">
+            <div class="wr-linked-header">
+                <span>📌 شاهد فقرة: <strong class="editable-area" contenteditable="true">استراتيجية 1-2-3 (أو 3-2-1)</strong></span>
+                <span class="wr-source-tag">منقول من ملف التقارير والبرامج التربوية</span>
+            </div>
+            <div class="wr-report-title blue">
+                <div class="num">9</div>
+                <div class="editable-area" contenteditable="true">تقرير تنفيذ استراتيجية 1-2-3 (أو 3-2-1)</div>
+            </div>
+            <table class="wr-info-table">
+                <tbody>
+                    <tr><th>الاستراتيجية</th><td class="editable-area" contenteditable="true">استراتيجية 1-2-3 (أو 3-2-1)</td></tr>
+                    <tr><th>المادة</th><td class="editable-area" contenteditable="true">الدراسات الاجتماعية</td></tr>
+                    <tr><th>الدرس التابع له</th><td class="editable-area" contenteditable="true">المواطنة: الهوية الوطنية</td></tr>
+                    <tr><th>الفصل</th><td class="editable-area" contenteditable="true">الصف الرابع (الفصل الدراسي الأول)</td></tr>
+                    <tr><th>الحصة</th><td class="editable-area" contenteditable="true">الحصة الخامسة (يوم الأحد) أو الحصة الرابعة (يوم الثلاثاء)</td></tr>
+                    <tr><th>التاريخ</th><td class="editable-area" contenteditable="true">1448-03-17هـ (الأحد) أو 1448-03-19هـ (الثلاثاء) — الأسبوع الثاني عشر</td></tr>
+                    <tr><th>مكان التنفيذ</th><td class="editable-area" contenteditable="true">الفصل الدراسي</td></tr>
+                    <tr><th>نسبة تحقق الهدف</th><td><span class="wr-percentage-box">✅ <span class="value editable-area" contenteditable="true">100%</span></span></td></tr>
+                </tbody>
+            </table>
+            <div class="wr-sub-heading blue editable-area" contenteditable="true">🎯 هدف الاستراتيجية</div>
+            <p class="wr-narrative soft-blue editable-area editable-block" contenteditable="true">
+                تُعد استراتيجية (1-2-3) من استراتيجيات التقويم البديل والتعلم النشط، وتهدف إلى قياس مدى استيعاب الطلاب للدرس، وتلخيص المعلومات، وإتاحة الفرصة للطلاب للتعبير عن مشاعرهم تجاه ما تعلموه، بالإضافة إلى الكشف عن أي غموض أو صعوبات واجهتهم لمعالجتها.
+            </p>
+            <div class="wr-sub-heading blue editable-area" contenteditable="true">📝 آلية التطبيق في الحصة</div>
+            <p class="wr-narrative slate editable-area editable-block" contenteditable="true">
+                في ختام درس "الهوية الوطنية"، تم عرض بطاقة الخروج (استراتيجية 1-2-3) على الشاشة التفاعلية، وطُلب من الطالبات تدوين إجاباتهن بناءً على المعايير التالية:
+            </p>
+            <ul class="wr-content-list">
+                <li class="editable-area editable-block" contenteditable="true"><strong>1. ثلاثة (3):</strong> ذكر ثلاث أفكار أو معلومات جديدة تعلمتها من الدرس (مثل: مفهوم الوطن، مظاهر التضاريس، أهمية الانتماء).</li>
+                <li class="editable-area editable-block" contenteditable="true"><strong>2. اثنان (2):</strong> ذكر شيئين أعجبا الطالبة أثناء تقديم الدرس (مثل: العرض المرئي، أو نشاط البطاقات الملونة).</li>
+                <li class="editable-area editable-block" contenteditable="true"><strong>3. واحد (1):</strong> ذكر سؤال واحد أو شيء لا يزال غامضاً وتود الطالبة معرفته.</li>
+            </ul>
+            <div class="wr-sub-heading green editable-area" contenteditable="true">📊 النتائج والتوصيات</div>
+            <ul class="wr-pros-list">
+                <li class="editable-area editable-block" contenteditable="true">أظهرت إجابات الطالبات تفاعلاً ممتازاً واستيعاباً جيداً لمفاهيم الدرس الأساسية.</li>
+                <li class="editable-area editable-block" contenteditable="true">ساعدت الاستراتيجية المعلمة على تحديد بعض النقاط الغامضة التي ذكرتها الطالبات (مثل التفريق بين بعض المظاهر التضاريسية)، وسيتم معالجتها في بداية الحصة القادمة.</li>
+                <li class="editable-area editable-block" contenteditable="true">تُوصى المعلمة بتكرار هذه الاستراتيجية لما لها من أثر في تنمية مهارات التفكير والتقييم الذاتي لدى الطالبات.</li>
+                <li class="editable-area editable-block" contenteditable="true">توثيق شهادات الشكر والتقدير المرتبطة بتفعيل الاستراتيجيات التعليمية (إن وُجدت).</li>
+            </ul>
+            <div class="wr-sub-heading blue editable-area edit-only" contenteditable="true">📸 الشواهد</div>
+            <div class="wr-evidence-grid edit-only">
+                <div class="wr-evidence-placeholder"><div class="icon">📷</div><div class="editable-area" contenteditable="true">شاهد 1 — بطاقة خروج 1-2-3</div></div>
+                <div class="wr-evidence-placeholder"><div class="icon">📷</div><div class="editable-area" contenteditable="true">شاهد 2 — استجابات الطالبات</div></div>
+                <div class="wr-evidence-placeholder"><div class="icon">📷</div><div class="editable-area" contenteditable="true">شاهد 3 — العرض التفاعلي</div></div>
+            </div>
+            <div class="wr-signatures">
+                <div class="wr-signature-box"><div class="label">معلم/ة المادة</div><div class="name editable-area" contenteditable="true">أ/ أسماء ياسين الخيري</div><div class="line">التوقيع</div></div>
+                <div class="wr-signature-box"><div class="label">مدير/ة المدرسة</div><div class="name editable-area" contenteditable="true">أ. البتول ال دويس</div><div class="line">التوقيع</div></div>
             </div>
         </div>
     </div>
@@ -3430,17 +3930,18 @@ function removeImageFromCell(btn, idx) {
 }
 
 function initSectionQrCodes(force = false) {
-    document.querySelectorAll('.witness-section-qr-box .qr-container[data-url]').forEach(el => {
+    document.querySelectorAll('.witness-section-qr-box .qr-container[data-url], .witness-report-card .qr-container[data-url]').forEach(el => {
         const url = el.dataset.url;
         if (!url) return;
         const alreadyRendered = Boolean(el.querySelector('canvas, img'));
         if (!force && alreadyRendered && el.dataset.renderedUrl === url) return;
+        const qrSize = el.closest('.witness-section-qr-box') ? 84 : 82;
         el.innerHTML = '';
         if (typeof QRCode !== 'undefined') {
             new QRCode(el, {
                 text: url,
-                width: 84,
-                height: 84,
+                width: qrSize,
+                height: qrSize,
                 colorDark: '#000000',
                 colorLight: '#ffffff',
                 correctLevel: QRCode.CorrectLevel.L
@@ -3482,7 +3983,7 @@ function addNewPage() {
 }
 
 /* ============ الحفظ والاسترجاع ============ */
-const DEFAULT_CONTENT_VERSION = '2026-11-29-v5';
+const DEFAULT_CONTENT_VERSION = '2026-11-29-v6';
 let hasUserEdited = false;
 let pendingConfirmCb = null;
 
@@ -4644,6 +5145,8 @@ function applyCanvaTemplateToContent(tpl, openPreview = true) {
             .witness-section-qr-box .section-qr-item { border-color: ${p}66 !important; }
             .witness-section-qr-box .section-qr-title { color: ${s} !important; }
             .witness-section-qr-box .witness-qr-label { color: ${p} !important; }
+            .wr-section-banner { background: linear-gradient(135deg, ${p} 0%, ${s} 100%) !important; color: #ffffff !important; }
+            .witness-report-card.blue-card { border-color: ${p} !important; border-top-color: ${s} !important; }
         `;
     }
 

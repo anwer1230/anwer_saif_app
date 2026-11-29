@@ -1138,6 +1138,80 @@
         font-size: 11.5px;
     }
 
+    /* ===== باركود شاهد القسم الثابت أسفل الجدول ===== */
+    .witness-section-qr-box {
+        margin-top: 14px;
+        padding: 12px 16px;
+        background: linear-gradient(135deg, #faf8ff 0%, #f3f0fa 100%);
+        border: 2px solid var(--purple);
+        border-radius: 12px;
+        box-shadow: 0 3px 10px rgba(139, 124, 181, 0.14);
+        page-break-inside: avoid;
+    }
+    .witness-section-qr-box .section-qr-badge {
+        display: inline-block;
+        background: linear-gradient(135deg, var(--purple), var(--lavender));
+        color: #ffffff;
+        padding: 4px 14px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+    .witness-section-qr-box .witness-qr.section-qr-content {
+        display: block !important;
+        margin-top: 0;
+    }
+    .witness-section-qr-box .section-qr-item {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 14px;
+        padding: 10px 14px;
+        background: #ffffff;
+        border: 1.5px solid rgba(139, 124, 181, 0.45);
+        border-radius: 10px;
+        text-align: right;
+    }
+    .witness-section-qr-box .qr-container {
+        flex-shrink: 0;
+        padding: 4px;
+        background: #ffffff;
+        border-radius: 6px;
+        border: 1px solid #e2e8f0;
+    }
+    .witness-section-qr-box .qr-container canvas,
+    .witness-section-qr-box .qr-container img {
+        width: 84px !important;
+        height: 84px !important;
+        display: block !important;
+        border: none !important;
+    }
+    .witness-section-qr-box .qr-container img[src^="data:"] + canvas,
+    .witness-section-qr-box .qr-container canvas + img[src=""] {
+        display: none !important;
+    }
+    .witness-section-qr-box .section-qr-details {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+    .witness-section-qr-box .section-qr-title {
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--dark);
+    }
+    .witness-section-qr-box .witness-qr-label {
+        font-size: 11px;
+        color: var(--purple);
+        direction: ltr;
+        text-align: right;
+        word-break: break-all;
+    }
+
     /* ===== نافذة الشواهد المنبثقة ===== */
     .witness-modal {
         display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
@@ -2490,6 +2564,20 @@
                 </tr>
             </tbody>
         </table>
+
+        <!-- باركود شاهد قسم استراتيجيات التعليم المستخدمة (ثابت في الكود الرئيسي أسفل الجدول) -->
+        <div class="witness-section-qr-box" id="section-qr-teaching-strategies">
+            <div class="section-qr-badge editable-area" contenteditable="true">📌 باركود شاهد قسم: استراتيجيات التعليم المستخدمة</div>
+            <div class="witness-qr section-qr-content">
+                <div class="witness-qr-item section-qr-item">
+                    <div class="qr-container" data-url="https://drive.google.com/file/d/1kKfJo2IHuZtwFsyhQtzhTnsvOB7NE30L/view?usp=drivesdk"></div>
+                    <div class="section-qr-details">
+                        <div class="section-qr-title editable-area" contenteditable="true">شاهد قسم استراتيجيات التعليم المستخدمة</div>
+                        <a class="witness-qr-label" href="https://drive.google.com/file/d/1kKfJo2IHuZtwFsyhQtzhTnsvOB7NE30L/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">https://drive.google.com/file/d/1kKfJo2IHuZtwFsyhQtzhTnsvOB7NE30L/view?usp=drivesdk</a>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -3341,6 +3429,27 @@ function removeImageFromCell(btn, idx) {
     removeImageFromWitness(btn, idx);
 }
 
+function initSectionQrCodes(force = false) {
+    document.querySelectorAll('.witness-section-qr-box .qr-container[data-url]').forEach(el => {
+        const url = el.dataset.url;
+        if (!url) return;
+        const alreadyRendered = Boolean(el.querySelector('canvas, img'));
+        if (!force && alreadyRendered && el.dataset.renderedUrl === url) return;
+        el.innerHTML = '';
+        if (typeof QRCode !== 'undefined') {
+            new QRCode(el, {
+                text: url,
+                width: 84,
+                height: 84,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.L
+            });
+            el.dataset.renderedUrl = url;
+        }
+    });
+}
+
 function initWitnessCells() {
     document.querySelectorAll('.col-evidence .witness-evidence-cell').forEach(cell => {
         const td = cell.parentElement;
@@ -3350,6 +3459,7 @@ function initWitnessCells() {
             renderWitnessCell(td);
         }
     });
+    initSectionQrCodes(true);
     updateAllPagesOverflowFlags();
 }
 
@@ -3372,7 +3482,7 @@ function addNewPage() {
 }
 
 /* ============ الحفظ والاسترجاع ============ */
-const DEFAULT_CONTENT_VERSION = '2026-11-29-v4';
+const DEFAULT_CONTENT_VERSION = '2026-11-29-v5';
 let hasUserEdited = false;
 let pendingConfirmCb = null;
 
@@ -3468,6 +3578,7 @@ function renderAllWitnesses(force = false) {
         }
         renderWitnessCell(cell);
     });
+    initSectionQrCodes(force);
     updateAllPagesOverflowFlags();
 }
 
@@ -4528,6 +4639,11 @@ function applyCanvaTemplateToContent(tpl, openPreview = true) {
             .witness-weight, .cv-section-title, .toc-list li .page-num { color: ${p} !important; }
             .wr-linked-header { border-color: ${p} !important; background: ${softTint} !important; color: ${s} !important; }
             .wr-linked-header .wr-source-tag { background: ${p} !important; color: #ffffff !important; }
+            .witness-section-qr-box { border-color: ${p} !important; background: ${softTint} !important; }
+            .witness-section-qr-box .section-qr-badge { background: linear-gradient(135deg, ${p} 0%, ${s} 100%) !important; color: #ffffff !important; }
+            .witness-section-qr-box .section-qr-item { border-color: ${p}66 !important; }
+            .witness-section-qr-box .section-qr-title { color: ${s} !important; }
+            .witness-section-qr-box .witness-qr-label { color: ${p} !important; }
         `;
     }
 

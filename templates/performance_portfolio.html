@@ -660,30 +660,74 @@
         font-size: 15px; padding: 7px 6px; line-height: 1.3;
     }
     .table-page tbody tr:nth-child(even) { background-color: #f6fafb; }
-    .table-page th:nth-child(1), td.col-type { width: 17%; }
-    .table-page th:nth-child(2), .table-page th:nth-child(3), td.col-empty { width: 9%; }
-    .table-page th:nth-child(4), td.col-item { width: 53%; text-align: right; font-weight: 900; }
-    .table-page th.edit-only, td.action-cell { width: 12%; }
+    .table-page col.col-w-type,
+    .table-page thead tr:only-child th:nth-child(1),
+    .table-page th.th-type,
+    td.col-type { width: 17%; }
+    .table-page col.col-w-empty,
+    .table-page thead tr:only-child th:nth-child(2),
+    .table-page thead tr:only-child th:nth-child(3),
+    .table-page th.th-empty,
+    td.col-empty { width: 9%; }
+    .table-page th.th-evidence-group { width: 35%; }
+    .table-page col.col-w-item,
+    .table-page thead tr:only-child th:nth-child(4),
+    .table-page th.th-item,
+    td.col-item { width: 53%; text-align: right; font-weight: 900; }
+    .table-page th.th-item { text-align: center; font-weight: 800; }
+    .table-page col.col-w-action,
+    .table-page th.edit-only,
+    td.action-cell { width: 12%; }
+    .table-page thead tr + tr th { font-size: 13.5px; padding: 5px 4px; }
     @media print {
-        .table-page th:nth-child(1), td.col-type { width: 19% !important; }
-        .table-page th:nth-child(2), .table-page th:nth-child(3), td.col-empty { width: 10% !important; }
-        .table-page th:nth-child(4), td.col-item { width: 61% !important; }
-        .table-page th.edit-only, td.action-cell { display: none !important; }
+        .table-page col.col-w-type,
+        .table-page thead tr:only-child th:nth-child(1),
+        .table-page th.th-type,
+        td.col-type { width: 19% !important; }
+        .table-page col.col-w-empty,
+        .table-page thead tr:only-child th:nth-child(2),
+        .table-page thead tr:only-child th:nth-child(3),
+        .table-page th.th-empty,
+        td.col-empty { width: 10% !important; }
+        .table-page th.th-evidence-group { width: 39% !important; }
+        .table-page col.col-w-item,
+        .table-page thead tr:only-child th:nth-child(4),
+        .table-page th.th-item,
+        td.col-item { width: 61% !important; }
+        .table-page col.col-w-action,
+        .table-page th.edit-only,
+        td.action-cell { display: none !important; }
     }
-    body.print-preview-mode .table-page th:nth-child(1),
+    body.print-preview-mode .table-page col.col-w-type,
+    body.print-preview-mode .table-page thead tr:only-child th:nth-child(1),
+    body.print-preview-mode .table-page th.th-type,
     body.print-preview-mode td.col-type,
-    body.pdf-exporting .table-page th:nth-child(1),
+    body.pdf-exporting .table-page col.col-w-type,
+    body.pdf-exporting .table-page thead tr:only-child th:nth-child(1),
+    body.pdf-exporting .table-page th.th-type,
     body.pdf-exporting td.col-type { width: 19% !important; }
-    body.print-preview-mode .table-page th:nth-child(2),
-    body.print-preview-mode .table-page th:nth-child(3),
+    body.print-preview-mode .table-page col.col-w-empty,
+    body.print-preview-mode .table-page thead tr:only-child th:nth-child(2),
+    body.print-preview-mode .table-page thead tr:only-child th:nth-child(3),
+    body.print-preview-mode .table-page th.th-empty,
     body.print-preview-mode td.col-empty,
-    body.pdf-exporting .table-page th:nth-child(2),
-    body.pdf-exporting .table-page th:nth-child(3),
+    body.pdf-exporting .table-page col.col-w-empty,
+    body.pdf-exporting .table-page thead tr:only-child th:nth-child(2),
+    body.pdf-exporting .table-page thead tr:only-child th:nth-child(3),
+    body.pdf-exporting .table-page th.th-empty,
     body.pdf-exporting td.col-empty { width: 10% !important; }
-    body.print-preview-mode .table-page th:nth-child(4),
+    body.print-preview-mode .table-page th.th-evidence-group,
+    body.pdf-exporting .table-page th.th-evidence-group { width: 39% !important; }
+    body.print-preview-mode .table-page col.col-w-item,
+    body.print-preview-mode .table-page thead tr:only-child th:nth-child(4),
+    body.print-preview-mode .table-page th.th-item,
     body.print-preview-mode td.col-item,
-    body.pdf-exporting .table-page th:nth-child(4),
+    body.pdf-exporting .table-page col.col-w-item,
+    body.pdf-exporting .table-page thead tr:only-child th:nth-child(4),
+    body.pdf-exporting .table-page th.th-item,
     body.pdf-exporting td.col-item { width: 61% !important; }
+    body.print-preview-mode .table-page col.col-w-action,
+    body.pdf-exporting .table-page col.col-w-action { display: none !important; }
     .check-mark { color: var(--check-color); font-size: 20px; font-weight: 900; line-height: 1; }
     .check-cell { cursor: pointer; user-select: none; transition: 0.15s; }
     .check-cell:hover { background: #fff3cd; }
@@ -1220,7 +1264,7 @@
                 <div class="edu-tpl-grid">
                     <button type="button" class="edu-tpl-btn" onclick="applyBuiltInPageTemplate('witness-table')">
                         <strong>📊 صفحة جدول شواهد جديد</strong>
-                        <span>جدول متكامل (نوع الشاهد، التوفر، الشاهد) مع إمكانية إضافة صفوف وبطاقات</span>
+                        <span>جدول متكامل (الفقرة، والشاهد: متوفر، غير متوفر، نوع الشاهد) مع إمكانية إضافة صفوف وبطاقات</span>
                     </button>
                     <button type="button" class="edu-tpl-btn" onclick="applyBuiltInPageTemplate('witness-cards')">
                         <strong>🖼️ صفحة بطاقات شواهد وصور</strong>
@@ -1622,13 +1666,17 @@
 
 <!-- ================= جدول الواجبات ================= -->
 <div class="page table-page">
-    <h2 class="table-title editable-area" contenteditable="true"># شواهد الواجبات الوظيفية</h2>
+    <h2 class="table-title editable-area" contenteditable="true">1- الواجبات الوظيفية</h2>
     <div class="table-controls edit-only">
         <button onclick="addRow(this)">➕ إضافة صف</button>
     </div>
     <table>
+        <colgroup>
+            <col class="col-w-type"><col class="col-w-empty"><col class="col-w-empty"><col class="col-w-item"><col class="col-w-action edit-only">
+        </colgroup>
         <thead>
-            <tr><th>نوع الشاهد</th><th>غير متوفر</th><th>متوفر</th><th>الشاهد</th><th class="edit-only">حذف</th></tr>
+            <tr><th colspan="3" class="th-evidence-group">الشاهد</th><th rowspan="2" class="th-item">الفقرة</th><th rowspan="2" class="edit-only th-action">حذف</th></tr>
+            <tr><th class="th-type">نوع الشاهد</th><th class="th-empty">غير متوفر</th><th class="th-empty">متوفر</th></tr>
         </thead>
         <tbody>
             <tr>
@@ -1706,13 +1754,17 @@
 
 <!-- ================= جدول ملف الأنشطة الصفية واللاصفية ================= -->
 <div class="page table-page">
-    <h2 class="table-title editable-area" contenteditable="true"># ملف الأنشطة الصفية واللاصفية</h2>
+    <h2 class="table-title editable-area" contenteditable="true">2- ملف الأنشطة الصفية واللاصفية</h2>
     <div class="table-controls edit-only">
         <button onclick="addRow(this)">➕ إضافة صف</button>
     </div>
     <table>
+        <colgroup>
+            <col class="col-w-type"><col class="col-w-empty"><col class="col-w-empty"><col class="col-w-item"><col class="col-w-action edit-only">
+        </colgroup>
         <thead>
-            <tr><th>نوع الشاهد</th><th>غير متوفر</th><th>متوفر</th><th>الشاهد</th><th class="edit-only">حذف</th></tr>
+            <tr><th colspan="3" class="th-evidence-group">الشاهد</th><th rowspan="2" class="th-item">الفقرة</th><th rowspan="2" class="edit-only th-action">حذف</th></tr>
+            <tr><th class="th-type">نوع الشاهد</th><th class="th-empty">غير متوفر</th><th class="th-empty">متوفر</th></tr>
         </thead>
         <tbody>
             <tr>
@@ -1739,13 +1791,17 @@
 
 <!-- ================= جدول المجتمع المهني ================= -->
 <div class="page table-page">
-    <h2 class="table-title editable-area" contenteditable="true"># شواهد التفاعل مع المجتمع المهني</h2>
+    <h2 class="table-title editable-area" contenteditable="true">3- التفاعل مع المجتمع المهني</h2>
     <div class="table-controls edit-only">
         <button onclick="addRow(this)">➕ إضافة صف</button>
     </div>
     <table>
+        <colgroup>
+            <col class="col-w-type"><col class="col-w-empty"><col class="col-w-empty"><col class="col-w-item"><col class="col-w-action edit-only">
+        </colgroup>
         <thead>
-            <tr><th>نوع الشاهد</th><th>غير متوفر</th><th>متوفر</th><th>الشاهد</th><th class="edit-only">حذف</th></tr>
+            <tr><th colspan="3" class="th-evidence-group">الشاهد</th><th rowspan="2" class="th-item">الفقرة</th><th rowspan="2" class="edit-only th-action">حذف</th></tr>
+            <tr><th class="th-type">نوع الشاهد</th><th class="th-empty">غير متوفر</th><th class="th-empty">متوفر</th></tr>
         </thead>
         <tbody>
             <tr>
@@ -1812,13 +1868,17 @@
 
 <!-- ================= جدول أولياء الأمور ================= -->
 <div class="page table-page">
-    <h2 class="table-title editable-area" contenteditable="true"># شواهد التفاعل مع أولياء الأمور</h2>
+    <h2 class="table-title editable-area" contenteditable="true">4- التفاعل مع أولياء الأمور</h2>
     <div class="table-controls edit-only">
         <button onclick="addRow(this)">➕ إضافة صف</button>
     </div>
     <table>
+        <colgroup>
+            <col class="col-w-type"><col class="col-w-empty"><col class="col-w-empty"><col class="col-w-item"><col class="col-w-action edit-only">
+        </colgroup>
         <thead>
-            <tr><th>نوع الشاهد</th><th>غير متوفر</th><th>متوفر</th><th>الشاهد</th><th class="edit-only">حذف</th></tr>
+            <tr><th colspan="3" class="th-evidence-group">الشاهد</th><th rowspan="2" class="th-item">الفقرة</th><th rowspan="2" class="edit-only th-action">حذف</th></tr>
+            <tr><th class="th-type">نوع الشاهد</th><th class="th-empty">غير متوفر</th><th class="th-empty">متوفر</th></tr>
         </thead>
         <tbody>
             <tr>
@@ -1879,13 +1939,17 @@
 
 <!-- ================= جدول الاستراتيجيات ================= -->
 <div class="page table-page">
-    <h2 class="table-title editable-area" contenteditable="true"># شواهد من التنوع في تفعيل الاستراتيجيات التعليمية</h2>
+    <h2 class="table-title editable-area" contenteditable="true">5- التنوع في تفعيل الاستراتيجيات التعليمية</h2>
     <div class="table-controls edit-only">
         <button onclick="addRow(this)">➕ إضافة صف</button>
     </div>
     <table>
+        <colgroup>
+            <col class="col-w-type"><col class="col-w-empty"><col class="col-w-empty"><col class="col-w-item"><col class="col-w-action edit-only">
+        </colgroup>
         <thead>
-            <tr><th>نوع الشاهد</th><th>غير متوفر</th><th>متوفر</th><th>الشاهد</th><th class="edit-only">حذف</th></tr>
+            <tr><th colspan="3" class="th-evidence-group">الشاهد</th><th rowspan="2" class="th-item">الفقرة</th><th rowspan="2" class="edit-only th-action">حذف</th></tr>
+            <tr><th class="th-type">نوع الشاهد</th><th class="th-empty">غير متوفر</th><th class="th-empty">متوفر</th></tr>
         </thead>
         <tbody>
             <tr>
@@ -1934,13 +1998,17 @@
 
 <!-- ================= جدول تحسين النتائج ================= -->
 <div class="page table-page">
-    <h2 class="table-title editable-area" contenteditable="true"># شواهد من تحسين نتائج المتعلمين</h2>
+    <h2 class="table-title editable-area" contenteditable="true">6- تحسين نتائج المتعلمين</h2>
     <div class="table-controls edit-only">
         <button onclick="addRow(this)">➕ إضافة صف</button>
     </div>
     <table>
+        <colgroup>
+            <col class="col-w-type"><col class="col-w-empty"><col class="col-w-empty"><col class="col-w-item"><col class="col-w-action edit-only">
+        </colgroup>
         <thead>
-            <tr><th>نوع الشاهد</th><th>غير متوفر</th><th>متوفر</th><th>الشاهد</th><th class="edit-only">حذف</th></tr>
+            <tr><th colspan="3" class="th-evidence-group">الشاهد</th><th rowspan="2" class="th-item">الفقرة</th><th rowspan="2" class="edit-only th-action">حذف</th></tr>
+            <tr><th class="th-type">نوع الشاهد</th><th class="th-empty">غير متوفر</th><th class="th-empty">متوفر</th></tr>
         </thead>
         <tbody>
             <tr>
@@ -2017,13 +2085,17 @@
 
 <!-- ================= جدول الخطة ================= -->
 <div class="page table-page">
-    <h2 class="table-title editable-area" contenteditable="true"># شواهد من إعداد وتنفيذ خطة التعلم</h2>
+    <h2 class="table-title editable-area" contenteditable="true">7- إعداد وتنفيذ خطة التعلم</h2>
     <div class="table-controls edit-only">
         <button onclick="addRow(this)">➕ إضافة صف</button>
     </div>
     <table>
+        <colgroup>
+            <col class="col-w-type"><col class="col-w-empty"><col class="col-w-empty"><col class="col-w-item"><col class="col-w-action edit-only">
+        </colgroup>
         <thead>
-            <tr><th>نوع الشاهد</th><th>غير متوفر</th><th>متوفر</th><th>الشاهد</th><th class="edit-only">حذف</th></tr>
+            <tr><th colspan="3" class="th-evidence-group">الشاهد</th><th rowspan="2" class="th-item">الفقرة</th><th rowspan="2" class="edit-only th-action">حذف</th></tr>
+            <tr><th class="th-type">نوع الشاهد</th><th class="th-empty">غير متوفر</th><th class="th-empty">متوفر</th></tr>
         </thead>
         <tbody>
             <tr>
@@ -2064,13 +2136,17 @@
 
 <!-- ================= جدول التقنيات ================= -->
 <div class="page table-page">
-    <h2 class="table-title editable-area" contenteditable="true"># شواهد من توظيف التقنية ووسائل التعليم المناسبة</h2>
+    <h2 class="table-title editable-area" contenteditable="true">8- توظيف التقنية ووسائل التعليم المناسبة</h2>
     <div class="table-controls edit-only">
         <button onclick="addRow(this)">➕ إضافة صف</button>
     </div>
     <table>
+        <colgroup>
+            <col class="col-w-type"><col class="col-w-empty"><col class="col-w-empty"><col class="col-w-item"><col class="col-w-action edit-only">
+        </colgroup>
         <thead>
-            <tr><th>نوع الشاهد</th><th>غير متوفر</th><th>متوفر</th><th>الشاهد</th><th class="edit-only">حذف</th></tr>
+            <tr><th colspan="3" class="th-evidence-group">الشاهد</th><th rowspan="2" class="th-item">الفقرة</th><th rowspan="2" class="edit-only th-action">حذف</th></tr>
+            <tr><th class="th-type">نوع الشاهد</th><th class="th-empty">غير متوفر</th><th class="th-empty">متوفر</th></tr>
         </thead>
         <tbody>
             <tr>
@@ -2140,13 +2216,17 @@
 
 <!-- ================= جدول البيئة ================= -->
 <div class="page table-page">
-    <h2 class="table-title editable-area" contenteditable="true"># شواهد من تهيئة البيئة التعليمية</h2>
+    <h2 class="table-title editable-area" contenteditable="true">9- تهيئة البيئة التعليمية</h2>
     <div class="table-controls edit-only">
         <button onclick="addRow(this)">➕ إضافة صف</button>
     </div>
     <table>
+        <colgroup>
+            <col class="col-w-type"><col class="col-w-empty"><col class="col-w-empty"><col class="col-w-item"><col class="col-w-action edit-only">
+        </colgroup>
         <thead>
-            <tr><th>نوع الشاهد</th><th>غير متوفر</th><th>متوفر</th><th>الشاهد</th><th class="edit-only">حذف</th></tr>
+            <tr><th colspan="3" class="th-evidence-group">الشاهد</th><th rowspan="2" class="th-item">الفقرة</th><th rowspan="2" class="edit-only th-action">حذف</th></tr>
+            <tr><th class="th-type">نوع الشاهد</th><th class="th-empty">غير متوفر</th><th class="th-empty">متوفر</th></tr>
         </thead>
         <tbody>
             <tr>
@@ -2202,13 +2282,17 @@
 
 <!-- ================= جدول الإدارة الصفية ================= -->
 <div class="page table-page">
-    <h2 class="table-title editable-area" contenteditable="true"># شواهد من الإدارة الصفية</h2>
+    <h2 class="table-title editable-area" contenteditable="true">10- الإدارة الصفية</h2>
     <div class="table-controls edit-only">
         <button onclick="addRow(this)">➕ إضافة صف</button>
     </div>
     <table>
+        <colgroup>
+            <col class="col-w-type"><col class="col-w-empty"><col class="col-w-empty"><col class="col-w-item"><col class="col-w-action edit-only">
+        </colgroup>
         <thead>
-            <tr><th>نوع الشاهد</th><th>غير متوفر</th><th>متوفر</th><th>الشاهد</th><th class="edit-only">حذف</th></tr>
+            <tr><th colspan="3" class="th-evidence-group">الشاهد</th><th rowspan="2" class="th-item">الفقرة</th><th rowspan="2" class="edit-only th-action">حذف</th></tr>
+            <tr><th class="th-type">نوع الشاهد</th><th class="th-empty">غير متوفر</th><th class="th-empty">متوفر</th></tr>
         </thead>
         <tbody>
             <tr>
@@ -2264,13 +2348,17 @@
 
 <!-- ================= جدول تحليل النتائج ================= -->
 <div class="page table-page">
-    <h2 class="table-title editable-area" contenteditable="true"># شواهد من تحليل نتائج المتعلمين</h2>
+    <h2 class="table-title editable-area" contenteditable="true">11- تحليل نتائج المتعلمين</h2>
     <div class="table-controls edit-only">
         <button onclick="addRow(this)">➕ إضافة صف</button>
     </div>
     <table>
+        <colgroup>
+            <col class="col-w-type"><col class="col-w-empty"><col class="col-w-empty"><col class="col-w-item"><col class="col-w-action edit-only">
+        </colgroup>
         <thead>
-            <tr><th>نوع الشاهد</th><th>غير متوفر</th><th>متوفر</th><th>الشاهد</th><th class="edit-only">حذف</th></tr>
+            <tr><th colspan="3" class="th-evidence-group">الشاهد</th><th rowspan="2" class="th-item">الفقرة</th><th rowspan="2" class="edit-only th-action">حذف</th></tr>
+            <tr><th class="th-type">نوع الشاهد</th><th class="th-empty">غير متوفر</th><th class="th-empty">متوفر</th></tr>
         </thead>
         <tbody>
             <tr>
@@ -2320,13 +2408,17 @@
 
 <!-- ================= جدول التقويم ================= -->
 <div class="page table-page">
-    <h2 class="table-title editable-area" contenteditable="true"># شواهد من تنوع أساليب التقويم</h2>
+    <h2 class="table-title editable-area" contenteditable="true">12- تنوع أساليب التقويم</h2>
     <div class="table-controls edit-only">
         <button onclick="addRow(this)">➕ إضافة صف</button>
     </div>
     <table>
+        <colgroup>
+            <col class="col-w-type"><col class="col-w-empty"><col class="col-w-empty"><col class="col-w-item"><col class="col-w-action edit-only">
+        </colgroup>
         <thead>
-            <tr><th>نوع الشاهد</th><th>غير متوفر</th><th>متوفر</th><th>الشاهد</th><th class="edit-only">حذف</th></tr>
+            <tr><th colspan="3" class="th-evidence-group">الشاهد</th><th rowspan="2" class="th-item">الفقرة</th><th rowspan="2" class="edit-only th-action">حذف</th></tr>
+            <tr><th class="th-type">نوع الشاهد</th><th class="th-empty">غير متوفر</th><th class="th-empty">متوفر</th></tr>
         </thead>
         <tbody>
             <tr>
@@ -3900,8 +3992,9 @@ const MODEL_VERSION_KEYS = {
     primary: 'perf_form_version_v1',
     secondary: 'perf_form_branch_copy2_ver_v1'
 };
-const DEFAULT_CONTENT_VERSION = '2026-11-27-v6';
-const ACCEPTED_CONTENT_VERSIONS = new Set(['2026-11-25-v2', '2026-11-27-v6']);
+const DEFAULT_CONTENT_VERSION = '2026-11-29-v7';
+const ACCEPTED_PRIMARY_VERSIONS = new Set(['2026-11-29-v7']);
+const ACCEPTED_CONTENT_VERSIONS = new Set(['2026-11-25-v2', '2026-11-27-v6', '2026-11-29-v7']);
 let activePortfolioModel = 'primary';
 const defaultModelsHTML = { primary: '', secondary: '' };
 const draftModelsHTML = { primary: null, secondary: null };
@@ -4134,7 +4227,8 @@ function switchPortfolioModel(targetModel, silent = false) {
             const raw = localStorage.getItem(getModelStorageKey(activePortfolioModel));
             if (raw) {
                 const parsed = JSON.parse(raw);
-                if (parsed && parsed.pagesHTML && (!parsed.version || ACCEPTED_CONTENT_VERSIONS.has(parsed.version))) {
+                const allowedSet = activePortfolioModel === 'secondary' ? ACCEPTED_CONTENT_VERSIONS : ACCEPTED_PRIMARY_VERSIONS;
+                if (parsed && parsed.pagesHTML && parsed.version && allowedSet.has(parsed.version)) {
                     nextHtml = parsed.pagesHTML;
                 }
             }
@@ -4339,10 +4433,11 @@ async function exportHTML() {
             extraCss: `
                 body { padding: 18px 0 32px 0 !important; }
                 .pages-wrap { margin-top: 0 !important; }
-                .table-page th:nth-child(1), td.col-type { width: 19% !important; }
-                .table-page th:nth-child(2), .table-page th:nth-child(3), td.col-empty { width: 10% !important; }
-                .table-page th:nth-child(4), td.col-item { width: 61% !important; }
-                .table-page th.edit-only, td.action-cell { display: none !important; }
+                .table-page col.col-w-type, .table-page thead tr:only-child th:nth-child(1), .table-page th.th-type, td.col-type { width: 19% !important; }
+                .table-page col.col-w-empty, .table-page thead tr:only-child th:nth-child(2), .table-page thead tr:only-child th:nth-child(3), .table-page th.th-empty, td.col-empty { width: 10% !important; }
+                .table-page th.th-evidence-group { width: 39% !important; }
+                .table-page col.col-w-item, .table-page thead tr:only-child th:nth-child(4), .table-page th.th-item, td.col-item { width: 61% !important; }
+                .table-page col.col-w-action, .table-page th.edit-only, td.action-cell { display: none !important; }
                 @media print {
                     body { padding: 0 !important; background: #ffffff !important; }
                     .pages-wrap { margin-top: 0 !important; }
@@ -5034,7 +5129,7 @@ function previewCanvaTemplateInsideModal(tid, scrollIntoView = true) {
                 <thead>
                     <tr>
                         <th style="background:linear-gradient(135deg,${p},${s});color:#fff;font-size:10px;padding:5px;border:1px solid ${p};width:22%;">متوفر</th>
-                        <th style="background:linear-gradient(135deg,${p},${s});color:#fff;font-size:10px;padding:5px;border:1px solid ${p};text-align:right;">الشاهد</th>
+                        <th style="background:linear-gradient(135deg,${p},${s});color:#fff;font-size:10px;padding:5px;border:1px solid ${p};text-align:right;">الفقرة</th>
                     </tr>
                 </thead>
                 <tbody>${rowsHtml}</tbody>
@@ -5478,7 +5573,8 @@ window.addEventListener('load', () => {
     if (raw) {
         try {
             const parsed = JSON.parse(raw);
-            if (parsed && parsed.pagesHTML && (!parsed.version || ACCEPTED_CONTENT_VERSIONS.has(parsed.version))) {
+            const allowedSet = activePortfolioModel === 'secondary' ? ACCEPTED_CONTENT_VERSIONS : ACCEPTED_PRIMARY_VERSIONS;
+            if (parsed && parsed.pagesHTML && parsed.version && allowedSet.has(parsed.version)) {
                 showAppConfirm('يوجد حفظ سابق', 'يوجد تعديلات محفوظة مسبقاً في المتصفح. هل تريد استرجاعها؟', () => {
                     loadData();
                 });
@@ -6426,11 +6522,15 @@ function applyBuiltInPageTemplate(tplType) {
     if (tplType === 'witness-table') {
         page.className = 'page table-page';
         page.innerHTML = `
-            <h2 class="table-title editable-area" contenteditable="true">${escAttr(customTitle || '# شواهد المحور الجديد')}</h2>
+            <h2 class="table-title editable-area" contenteditable="true">${escAttr(customTitle || '1- المحور الجديد')}</h2>
             <div class="table-controls edit-only"></div>
             <table>
+                <colgroup>
+                    <col class="col-w-type"><col class="col-w-empty"><col class="col-w-empty"><col class="col-w-item"><col class="col-w-action edit-only">
+                </colgroup>
                 <thead>
-                    <tr><th>نوع الشاهد</th><th>غير متوفر</th><th>متوفر</th><th>الشاهد</th><th class="edit-only">حذف</th></tr>
+                    <tr><th colspan="3" class="th-evidence-group">الشاهد</th><th rowspan="2" class="th-item">الفقرة</th><th rowspan="2" class="edit-only th-action">حذف</th></tr>
+                    <tr><th class="th-type">نوع الشاهد</th><th class="th-empty">غير متوفر</th><th class="th-empty">متوفر</th></tr>
                 </thead>
                 <tbody>
                     <tr>

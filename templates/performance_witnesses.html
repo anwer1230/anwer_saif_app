@@ -1213,6 +1213,66 @@
         background: #fefce8;
         border-right: 4px solid #f59e0b;
     }
+    .wr-report-title.pink {
+        background: linear-gradient(135deg, #be185d 0%, #ec4899 100%);
+    }
+    .witness-report-card.pink-card {
+        border-color: #ec4899;
+        border-top-color: #be185d;
+    }
+    .wr-sub-heading.pink {
+        color: #be185d;
+        background: linear-gradient(90deg, #fce7f3 0%, #fff1f2 100%);
+        border-right: 5px solid #ec4899;
+    }
+    .wr-narrative.pink {
+        background: #fdf2f8;
+        border-right: 4px solid #ec4899;
+    }
+    .wr-steps-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin: 8px 0 12px 0;
+        page-break-inside: avoid;
+    }
+    .wr-step-card {
+        background: #ffffff;
+        border: 1px solid #fbcfe8;
+        border-top: 3px solid #ec4899;
+        border-radius: 8px;
+        padding: 10px;
+        box-shadow: 0 1px 4px rgba(190, 24, 93, 0.08);
+    }
+    .wr-step-title {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12.5px;
+        font-weight: 800;
+        color: #be185d;
+        margin-bottom: 6px;
+    }
+    .wr-step-num {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #be185d;
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 900;
+        flex-shrink: 0;
+    }
+    .wr-step-desc {
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.55;
+        color: #374151;
+        text-align: justify;
+    }
     .wr-checkbox-grid {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2569,29 +2629,9 @@
                     <td class="col-evidence" style="width:33%;"><div class="witness-evidence-cell"></div></td>
                 </tr>
                 <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">استراتيجية التعلم التعاوني</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
-                    <td class="col-evidence" style="width:33%;"><div class="witness-evidence-cell"></div></td>
-                </tr>
-                <tr>
                     <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">استراتيجية العصف الذهني</div></td>
                     <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">تقرير / صور / باركود</div></td>
                     <td class="col-evidence" style="width:33%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261111-WA0026.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261111-WA0027.jpg"],"links":[{"url":"https://drive.google.com/file/d/1kKfJo2IHuZtwFsyhQtzhTnsvOB7NE30L/view?usp=drivesdk","title":"شواهد التنوع في استراتيجيات التدريس"}],"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"below","columns":2,"reportRef":{"targetId":"witness-report-strategy-6","title":"تقرير استخدام استراتيجية العصف الذهني","badge":"شاهد مرفق أسفل الجدول"}}'><div class="witness-evidence-cell"></div></td>
-                </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">استراتيجية التعلم النشط</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
-                    <td class="col-evidence" style="width:33%;"><div class="witness-evidence-cell"></div></td>
-                </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">استراتيجية خرائط المفاهيم</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
-                    <td class="col-evidence" style="width:33%;"><div class="witness-evidence-cell"></div></td>
-                </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">استراتيجية لعب الأدوار</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
-                    <td class="col-evidence" style="width:33%;"><div class="witness-evidence-cell"></div></td>
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">استراتيجية التعلم باللعب</div></td>
@@ -2599,24 +2639,9 @@
                     <td class="col-evidence" style="width:33%;" data-witness='{"images":[],"links":[],"reportRef":{"targetId":"witness-report-strategy-8","title":"تقرير تنفيذ استراتيجية مختصرة (بطاقة الخروج 3-2-1 والتفكير العليا والربط بالوطن)","badge":"تقرير مرفق أسفل الجدول"}}'><div class="witness-evidence-cell"></div></td>
                 </tr>
                 <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">استراتيجية حل المشكلات</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
-                    <td class="col-evidence" style="width:33%;"><div class="witness-evidence-cell"></div></td>
-                </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">استراتيجية التعلم بالاستقصاء</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
-                    <td class="col-evidence" style="width:33%;"><div class="witness-evidence-cell"></div></td>
-                </tr>
-                <tr>
                     <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">استراتيجية التعلم القائم على المشاريع</div></td>
                     <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">باركود</div></td>
                     <td class="col-evidence" style="width:33%;" data-witness='{"images":[],"links":[{"url":"https://drive.google.com/file/d/16MvKP6jaM-UuL4nlTbjJA2VeRrOpxxfV/view?usp=drivesdk","title":"شاهد التعلم القائم على المشاريع"}],"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"opposite","columns":"auto"}'><div class="witness-evidence-cell"></div></td>
-                </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">استراتيجية الفصل المقلوب</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
-                    <td class="col-evidence" style="width:33%;"><div class="witness-evidence-cell"></div></td>
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">استراتيجية البطاقات الملونة</div></td>
@@ -2637,6 +2662,11 @@
                     <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">استراتيجية 1-2-3 (أو 3-2-1)</div></td>
                     <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">تقرير</div></td>
                     <td class="col-evidence" style="width:33%;" data-witness='{"images":[],"links":[],"reportRef":{"targetId":"witness-report-strategy-9","title":"تقرير تنفيذ استراتيجية 1-2-3 (أو 3-2-1)","badge":"شاهد مرفق أسفل الجدول"}}'><div class="witness-evidence-cell"></div></td>
+                </tr>
+                <tr>
+                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">برنامج STEAM (سر الصحراء المذهل — المواطنة: الهوية الوطنية)</div></td>
+                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
+                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/Screenshot_20261124-134121-916.png","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/Screenshot_20261124-134158-063.png","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/Screenshot_20261124-134207-722.png"],"links":[],"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"below","columns":3,"reportRef":{"targetId":"witness-report-steam-11","title":"تقرير تنفيذ برنامج STEAM (سر الصحراء المذهل — المواطنة: الهوية الوطنية)","badge":"شاهد مرفق أسفل الجدول"}}'><div class="witness-evidence-cell"></div></td>
                 </tr>
             </tbody>
         </table>
@@ -2967,6 +2997,71 @@
                 <div class="wr-signature-box"><div class="label">مدير/ة المدرسة</div><div class="name editable-area" contenteditable="true">أ. البتول آل دويس</div><div class="line">التوقيع</div></div>
             </div>
         </div>
+
+        <!-- تقرير 11: برنامج STEAM (سر الصحراء المذهل) -->
+        <div id="witness-report-steam-11" class="witness-report-card pink-card">
+            <div class="wr-linked-header">
+                <span>📌 شاهد فقرة: <strong class="editable-area" contenteditable="true">برنامج STEAM (سر الصحراء المذهل — المواطنة: الهوية الوطنية)</strong></span>
+                <span class="wr-source-tag">منقول من ملف التقارير والبرامج التربوية</span>
+            </div>
+            <div class="wr-report-title pink">
+                <div class="num">11</div>
+                <div class="editable-area" contenteditable="true">تقرير تنفيذ برنامج STEAM (سر الصحراء المذهل — المواطنة: الهوية الوطنية)</div>
+            </div>
+            <table class="wr-info-table">
+                <tbody>
+                    <tr><th>البرنامج</th><td class="editable-area" contenteditable="true">تكامل العلوم والتقنية والهندسة والفنون والرياضيات (STEAM)</td></tr>
+                    <tr><th>عنوان المشروع</th><td class="editable-area" contenteditable="true">سر الصحراء المذهل — تجسيد الهوية الوطنية والبيئة السعودية</td></tr>
+                    <tr><th>المادة</th><td class="editable-area" contenteditable="true">الدراسات الاجتماعية والتكامل المعرفي</td></tr>
+                    <tr><th>الدرس التابع له</th><td class="editable-area" contenteditable="true">المواطنة: الهوية الوطنية</td></tr>
+                    <tr><th>الفصل</th><td class="editable-area" contenteditable="true">الصف الرابع (الفصل الدراسي الأول)</td></tr>
+                    <tr><th>الحصة</th><td class="editable-area" contenteditable="true">الحصة الخامسة (يوم الأحد) أو الحصة الرابعة (يوم الثلاثاء)</td></tr>
+                    <tr><th>التاريخ</th><td class="editable-area" contenteditable="true">1448/03/17 هـ (الأحد) أو 1448/03/19 هـ (الثلاثاء) — الأسبوع الثالث عشر</td></tr>
+                    <tr><th>مكان التنفيذ</th><td class="editable-area" contenteditable="true">الفصل / معمل الأنشطة</td></tr>
+                    <tr><th>الهدف العام</th><td class="editable-area" contenteditable="true">توظيف منحى STEAM في تدريس درس «المواطنة: الهوية الوطنية» لاكتشاف البيئة الصحراوية والتراث السعودي وربطهما بالإبداع العلمي والتقني والفني والانتماء للوطن</td></tr>
+                    <tr><th>نسبة تحقق الهدف</th><td><span class="wr-percentage-box">✅ <span class="value editable-area" contenteditable="true">100%</span></span></td></tr>
+                </tbody>
+            </table>
+            <div class="wr-sub-heading pink editable-area" contenteditable="true">🛠️ المهارات والأدوات المفعلة في المشروع</div>
+            <div class="wr-checkbox-grid">
+                <label class="wr-checkbox-item"><input type="checkbox" checked="checked"> <span class="editable-area" contenteditable="true">الاستقصاء العلمي (Science)</span></label>
+                <label class="wr-checkbox-item"><input type="checkbox" checked="checked"> <span class="editable-area" contenteditable="true">التوظيف التقني (Technology)</span></label>
+                <label class="wr-checkbox-item"><input type="checkbox" checked="checked"> <span class="editable-area" contenteditable="true">التصميم الهندسي (Engineering)</span></label>
+                <label class="wr-checkbox-item"><input type="checkbox" checked="checked"> <span class="editable-area" contenteditable="true">التعبير الفني (Arts)</span></label>
+                <label class="wr-checkbox-item"><input type="checkbox" checked="checked"> <span class="editable-area" contenteditable="true">القياس والحساب (Mathematics)</span></label>
+                <label class="wr-checkbox-item"><input type="checkbox" checked="checked"> <span class="editable-area" contenteditable="true">العمل التعاوني</span></label>
+                <label class="wr-checkbox-item"><input type="checkbox" checked="checked"> <span class="editable-area" contenteditable="true">حل المشكلات</span></label>
+                <label class="wr-checkbox-item"><input type="checkbox" checked="checked"> <span class="editable-area" contenteditable="true">عرض وتوثيق النماذج</span></label>
+            </div>
+            <div class="wr-sub-heading pink editable-area" contenteditable="true">🔬 مجالات تطبيق STEAM في درس «المواطنة: الهوية الوطنية»</div>
+            <ul class="wr-content-list">
+                <li class="editable-area editable-block" contenteditable="true"><strong>العلوم (S):</strong> استكشاف خصائص البيئة الصحراوية والتنوع الجغرافي في المملكة العربية السعودية بوصفه جزءاً أصيلاً من الهوية الوطنية ومقومات الوطن.</li>
+                <li class="editable-area editable-block" contenteditable="true"><strong>التقنية (T):</strong> استخدام العروض التفاعلية والبحث الرقمي الآمن لعرض معالم المملكة ومبادرات السعودية الخضراء المرتبطة بالانتماء والمسؤولية الوطنية.</li>
+                <li class="editable-area editable-block" contenteditable="true"><strong>الهندسة والرياضيات (E / M):</strong> تصميم مجسمات مصغرة لمعالم الوطن والبيئة الصحراوية وحساب المساحات والأبعاد والمقارنات العددية للرموز والمعالم الوطنية.</li>
+                <li class="editable-area editable-block" contenteditable="true"><strong>الفنون (A):</strong> توظيف الرسم والألوان والخامات البيئية في تجسيد رموز الهوية الوطنية (العلم، الشعار الوطني، التراث العمراني) بأسلوب إبداعي.</li>
+            </ul>
+            <div class="wr-sub-heading pink editable-area" contenteditable="true">🎯 الأهـــــــــــداف</div>
+            <ul class="wr-goals-list">
+                <li class="editable-area editable-block" contenteditable="true">تعميق الاعتزاز بالهوية الوطنية والانتماء للوطن من خلال التعلم القائم على المشاريع (STEAM)</li>
+                <li class="editable-area editable-block" contenteditable="true">ربط مفاهيم درس «المواطنة: الهوية الوطنية» بالتكامل المعرفي بين العلوم والتقنية والهندسة والفنون والرياضيات</li>
+                <li class="editable-area editable-block" contenteditable="true">إطلاق طاقات طالبات الصف الرابع الإبداعية والابتكارية عبر العمل الجماعي في الأسبوع الثالث عشر</li>
+            </ul>
+            <div class="wr-sub-heading orange editable-area" contenteditable="true">💡 التوصيات</div>
+            <ul class="wr-cons-list">
+                <li class="editable-area editable-block" contenteditable="true">التوسع في تطبيق مشاريع STEAM عبر الوحدات الدراسية المرتبطة بالهوية والمواطنة</li>
+                <li class="editable-area editable-block" contenteditable="true">إقامة معرض صفي مصغر لعرض مجسمات ومنتجات الطالبات الوطنية</li>
+            </ul>
+            <div class="wr-sub-heading pink editable-area" contenteditable="true">📸 الشواهد</div>
+            <div class="wr-evidence-grid">
+                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').src)"><img src="https://raw.githubusercontent.com/anwer1230/Powerpoint/main/Screenshot_20261124-134121-916.png" crossorigin="anonymous" alt="شاهد STEAM 1"></div>
+                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').src)"><img src="https://raw.githubusercontent.com/anwer1230/Powerpoint/main/Screenshot_20261124-134158-063.png" crossorigin="anonymous" alt="شاهد STEAM 2"></div>
+                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').src)"><img src="https://raw.githubusercontent.com/anwer1230/Powerpoint/main/Screenshot_20261124-134207-722.png" crossorigin="anonymous" alt="شاهد STEAM 3"></div>
+            </div>
+            <div class="wr-signatures">
+                <div class="wr-signature-box"><div class="label">معلم/ة المادة</div><div class="name editable-area" contenteditable="true">أ/ أسماء ياسين الخيري</div><div class="line">التوقيع</div></div>
+                <div class="wr-signature-box"><div class="label">مدير/ة المدرسة</div><div class="name editable-area" contenteditable="true">أ. البتول آل دويس</div><div class="line">التوقيع</div></div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -3129,7 +3224,7 @@
 </div>
 
 <!-- ================= صفحة 17: 9- الإدارة الصفية ================= -->
-<div class="page">
+<div class="page has-overflow-witness">
     <div class="witness-page">
         <div class="witness-title">٩- الإدارة الصفية</div>
         <div class="witness-weight">الوزن النسبي: ٥٪</div>
@@ -3151,8 +3246,82 @@
                     <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">سجل / باركود / فيديو</div></td>
                     <td class="col-evidence" style="width:33%;" data-witness='{"images":[],"links":[{"url":"https://drive.google.com/file/d/1VS9RIaNK3aDpa9OSm4ujK5Ucg_xrLMb5/view?usp=drivesdk","hideLabel":true,"mediaType":"video"}],"hideLabels":true,"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"opposite","columns":"auto"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
+                <tr>
+                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">برنامج التسامح (كوكبنا يزهر بالتسامح)</div></td>
+                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
+                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261123-WA0005.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261123-WA0001.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261123-WA0002.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261123-WA0000.jpg"],"links":[],"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"below","columns":2,"reportRef":{"targetId":"witness-report-tolerance-10","title":"تقرير تفعيل برنامج التسامح (كوكبنا يزهر بالتسامح)","badge":"شاهد مرفق أسفل الجدول"}}'><div class="witness-evidence-cell"></div></td>
+                </tr>
             </tbody>
         </table>
+
+        <!-- تقرير 10: برنامج التسامح (كوكبنا يزهر بالتسامح) -->
+        <div id="witness-report-tolerance-10" class="witness-report-card pink-card">
+            <div class="wr-linked-header">
+                <span>📌 شاهد فقرة: <strong class="editable-area" contenteditable="true">برنامج التسامح (كوكبنا يزهر بالتسامح)</strong></span>
+                <span class="wr-source-tag">منقول من ملف التقارير والبرامج التربوية</span>
+            </div>
+            <div class="wr-report-title pink">
+                <div class="num">10</div>
+                <div class="editable-area" contenteditable="true">تقرير تفعيل برنامج التسامح (كوكبنا يزهر بالتسامح)</div>
+            </div>
+            <table class="wr-info-table">
+                <tbody>
+                    <tr><th>اسم البرنامج</th><td class="editable-area" contenteditable="true">كوكبنا يزهر بالتسامح</td></tr>
+                    <tr><th>المجال</th><td class="editable-area" contenteditable="true">القيم التربوية والسلوك الإيجابي</td></tr>
+                    <tr><th>المرحلة</th><td class="editable-area" contenteditable="true">الابتدائية</td></tr>
+                    <tr><th>التاريخ</th><td class="editable-area" contenteditable="true">/ /1448هـ</td></tr>
+                    <tr><th>مكان التنفيذ</th><td class="editable-area" contenteditable="true">المدرسة والفصول الدراسية</td></tr>
+                    <tr><th>الهدف العام</th><td class="editable-area" contenteditable="true">غرس قيمة التسامح والعفو والتعايش الإيجابي في نفوس الطالبات</td></tr>
+                    <tr><th>نسبة تحقق الهدف</th><td><span class="wr-percentage-box">✅ <span class="value editable-area" contenteditable="true">100%</span></span></td></tr>
+                </tbody>
+            </table>
+            <div class="wr-sub-heading pink editable-area" contenteditable="true">🌸 نبذة البرنامج</div>
+            <p class="wr-narrative pink editable-area editable-block" contenteditable="true">
+                تحت شعار «كوكبنا يزهر بالتسامح»، تم تنفيذ حزمة من الأنشطة التربوية والقيمية الهادفة إلى ترسيخ ثقافة العفو، وقبول الآخر، ونشر المحبة والسلام داخل البيئة المدرسية، وربط القيمة بالتعاليم الإسلامية والقدوة الحسنة.
+            </p>
+            <div class="wr-sub-heading pink editable-area" contenteditable="true">🔢 خطوات ومراحل التنفيذ</div>
+            <div class="wr-steps-grid">
+                <div class="wr-step-card">
+                    <div class="wr-step-title"><span class="wr-step-num">1</span><span class="editable-area" contenteditable="true">التعريف والتهيئة القيمية</span></div>
+                    <div class="wr-step-desc editable-area editable-block" contenteditable="true">عرض قصص ومواقف تربوية ملهمة حول التسامح وآثاره على الفرد والمجتمع خلال الإذاعة وبداية الحصص.</div>
+                </div>
+                <div class="wr-step-card">
+                    <div class="wr-step-title"><span class="wr-step-num">2</span><span class="editable-area" contenteditable="true">الأنشطة الحوارية والإبداعية</span></div>
+                    <div class="wr-step-desc editable-area editable-block" contenteditable="true">تصميم لوحات فنية وبطاقات «كوكبنا يزهر بالتسامح» وكتابة رسائل مودة واعتذار إيجابية بين الطالبات.</div>
+                </div>
+                <div class="wr-step-card">
+                    <div class="wr-step-title"><span class="wr-step-num">3</span><span class="editable-area" contenteditable="true">التطبيق السلوكي والتعزيز</span></div>
+                    <div class="wr-step-desc editable-area editable-block" contenteditable="true">رصد المواقف السلوكية الإيجابية للطالبات وتكريم «سفيرات التسامح» داخل الفصول الدراسية.</div>
+                </div>
+            </div>
+            <div class="wr-sub-heading pink editable-area" contenteditable="true">🎯 الأهـــــــــــداف</div>
+            <ul class="wr-goals-list">
+                <li class="editable-area editable-block" contenteditable="true">ترسيخ قيمة التسامح والعفو والتآخي في المجتمع المدرسي</li>
+                <li class="editable-area editable-block" contenteditable="true">الحد من الخلافات الطلابية وتعزيز مهارات الحوار الهادئ وحل المشكلات</li>
+                <li class="editable-area editable-block" contenteditable="true">بناء بيئة صفية آمنة يسودها الاحترام والمودة المتبادلة</li>
+            </ul>
+            <div class="wr-sub-heading green editable-area" contenteditable="true">👍 الإيجابيات</div>
+            <ul class="wr-pros-list">
+                <li class="editable-area editable-block" contenteditable="true">تفاعل إيجابي ملحوظ من الطالبات في التعبير عن مشاعر المودة والتسامح</li>
+                <li class="editable-area editable-block" contenteditable="true">تحسن الأجواء الصفية وروح التعاون والانسجام بين الطالبات</li>
+            </ul>
+            <div class="wr-sub-heading orange editable-area" contenteditable="true">💡 التوصيات</div>
+            <ul class="wr-cons-list">
+                <li class="editable-area editable-block" contenteditable="true">استدامة المبادرات القيمية وربطها بمواقف الحياة اليومية للطالبات</li>
+                <li class="editable-area editable-block" contenteditable="true">توثيق أعمال الطالبات الإبداعية في أركان المدرسة وملفات الشواهد</li>
+            </ul>
+            <div class="wr-sub-heading pink editable-area" contenteditable="true">📸 الشواهد</div>
+            <div class="wr-evidence-grid cols-2">
+                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').src)"><img src="https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261123-WA0005.jpg" crossorigin="anonymous" alt="شاهد برنامج التسامح 1"></div>
+                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').src)"><img src="https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261123-WA0001.jpg" crossorigin="anonymous" alt="شاهد برنامج التسامح 2"></div>
+                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').src)"><img src="https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261123-WA0002.jpg" crossorigin="anonymous" alt="شاهد برنامج التسامح 3"></div>
+                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').src)"><img src="https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261123-WA0000.jpg" crossorigin="anonymous" alt="شاهد برنامج التسامح 4"></div>
+            </div>
+            <div class="wr-signatures">
+                <div class="wr-signature-box"><div class="label">معلم/ة المادة</div><div class="name editable-area" contenteditable="true">أ/ أسماء ياسين الخيري</div><div class="line">التوقيع</div></div>
+                <div class="wr-signature-box"><div class="label">مدير/ة المدرسة</div><div class="name editable-area" contenteditable="true">أ. البتول آل دويس</div><div class="line">التوقيع</div></div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -4182,7 +4351,7 @@ function addNewPage() {
 }
 
 /* ============ الحفظ والاسترجاع ============ */
-const DEFAULT_CONTENT_VERSION = '2026-11-29-v12';
+const DEFAULT_CONTENT_VERSION = '2026-11-30-v13';
 let hasUserEdited = false;
 let pendingConfirmCb = null;
 

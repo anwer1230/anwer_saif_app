@@ -683,6 +683,8 @@
         cursor: pointer;
         background: #fff;
         box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        display: flex;
+        flex-direction: column;
     }
     .witness-thumb img {
         width: 100%;
@@ -690,12 +692,27 @@
         display: block;
         object-fit: contain;
     }
-    .witness-thumb.crop-square {
+    .witness-thumb.crop-square:not(.has-caption) {
         aspect-ratio: 1;
     }
-    .witness-thumb.crop-square img {
+    .witness-thumb.crop-square:not(.has-caption) img {
         height: 100%;
         object-fit: cover;
+    }
+    .witness-thumb.crop-square.has-caption img {
+        aspect-ratio: 1;
+        object-fit: cover;
+    }
+    .witness-thumb-caption {
+        font-size: 10.5px;
+        font-weight: 700;
+        line-height: 1.5;
+        color: var(--text);
+        text-align: right;
+        background: #faf8ff;
+        border-top: 1px solid rgba(139, 124, 181, 0.35);
+        padding: 6px 8px;
+        width: 100%;
     }
     .witness-thumb .remove-thumb {
         position: absolute; top: 4px; right: 4px;
@@ -835,12 +852,60 @@
     .witness-qr-label:hover {
         text-decoration: underline;
     }
-    .witness-qr canvas, .witness-qr img {
+    .witness-qr .qr-container canvas, .witness-qr .qr-container img {
         width: 68px !important; height: 68px !important;
         border: 1px solid #ddd; border-radius: 4px;
     }
     .witness-qr .qr-url {
         display: none !important;
+    }
+    .witness-qr-item.has-photo {
+        padding: 8px 7px;
+        gap: 6px;
+        background: #ffffff;
+        border: 1.5px solid rgba(139, 124, 181, 0.5);
+    }
+    .witness-qr-photo {
+        width: 100%;
+        border: 1px solid rgba(139, 124, 181, 0.45);
+        border-radius: 6px;
+        background: #f8fafc;
+        padding: 4px;
+        cursor: pointer;
+        overflow: hidden;
+    }
+    .witness-qr-photo img {
+        width: 100%;
+        max-height: 220px;
+        height: auto;
+        object-fit: contain;
+        display: block;
+        border-radius: 4px;
+        margin: 0 auto;
+    }
+    .witness-qr-desc {
+        margin: 0;
+        font-size: 10.5px;
+        font-weight: 700;
+        line-height: 1.55;
+        color: var(--text);
+        text-align: right;
+        background: #faf8ff;
+        border-right: 3px solid var(--purple);
+        border-radius: 4px;
+        padding: 5px 7px;
+        width: 100%;
+    }
+    .witness-qr-source {
+        display: inline-block;
+        font-size: 9.5px;
+        font-weight: 700;
+        color: var(--purple);
+        text-decoration: none;
+        word-break: break-all;
+    }
+    .witness-qr-source:hover {
+        text-decoration: underline;
     }
     .witness-qr.qr-only-grid {
         display: flex;
@@ -857,8 +922,8 @@
         border-radius: 6px;
         background: #fff;
     }
-    .witness-qr-item.qr-only canvas,
-    .witness-qr-item.qr-only img {
+    .witness-qr-item.qr-only .qr-container canvas,
+    .witness-qr-item.qr-only .qr-container img {
         width: 60px !important;
         height: 60px !important;
         border: none !important;
@@ -867,6 +932,17 @@
     .witness-qr .qr-container img[src^="data:"] + canvas,
     .witness-qr .qr-container canvas + img[src=""] {
         display: none !important;
+    }
+    .witness-qr.single-rich-qr {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        width: 100%;
+    }
+    .witness-qr-item.qr-with-desc {
+        padding: 8px 10px;
+        gap: 5px;
+        background: #ffffff;
+        border: 1.5px solid rgba(139, 124, 181, 0.45);
     }
     .witness-qr-item.qr-only.has-video-badge {
         gap: 3px;
@@ -2406,6 +2482,11 @@
                     <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
                     <td class="col-evidence" style="width:33%;"><div class="witness-evidence-cell"></div></td>
                 </tr>
+                <tr>
+                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">تفعيل المناسبات العالمية (اليوم العالمي للأشخاص ذوي الإعاقة) وإشراك الطالبات في الأنشطة التوعوية</div></td>
+                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
+                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/IMG-20261206-WA0014_eb789969.jpg"],"imageCaptions":["شاهد رقم (1): توثيق تفعيل اليوم العالمي للأشخاص ذوي الإعاقة، وإشراك الطالبات في الأنشطة التوعوية، والتواصل مع أولياء الأمور لتسليم شهادات الورشة."],"links":[],"imageSize":210,"imageSizeMode":"px","imageFit":"contain","placement":"below","columns":1}'><div class="witness-evidence-cell"></div></td>
+                </tr>
             </tbody>
         </table>
     </div>
@@ -2555,12 +2636,17 @@
                 <tr>
                     <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">استخدام وسائل التواصل الحديثة</div></td>
                     <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">رسائل / صور</div></td>
-                    <td class="col-evidence" style="width:33%;"><div class="witness-evidence-cell"></div></td>
+                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/IMG-20261206-WA0014_eb789969.jpg","/assets/aistudio/IMG-20261206-WA0013_d1207550.jpg","/assets/aistudio/IMG-20261206-WA0007_338d1036.jpg","/assets/aistudio/IMG-20261206-WA0009_c8929b21.jpg"],"imageCaptions":["شاهد رقم (1): التواصل مع أولياء الأمور لتسليم شهادات حضور الورشة والمشاركة في اليوم العالمي للأشخاص ذوي الإعاقة.","شاهد رقم (2): دعوة أولياء الأمور لحضور تكريم بناتهم المتفوقات في الرياضيات والعلوم (الصف الخامس) وتوثيق الشهادات.","شاهد: تواصل معلمة الصف السادس مع أولياء الأمور عبر الواتساب لتكريم الطالبات الحاصلات على الدرجة الكاملة في اختبار الفترة الأولى، وحث الأسر على متابعة دخول بناتهن للاختبار الثاني وتقديم الأعذار في حال الغياب.","شاهد رقم (9): متابعة أولياء الأمور لإرسال الواجبات، وإعلان مسابقة سافي والاختبار التحضيري، وتعزيز الالتزام."],"links":[],"imageSize":200,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2}'><div class="witness-evidence-cell"></div></td>
+                </tr>
+                <tr>
+                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">تنويع قنوات التواصل مع أولياء الأمور لمتابعة التحصيل الدراسي</div></td>
+                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">رسائل / صور</div></td>
+                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/IMG-20261206-WA0007_338d1036.jpg"],"imageCaptions":["شاهد: تواصل معلمة الصف السادس مع أولياء الأمور عبر الواتساب لتكريم الطالبات الحاصلات على الدرجة الكاملة في اختبار الفترة الأولى، وحث الأسر على متابعة دخول بناتهن للاختبار الثاني وتقديم الأعذار في حال الغياب."],"links":[],"imageSize":210,"imageSizeMode":"px","imageFit":"contain","placement":"below","columns":1}'><div class="witness-evidence-cell"></div></td>
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">الاستماع لملاحظات أولياء الأمور</div></td>
                     <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">سجل</div></td>
-                    <td class="col-evidence" style="width:33%;"><div class="witness-evidence-cell"></div></td>
+                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/IMG-20261206-WA0008_8c5475fe.jpg","/assets/aistudio/IMG-20261206-WA0011_1d2f76eb.jpg","/assets/aistudio/IMG-20261206-WA0010_cb96b365.jpg"],"imageCaptions":["شاهد رقم (4): التواصل الفردي مع أولياء أمور الطالبات اللاتي يحتجن متابعة عبر الواتساب وتوجيه الطالبات للاستعداد للاختبارات.","شاهد رقم (6): التفاعل الفوري مع ملاحظة ولي أمر الطالبة (رحمه) وتعديل رابط الاختبار التحضيري، وإشراك أولياء الأمور في الخطة الأسبوعية للمراجعة (من ص 64 إلى ص 94).","شاهد رقم (7): متابعة استفسارات أولياء الأمور حول رابط الاختبار الإلكتروني التحضيري وإرسال خطة مراجعة الوحدة الثانية."],"links":[],"imageSize":190,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":3}'><div class="witness-evidence-cell"></div></td>
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">التواصل مع الأسرة وأولياء الأمور في إطار مبادرة الانضباط المدرسي وفرصة «وعي رقمي» التوعوية</div></td>
@@ -3066,7 +3152,7 @@
 </div>
 
 <!-- ================= صفحة 13: 5- تحسين نتائج المتعلمين ================= -->
-<div class="page">
+<div class="page has-overflow-witness">
     <div class="witness-page">
         <div class="witness-title">٥- تحسين نتائج المتعلمين</div>
         <div class="witness-weight">الوزن النسبي: ١٠٪</div>
@@ -3081,17 +3167,17 @@
                 <tr>
                     <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">خطط علاجية للطلاب الضعاف</div></td>
                     <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">خطة / سجل</div></td>
-                    <td class="col-evidence" style="width:33%;"><div class="witness-evidence-cell"></div></td>
+                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/IMG-20261206-WA0008_8c5475fe.jpg"],"imageCaptions":["شاهد رقم (4): توثيق متابعة البرامج العلاجية والخطة العلاجية، والتواصل الفردي مع أولياء أمور الطالبات اللاتي يحتجن متابعة، وتوجيه الطالبات لآلية الاستعداد للاختبارات."],"links":[],"imageSize":210,"imageSizeMode":"px","imageFit":"contain","placement":"below","columns":1}'><div class="witness-evidence-cell"></div></td>
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">خطط إثرائية للطلاب المتميزين</div></td>
                     <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">خطة / سجل</div></td>
-                    <td class="col-evidence" style="width:33%;"><div class="witness-evidence-cell"></div></td>
+                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/IMG-20261206-WA0006_5ff6c371.jpg"],"imageCaptions":["شاهد رقم (8): توثيق الخطة والأنشطة الإثرائية للمتفوقات، وتكريم الطالبة المتميزة (ملك علي)، وإعلان المسابقات الإثرائية (مسابقة بيبراس موهبة للمعلوماتية 2026م / 1448هـ)."],"links":[],"imageSize":210,"imageSizeMode":"px","imageFit":"contain","placement":"below","columns":1}'><div class="witness-evidence-cell"></div></td>
                 </tr>
                 <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">تكريم الطلاب المتفوقين</div></td>
+                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">تكريم الطلاب والطالبات المتفوقات وإشراك أولياء الأمور في الاحتفاء بهن</div></td>
                     <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">شهادة / صور</div></td>
-                    <td class="col-evidence" style="width:33%;"><div class="witness-evidence-cell"></div></td>
+                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/IMG-20261206-WA0013_d1207550.jpg","/assets/aistudio/IMG-20261206-WA0007_338d1036.jpg","/assets/aistudio/IMG-20261206-WA0012_85fa4178.jpg"],"imageCaptions":["شاهد رقم (2): توثيق تكريم الطالبات المتفوقات في الرياضيات والعلوم (الصف الخامس) بالشهادات، ودعوة أولياء الأمور لحضور تكريم بناتهم.","شاهد: تواصل معلمة الصف السادس مع أولياء الأمور عبر الواتساب لتكريم الطالبات الحاصلات على الدرجة الكاملة في اختبار الفترة الأولى (20/20)، وحث الأسر على متابعة دخول بناتهن للاختبار الثاني وتقديم الأعذار في حال الغياب.","شاهد رقم (5): توثيق تكريم الطالبات المتميزات في مادة الدراسات الاجتماعية (وئام وربي) بالمركز الأول والمشاركة الفاعلة ضمن برنامج تحسين نتائج المتعلمين."],"links":[],"imageSize":190,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":3}'><div class="witness-evidence-cell"></div></td>
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">اختبار قبلي واختبار بعدي</div></td>
@@ -3123,8 +3209,8 @@
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">إعداد الدروس اليومية</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">سجل / باركود</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":[],"links":[{"url":"https://docs.google.com/presentation/d/1J6RL6EC7cL3nd6XkrhZcmE_-5r0mvWck/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"تحضير درس إلكتروني - مدرستي (1)"},{"url":"https://docs.google.com/presentation/d/1IHOfEw-GmV5fszZ4C9UdcyGMaiOhwxPG/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"تحضير درس إلكتروني - مدرستي (2)"},{"url":"https://docs.google.com/presentation/d/1aZFYA91iR0NtLagjrH6Bbvh-A8SW1qRT/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"تحضير درس إلكتروني - مدرستي (3)"},{"url":"https://docs.google.com/presentation/d/1wXcEF1c-yc7R0mqLQsrZ2hSkvSjhwpBe/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"تحضير درس إلكتروني - مدرستي (4)"},{"url":"https://docs.google.com/presentation/d/1B3qsK4laaEgFJgLzRtNnJBpMBLbEF9En/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"تحضير درس إلكتروني - مدرستي (5)"},{"url":"https://docs.google.com/presentation/d/1l6FNnO0XLG1gSBtiu4BFAjI1nidsZv2m/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"تحضير درس إلكتروني - مدرستي (6)"}],"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"below","columns":"auto"}'><div class="witness-evidence-cell"></div></td>
+                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">سجل / صور / باركود</div></td>
+                    <td class="col-evidence" style="width:33%;" data-witness='{"images":[],"links":[{"url":"https://docs.google.com/presentation/d/1J6RL6EC7cL3nd6XkrhZcmE_-5r0mvWck/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"تحضير درس إلكتروني - مدرستي (1)","image":"/static/img/tahdiri_lesson_1.jpg","fallbackImage":"https://lh3.googleusercontent.com/d/180n3GSIiFgQnI9DOFS6gHaznHBvcgRGJ","sourceUrl":"https://drive.google.com/file/d/180n3GSIiFgQnI9DOFS6gHaznHBvcgRGJ/view?usp=drivesdk","description":"يوثّق واجهة «تحضيري» في منصة مدرستي لتحضير درسي الصف الخامس الابتدائي (الأودية والمناطق الساحلية والجزر) عن بُعد عبر التيمز."},{"url":"https://docs.google.com/presentation/d/1IHOfEw-GmV5fszZ4C9UdcyGMaiOhwxPG/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"تحضير درس إلكتروني - مدرستي (2)","image":"/static/img/tahdiri_lesson_2.jpg","fallbackImage":"https://lh3.googleusercontent.com/d/1ggG5HWb80pyS19WGBOyvWf8FfL8V1JR-","sourceUrl":"https://drive.google.com/file/d/1ggG5HWb80pyS19WGBOyvWf8FfL8V1JR-/view?usp=drivesdk","description":"يوثّق واجهة «تحضيري» في منصة مدرستي لتحضير دروس أيام الأسبوع (الإثنين والثلاثاء والخميس) للصف السادس الابتدائي (توحيد المملكة العربية السعودية) والصف الرابع الابتدائي (مفهوم الاقتصاد) عن بُعد عبر التيمز."},{"url":"https://docs.google.com/presentation/d/1aZFYA91iR0NtLagjrH6Bbvh-A8SW1qRT/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"تحضير درس إلكتروني - مدرستي (3)"},{"url":"https://docs.google.com/presentation/d/1wXcEF1c-yc7R0mqLQsrZ2hSkvSjhwpBe/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"تحضير درس إلكتروني - مدرستي (4)"},{"url":"https://docs.google.com/presentation/d/1B3qsK4laaEgFJgLzRtNnJBpMBLbEF9En/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"تحضير درس إلكتروني - مدرستي (5)"},{"url":"https://docs.google.com/presentation/d/1l6FNnO0XLG1gSBtiu4BFAjI1nidsZv2m/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"تحضير درس إلكتروني - مدرستي (6)"}],"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":"auto"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">نماذج من الواجبات والاختبارات</div></td>
@@ -3151,8 +3237,8 @@
             <tbody>
                 <tr>
                     <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">صور من التقنية في التعليم</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">صور</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261102-WA0007.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261102-WA0047.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261102-WA0049.jpg"],"links":[],"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"below","columns":3}'><div class="witness-evidence-cell"></div></td>
+                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">صور / باركود / فيديو</div></td>
+                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261102-WA0007.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261102-WA0047.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261102-WA0049.jpg"],"links":[{"url":"https://drive.google.com/file/d/1XbGar4YZRKVWzVZLJyoqa6o9jYSjN1Yo/view?usp=drivesdk","hideLabel":true,"mediaType":"video","description":"توثيق تفعيل الفصول واللقاءات الافتراضية عبر منصة Teams."}],"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"below","columns":3}'><div class="witness-evidence-cell"></div></td>
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">نماذج من عروض الدروس</div></td>
@@ -3167,7 +3253,7 @@
                 <tr>
                     <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">نماذج من الاختبارات الإلكترونية</div></td>
                     <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">نماذج / باركود</div></td>
-                    <td class="col-evidence" style="width:33%;"><div class="witness-evidence-cell"></div></td>
+                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/IMG-20261206-WA0011_1d2f76eb.jpg","/assets/aistudio/IMG-20261206-WA0010_cb96b365.jpg"],"imageCaptions":["شاهد رقم (6): توثيق التواصل مع أولياء الأمور وإرسال رابط الاختبار التحضيري الإلكتروني (فورمز) ومعالجته، ومشاركة الخطة الأسبوعية لمراجعة الوحدة الثانية (من ص 64 إلى ص 94).","شاهد رقم (7): توثيق استخدام التقنية في إرسال الروابط الإلكترونية للاختبارات عبر الواتساب وإشراك أولياء الأمور في متابعة الخطة الأسبوعية للمراجعة."],"links":[{"url":"https://k.tahdiri.com/forms/exam?c=XPSG8C75G5ZM","title":"نموذج اختبار تحضيري فورمز (1)"},{"url":"https://k.tahdiri.com/forms/exam?c=Q3U78X7DKUHR","title":"نموذج اختبار تحضيري فورمز (2)"}],"imageSize":200,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2}'><div class="witness-evidence-cell"></div></td>
                 </tr>
             </tbody>
         </table>
@@ -3176,10 +3262,14 @@
         <div class="witness-section-qr-box" id="section-witnesses-tech-employment">
             <div class="section-qr-badge editable-area" contenteditable="true">📸 شواهد قسم: توظيف تقنيات ووسائل التعلم المناسبة</div>
             <div class="wr-evidence-grid cols-2">
-                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').src)"><img src="https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261102-WA0055.jpg" crossorigin="anonymous" alt="شاهد توظيف التقنية 1"></div>
-                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').src)"><img src="https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261102-WA0049.jpg" crossorigin="anonymous" alt="شاهد توظيف التقنية 2"></div>
-                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').src)"><img src="https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261111-WA0024.jpg" crossorigin="anonymous" alt="شاهد توظيف التقنية 3"></div>
-                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').src)"><img src="https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261102-WA0060.jpg" crossorigin="anonymous" alt="شاهد توظيف التقنية 4"></div>
+                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').currentSrc || this.querySelector('img').src)"><img src="https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261102-WA0055.jpg" crossorigin="anonymous" alt="شاهد توظيف التقنية 1"></div>
+                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').currentSrc || this.querySelector('img').src)"><img src="https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261102-WA0049.jpg" crossorigin="anonymous" alt="شاهد توظيف التقنية 2"></div>
+                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').currentSrc || this.querySelector('img').src)"><img src="https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261111-WA0024.jpg" crossorigin="anonymous" alt="شاهد توظيف التقنية 3"></div>
+                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').currentSrc || this.querySelector('img').src)"><img src="https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261102-WA0060.jpg" crossorigin="anonymous" alt="شاهد توظيف التقنية 4"></div>
+                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').currentSrc || this.querySelector('img').src)"><img src="/static/img/tech_1.jpg" onerror="if(!this.dataset.fbApplied){this.dataset.fbApplied='1';this.crossOrigin='anonymous';this.src='https://lh3.googleusercontent.com/d/1-TQINuOPmRqj0mVh1dcZ38WFCs9316yj';}" alt="شاهد توظيف التقنية 5"></div>
+                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').currentSrc || this.querySelector('img').src)"><img src="/static/img/tech_2.jpg" onerror="if(!this.dataset.fbApplied){this.dataset.fbApplied='1';this.crossOrigin='anonymous';this.src='https://lh3.googleusercontent.com/d/14Yq-nBEm75Q1MXJCxwxYFlkjXKSZcZcL';}" alt="شاهد توظيف التقنية 6"></div>
+                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').currentSrc || this.querySelector('img').src)"><img src="/static/img/tech_3.jpg" onerror="if(!this.dataset.fbApplied){this.dataset.fbApplied='1';this.crossOrigin='anonymous';this.src='https://lh3.googleusercontent.com/d/1UiEOYWQkqUihM08ZDGUJ2utiRBrGzMTK';}" alt="شاهد توظيف التقنية 7"></div>
+                <div class="wr-evidence-photo" onclick="viewImage(this.querySelector('img').currentSrc || this.querySelector('img').src)"><img src="/static/img/tech_4.jpg" onerror="if(!this.dataset.fbApplied){this.dataset.fbApplied='1';this.crossOrigin='anonymous';this.src='https://lh3.googleusercontent.com/d/16akvzyOzLJH91eE7dYk-gSfYw-c6QRr-';}" alt="شاهد توظيف التقنية 8"></div>
             </div>
         </div>
     </div>
@@ -3250,6 +3340,16 @@
                     <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">برنامج التسامح (كوكبنا يزهر بالتسامح)</div></td>
                     <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
                     <td class="col-evidence" style="width:33%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261123-WA0005.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261123-WA0001.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261123-WA0002.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261123-WA0000.jpg"],"links":[],"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"below","columns":2,"reportRef":{"targetId":"witness-report-tolerance-10","title":"تقرير تفعيل برنامج التسامح (كوكبنا يزهر بالتسامح)","badge":"شاهد مرفق أسفل الجدول"}}'><div class="witness-evidence-cell"></div></td>
+                </tr>
+                <tr>
+                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">تفعيل السلوك الإيجابي (الحضور والالتزام) ومتابعة الواجبات وإعلان المسابقات</div></td>
+                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">رسائل / صور</div></td>
+                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/IMG-20261206-WA0009_c8929b21.jpg"],"imageCaptions":["شاهد رقم (9): توثيق تعزيز السلوك الإيجابي (الحضور والالتزام) بالكلمات التشجيعية لطالبات الصف السادس، ومتابعة أولياء الأمور لإرسال الواجبات، وإعلان مسابقة سافي والاختبار التحضيري."],"links":[],"imageSize":210,"imageSizeMode":"px","imageFit":"contain","placement":"below","columns":1}'><div class="witness-evidence-cell"></div></td>
+                </tr>
+                <tr>
+                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">الانضباط المدرسي والمتابعة: متابعة غياب الطالبات وتقديم الأعذار والتواصل مع أولياء الأمور</div></td>
+                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">رسائل / صور</div></td>
+                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/IMG-20261206-WA0007_338d1036.jpg"],"imageCaptions":["شاهد: تواصل معلمة الصف السادس مع أولياء الأمور عبر الواتساب لتكريم الطالبات الحاصلات على الدرجة الكاملة في اختبار الفترة الأولى، وحث الأسر على متابعة دخول بناتهن للاختبار الثاني وتقديم الأعذار في حال الغياب."],"links":[],"imageSize":210,"imageSizeMode":"px","imageFit":"contain","placement":"below","columns":1}'><div class="witness-evidence-cell"></div></td>
                 </tr>
             </tbody>
         </table>
@@ -3379,7 +3479,7 @@
                 <tr>
                     <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">نماذج من الاختبارات الإلكترونية</div></td>
                     <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">نماذج / باركود</div></td>
-                    <td class="col-evidence" style="width:33%;"><div class="witness-evidence-cell"></div></td>
+                    <td class="col-evidence" style="width:33%;" data-witness='{"images":[],"links":[{"url":"https://k.tahdiri.com/forms/exam?c=XPSG8C75G5ZM","title":"نموذج اختبار تحضيري فورمز (1)"},{"url":"https://k.tahdiri.com/forms/exam?c=Q3U78X7DKUHR","title":"نموذج اختبار تحضيري فورمز (2)"}],"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"opposite","columns":"auto"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
                 <tr>
                     <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">ملفات إنجاز الطالب</div></td>
@@ -3446,6 +3546,7 @@
 /* ============ الحالة العامة ============ */
 let currentWitnessCell = null;
 let currentImages = [];
+let currentImageCaptions = [];
 let currentLinks = [];
 
 /* ============ أدوات التنسيق ============ */
@@ -3534,7 +3635,16 @@ function normalizeWitnessData(rawData) {
     const sizeNum = parseInt(d.imageSize, 10);
     return {
         images: Array.isArray(d.images) ? d.images : [],
-        links: Array.isArray(d.links) ? d.links.map(l => (l && typeof l === 'object' ? { ...l, hideLabel: Boolean(l.hideLabel), mediaType: l.mediaType === 'video' ? 'video' : '' } : l)) : [],
+        imageCaptions: Array.isArray(d.imageCaptions) ? d.imageCaptions.map(c => String(c || '')) : [],
+        links: Array.isArray(d.links) ? d.links.map(l => {
+            if (!l || typeof l !== 'object') return l;
+            const item = { ...l, hideLabel: Boolean(l.hideLabel), mediaType: l.mediaType === 'video' ? 'video' : '' };
+            if (typeof l.image === 'string' && l.image.trim()) item.image = l.image.trim();
+            if (typeof l.fallbackImage === 'string' && l.fallbackImage.trim()) item.fallbackImage = l.fallbackImage.trim();
+            if (typeof l.sourceUrl === 'string' && l.sourceUrl.trim()) item.sourceUrl = l.sourceUrl.trim();
+            if (typeof l.description === 'string' && l.description.trim()) item.description = l.description.trim();
+            return item;
+        }) : [],
         hideLabels: Boolean(d.hideLabels),
         imageSize: Number.isFinite(sizeNum) && sizeNum >= 70 ? Math.min(620, sizeNum) : 160,
         imageSizeMode: d.imageSizeMode === 'full' ? 'full' : 'px',
@@ -3626,6 +3736,7 @@ function applyModalStyleToAll() {
 function openWitnessModal(evidenceCell) {
     currentWitnessCell = evidenceCell;
     currentImages = [];
+    currentImageCaptions = [];
     currentLinks = [];
     document.getElementById('imagePreviewGrid').innerHTML = '';
     document.getElementById('linkList').innerHTML = '';
@@ -3635,6 +3746,7 @@ function openWitnessModal(evidenceCell) {
 
     const data = getWitnessData(evidenceCell);
     currentImages = data.images.slice();
+    currentImageCaptions = Array.isArray(data.imageCaptions) ? data.imageCaptions.slice() : [];
     currentLinks = data.links.slice();
     currentWitnessSettings = {
         imageSize: data.imageSize,
@@ -3655,6 +3767,7 @@ function closeWitnessModal() {
     document.getElementById('witnessModal').classList.remove('show');
     currentWitnessCell = null;
     currentImages = [];
+    currentImageCaptions = [];
     currentLinks = [];
 }
 
@@ -3949,6 +4062,9 @@ function renderImagePreviews() {
 
 function removeImage(idx) {
     currentImages.splice(idx, 1);
+    if (Array.isArray(currentImageCaptions) && idx < currentImageCaptions.length) {
+        currentImageCaptions.splice(idx, 1);
+    }
     renderImagePreviews();
 }
 
@@ -3971,8 +4087,9 @@ function renderLinkList() {
         item.className = 'link-item';
         const safeUrl = escapeWitnessHtml(link.url || '');
         const safeLabel = escapeWitnessHtml(link.title || link.url || '');
+        const hasPhotoTag = link.image ? ' <span style="font-size:11px;color:#6b21a8;font-weight:700;">(🖼️ صورة شاهد ثابتة)</span>' : '';
         item.innerHTML = `
-            <a href="${safeUrl}" target="_blank">${safeLabel}</a>
+            <a href="${safeUrl}" target="_blank">${safeLabel}${hasPhotoTag}</a>
             <button class="del-link" onclick="removeLink(${idx})">✕</button>
         `;
         list.appendChild(item);
@@ -3993,6 +4110,7 @@ function saveWitness() {
     const existing = getWitnessData(currentWitnessCell);
     const data = normalizeWitnessData({
         images: currentImages,
+        imageCaptions: currentImageCaptions,
         links: currentLinks,
         hideLabels: Boolean(existing.hideLabels),
         ...currentWitnessSettings,
@@ -4036,8 +4154,11 @@ function buildThumbnailsMarkup(cell, data) {
             : thumbWidth;
         const corsAttr = /^https?:\/\//i.test(img) ? ' crossorigin="anonymous"' : '';
         const safeSrc = escapeWitnessHtml(img);
-        html += `<div class="witness-thumb${fitClass}" style="width:${finalWidth};" onclick="viewImage(this.querySelector('img').src)">
-            <img src="${safeSrc}"${corsAttr} alt="شاهد">
+        const rawCaption = (data.imageCaptions && data.imageCaptions[idx]) ? String(data.imageCaptions[idx]).trim() : '';
+        const captionHtml = rawCaption ? `<div class="witness-thumb-caption">${escapeWitnessHtml(rawCaption)}</div>` : '';
+        html += `<div class="witness-thumb${fitClass}${rawCaption ? ' has-caption' : ''}" style="width:${finalWidth};" onclick="viewImage(this.querySelector('img').currentSrc || this.querySelector('img').src)">
+            <img src="${safeSrc}"${corsAttr} alt="${rawCaption ? escapeWitnessHtml(rawCaption) : 'شاهد'}">
+            ${captionHtml}
             <button type="button" class="remove-thumb edit-only" onclick="event.stopPropagation();removeImageFromWitness(this, ${idx})" title="حذف الصورة">✕</button>
         </div>`;
     });
@@ -4047,28 +4168,59 @@ function buildThumbnailsMarkup(cell, data) {
 
 function buildQrMarkup(data) {
     if (!data.links || !data.links.length) return '';
-    const allHide = Boolean(data.hideLabels) || data.links.every(l => l && l.hideLabel);
-    let html = `<div class="witness-qr${allHide ? ' qr-only-grid' : ''}">`;
+    const hasRichDetails = data.links.some(l => l && (l.image || l.description));
+    const allHide = (Boolean(data.hideLabels) || data.links.every(l => l && l.hideLabel)) && !hasRichDetails;
+    const singleRich = data.links.length === 1 && hasRichDetails;
+    let html = `<div class="witness-qr${allHide ? ' qr-only-grid' : ''}${singleRich ? ' single-rich-qr' : ''}">`;
     data.links.forEach((link) => {
         const safeUrl = escapeWitnessHtml(link.url || '');
         const safeTitle = escapeWitnessHtml(link.title || link.url || '');
         const hideLabel = Boolean(data.hideLabels || (link && link.hideLabel));
         const isVideo = Boolean(link && (link.mediaType === 'video' || link.videoBadge));
+        const hasImage = Boolean(link && link.image);
+        const safeImg = hasImage ? escapeWitnessHtml(link.image) : '';
+        const safeFallback = (link && link.fallbackImage) ? escapeWitnessHtml(link.fallbackImage) : '';
+        const safeDesc = (link && link.description) ? escapeWitnessHtml(link.description) : '';
+        const safeSourceUrl = (link && link.sourceUrl) ? escapeWitnessHtml(link.sourceUrl) : '';
+        const imgCorsAttr = (hasImage && /^https?:\/\//i.test(link.image)) ? ' crossorigin="anonymous"' : '';
+        const imgFallbackAttr = safeFallback
+            ? ` onerror="if(!this.dataset.fbApplied){this.dataset.fbApplied='1';this.crossOrigin='anonymous';this.src='${safeFallback}';}"`
+            : '';
+        const photoHtml = hasImage
+            ? `<div class="witness-qr-photo" onclick="viewImage(this.querySelector('img').currentSrc || this.querySelector('img').src)" title="انقر لتكبير صورة الشاهد">
+                <img src="${safeImg}"${imgCorsAttr}${imgFallbackAttr} alt="${safeTitle}">
+            </div>`
+            : '';
+        const descHtml = safeDesc ? `<p class="witness-qr-desc">${safeDesc}</p>` : '';
+        const sourceHtml = safeSourceUrl
+            ? `<a class="witness-qr-source" href="${safeSourceUrl}" target="_blank" rel="noopener noreferrer">🔗 رابط الشاهد في Drive</a>`
+            : '';
         const videoBadgeHtml = isVideo
             ? `<a class="witness-qr-video-badge" href="${safeUrl}" target="_blank" rel="noopener noreferrer" title="مقطع فيديو">
                 <svg viewBox="0 0 16 16" width="10" height="10" fill="currentColor" aria-hidden="true"><path d="M2 3.5A1.5 1.5 0 0 1 3.5 2h9A1.5 1.5 0 0 1 14 3.5v9a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 12.5v-9zm4.5 2.2v4.6a.4.4 0 0 0 .61.34l3.7-2.3a.4.4 0 0 0 0-.68l-3.7-2.3a.4.4 0 0 0-.61.34z"/></svg>
                 <span>مقطع فيديو</span>
             </a>`
             : '';
-        if (hideLabel) {
+        if (hideLabel && !hasImage && !safeDesc) {
             html += `<div class="witness-qr-item qr-only${isVideo ? ' has-video-badge' : ''}">
                 <div class="qr-container" data-url="${safeUrl}" data-qr-size="60" style="margin:0 auto;"></div>
                 ${videoBadgeHtml}
             </div>`;
+        } else if (hideLabel) {
+            html += `<div class="witness-qr-item qr-with-desc${isVideo ? ' has-video-badge' : ''}${hasImage ? ' has-photo' : ''}">
+                <div class="qr-container" data-url="${safeUrl}" data-qr-size="64" style="margin:0 auto;"></div>
+                ${videoBadgeHtml}
+                ${photoHtml}
+                ${descHtml}
+                ${sourceHtml}
+            </div>`;
         } else {
-            html += `<div class="witness-qr-item">
+            html += `<div class="witness-qr-item${hasImage ? ' has-photo' : ''}">
                 <div class="qr-container" data-url="${safeUrl}" style="margin:2px auto;"></div>
                 <a class="witness-qr-label" href="${safeUrl}" target="_blank" rel="noopener noreferrer">${safeTitle}</a>
+                ${photoHtml}
+                ${descHtml}
+                ${sourceHtml}
                 ${videoBadgeHtml}
             </div>`;
         }
@@ -4144,6 +4296,9 @@ function removeImageFromWitness(btn, idx) {
     if (!cell) return;
     const data = getWitnessData(cell);
     data.images.splice(idx, 1);
+    if (Array.isArray(data.imageCaptions) && idx < data.imageCaptions.length) {
+        data.imageCaptions.splice(idx, 1);
+    }
     cell.dataset.witness = JSON.stringify(data);
     renderWitnessCell(cell);
     markUserEdited();
@@ -4351,7 +4506,7 @@ function addNewPage() {
 }
 
 /* ============ الحفظ والاسترجاع ============ */
-const DEFAULT_CONTENT_VERSION = '2026-11-30-v13';
+const DEFAULT_CONTENT_VERSION = '2026-12-08-v18';
 let hasUserEdited = false;
 let pendingConfirmCb = null;
 

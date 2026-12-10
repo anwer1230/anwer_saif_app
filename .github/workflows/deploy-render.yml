@@ -17,6 +17,12 @@ jobs:
         run: |
           echo "🚀 Triggering automatic deployment to Render for anwer_saif_app..."
           HOOK_URL="${RENDER_DEPLOY_HOOK:-https://api.render.com/deploy/srv-davr5su7bikc73f5978g?key=hZAEDlsJijM}"
-          RESPONSE=$(curl -s -w "\nHTTP_STATUS:%{http_code}" -X POST "$HOOK_URL")
-          echo "$RESPONSE"
+          HTTP_CODE=$(curl -sS -o /tmp/render_resp.txt -w "%{http_code}" -X POST "$HOOK_URL")
+          cat /tmp/render_resp.txt || true
+          echo ""
+          echo "HTTP_STATUS:$HTTP_CODE"
+          if [ "$HTTP_CODE" -lt 200 ] || [ "$HTTP_CODE" -ge 300 ]; then
+            echo "❌ Render deploy hook returned status $HTTP_CODE"
+            exit 1
+          fi
           echo "✅ Render deployment hook triggered successfully on repository update."

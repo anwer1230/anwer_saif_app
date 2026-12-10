@@ -1392,8 +1392,9 @@ def trigger_render_deploy(hook_url=None):
     try:
         import requests as _requests
         resp = _requests.post(target, timeout=15)
-        logger.info(f"🚀 Render Deploy Hook triggered: status={resp.status_code}")
-        return True, resp.status_code
+        ok = 200 <= resp.status_code < 300
+        logger.info(f"🚀 Render Deploy Hook triggered: status={resp.status_code}, ok={ok}")
+        return ok, resp.status_code
     except Exception as e:
         logger.error(f"❌ فشل إطلاق Render Deploy Hook: {e}")
         return False, str(e)
@@ -1406,10 +1407,13 @@ def load_update_settings():
     try:
         if os.path.exists(UPDATE_SETTINGS_FILE):
             with open(UPDATE_SETTINGS_FILE, 'r') as f:
-                return json.load(f)
+                data = json.load(f)
+                if isinstance(data, dict):
+                    data.setdefault("auto_update", True)
+                    return data
     except Exception:
         pass
-    return {"auto_update": False, "last_check": None, "last_update": None}
+    return {"auto_update": True, "last_check": None, "last_update": None}
 
 def save_update_settings(settings):
     try:
@@ -1425,10 +1429,13 @@ def get_current_commit():
             capture_output=True, text=True, check=True,
             cwd=os.path.dirname(__file__)
         )
-        return result.stdout.strip()
+        sha = result.stdout.strip()
+        if sha:
+            return sha
     except Exception as e:
-        logger.error(f"Failed to get current commit: {e}")
-        return None
+        logger.debug(f"git rev-parse HEAD unavailable: {e}")
+    render_sha = (os.environ.get("RENDER_GIT_COMMIT") or "").strip()
+    return render_sha or None
 
 def get_latest_commit():
     try:
@@ -1460,36 +1467,47 @@ def check_for_updates():
 def perform_update():
     logs = []
     try:
-        logs.append("📥 جاري سحب التغييرات من GitHub...")
-        pull_result = subprocess.run(
-            ['git', 'pull', 'origin', GITHUB_BRANCH or 'main'],
-            capture_output=True, text=True, cwd=os.path.dirname(__file__)
-        )
-        if pull_result.returncode != 0:
-            logs.append(f"❌ فشل git pull: {pull_result.stderr}")
-            return False, logs
-        logs.append(f"✅ {pull_result.stdout.strip()}")
-        logs.append("📦 جاري تحديث المتطلبات...")
-        pip_result = subprocess.run(
-            [sys.executable, '-m', 'pip', 'install', '-r', 'requirements.txt'],
-            capture_output=True, text=True, cwd=os.path.dirname(__file__)
-        )
-        if pip_result.returncode != 0:
-            logs.append(f"⚠️ تحذير في تثبيت المتطلبات: {pip_result.stderr}")
+        repo_dir = os.path.dirname(__file__)
+        has_git_repo = os.path.isdir(os.path.join(repo_dir, '.git'))
+        pull_ok = False
+        if has_git_repo:
+            logs.append("📥 جاري سحب التغييرات من GitHub...")
+            pull_result = subprocess.run(
+                ['git', 'pull', 'origin', GITHUB_BRANCH or 'main'],
+                capture_output=True, text=True, cwd=repo_dir
+            )
+            if pull_result.returncode == 0:
+                pull_ok = True
+                logs.append(f"✅ {pull_result.stdout.strip()}")
+                logs.append("📦 جاري تحديث المتطلبات...")
+                pip_result = subprocess.run(
+                    [sys.executable, '-m', 'pip', 'install', '-r', 'requirements.txt'],
+                    capture_output=True, text=True, cwd=repo_dir
+                )
+                if pip_result.returncode != 0:
+                    logs.append(f"⚠️ تحذير في تثبيت المتطلبات: {pip_result.stderr}")
+                else:
+                    logs.append("✅ تم تحديث المتطلبات")
+            else:
+                logs.append(f"⚠️ تعذر git pull المباشر: {pull_result.stderr.strip()}")
         else:
-            logs.append("✅ تم تحديث المتطلبات")
+            logs.append("☁️ بيئة Render السحابية: جاري تشغيل إعادة البناء والنشر التلقائي مباشرة...")
+
+        # إطلاق الـ Deploy Hook لإعادة البناء في Render تلقائياً
+        dep_ok, dep_stat = trigger_render_deploy()
+        if dep_ok:
+            logs.append(f"🚀 تم إطلاق Render Deploy Hook تلقائياً بنجاح (كود {dep_stat})")
+
+        if not pull_ok and not dep_ok:
+            logs.append("❌ فشل التحديث وإطلاق النشر التلقائي على Render")
+            return False, logs
+
         new_commit = get_current_commit()
         settings = load_update_settings()
+        settings['auto_update'] = True
         settings['last_update'] = datetime.now().isoformat()
         save_update_settings(settings)
-        logs.append(f"✅ تم التحديث إلى الإصدار: {new_commit[:7] if new_commit else 'غير معروف'}")
-        # إطلاق الـ Deploy Hook لإعادة البناء في Render تلقائياً
-        try:
-            dep_ok, dep_stat = trigger_render_deploy()
-            if dep_ok:
-                logs.append(f"🚀 تم إطلاق Render Deploy Hook تلقائياً بنجاح (كود {dep_stat})")
-        except Exception as _dep_e:
-            logs.append(f"⚠️ تعذر إطلاق Render Hook: {_dep_e}")
+        logs.append(f"✅ تم تأكيد التحديث الآلي (الإصدار: {new_commit[:7] if new_commit else 'الأحدث'})")
         return True, logs
     except Exception as e:
         logs.append(f"❌ خطأ في التحديث: {str(e)}")
@@ -20850,7 +20868,7 @@ def api_auto_update_status():
     settings = load_update_settings()
     return jsonify({
         "success": True,
-        "auto_update": settings.get('auto_update', False),
+        "auto_update": settings.get('auto_update', True),
         "last_check": settings.get('last_check'),
         "last_update": settings.get('last_update')
     })
@@ -21265,7 +21283,7 @@ if _promo_init.get("enabled", False):
 
 
 _upd_settings = load_update_settings()
-if _upd_settings.get('auto_update', False):
+if _upd_settings.get('auto_update', True):
     start_auto_update_thread()
 
 def _is_admin_auth():

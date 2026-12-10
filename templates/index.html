@@ -1680,24 +1680,34 @@
                                             style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; font-size: 0.8rem; font-weight: 700; padding: 4px 12px; border-radius: 20px; border: none; cursor: pointer; transition: all 0.2s ease;">
                                         <i class="fas fa-file-signature"></i>
                                         <span>مسودات</span>
-                                        <span class="badge bg-white text-dark rounded-pill px-2 py-0" style="font-size: 0.72rem; font-weight: 800;">12 إعلان</span>
+                                        <span class="badge bg-white text-dark rounded-pill px-2 py-0" id="draftsBtnBadge" style="font-size: 0.72rem; font-weight: 800;">28 إعلان</span>
                                     </button>
                                 </div>
                                 <textarea class="form-control" id="message" rows="3"
                                           placeholder="اكتب الرسالة المراد إرسالها أو اختر مسودة جاهزة من زر مسودات أعلاه">{{ settings.message or '' }}</textarea>
                             </div>
 
-                            <!-- قسم رفع الصور المحسن -->
+                            <!-- قسم رفع الصور المحسن + مسودات الصور -->
                             <div class="mb-3">
-                                <label for="imageUpload" class="form-label">
-                                    <i class="fas fa-image me-2"></i>إضافة صور للرسالة (اختياري)
-                                </label>
+                                <div class="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-2">
+                                    <label for="imageUpload" class="form-label mb-0 fw-bold">
+                                        <i class="fas fa-image me-2 text-primary"></i>إضافة صور للرسالة (اختياري)
+                                    </label>
+                                    <button type="button" class="btn btn-sm shadow-sm d-inline-flex align-items-center gap-1"
+                                            id="btnOpenImageDraftsModal" data-bs-toggle="modal" data-bs-target="#imageDraftsModal"
+                                            title="استعراض مسودات الصور الإعلانية الثابتة والجاهزة لإرفاقها مع الرسالة"
+                                            style="background: linear-gradient(135deg, #7c3aed, #4f46e5); color: #fff; font-size: 0.8rem; font-weight: 700; padding: 4px 12px; border-radius: 20px; border: none; cursor: pointer; transition: all 0.2s ease;">
+                                        <i class="fas fa-images"></i>
+                                        <span>مسودات الصور</span>
+                                        <span class="badge bg-white text-dark rounded-pill px-2 py-0" id="imageDraftsBtnBadge" style="font-size: 0.72rem; font-weight: 800;">4 صور</span>
+                                    </button>
+                                </div>
                                 
                                 <!-- منطقة السحب والإفلات -->
                                 <div id="dropZone" class="border border-2 border-dashed border-secondary rounded p-4 text-center mb-3" 
                                      style="min-height: 120px; cursor: pointer; transition: all 0.3s ease;">
                                     <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-2"></i>
-                                    <h6 class="text-muted">اسحب الصور هنا أو انقر للاختيار</h6>
+                                    <h6 class="text-muted">اسحب الصور هنا أو انقر للاختيار — أو اختر من مسودات الصور أعلاه</h6>
                                     <p class="text-muted small mb-0">
                                         <i class="fas fa-info-circle me-1"></i>
                                         يدعم: JPG, PNG, GIF, WebP | الحد الأقصى: 10MB لكل صورة
@@ -1706,10 +1716,10 @@
                                            accept="image/jpeg,image/png,image/gif,image/webp" multiple>
                                 </div>
                                 
-                                <!-- معاينة الصور المرفوعة -->
+                                <!-- معاينة الصور المرفوعة / المختارة -->
                                 <div id="imagePreview" class="mt-3" style="display: none;">
                                     <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <h6 class="mb-0"><i class="fas fa-images me-2 text-primary"></i>الصور المحددة (<span id="imageCount">0</span>)</h6>
+                                        <h6 class="mb-0"><i class="fas fa-images me-2 text-primary"></i>الصور المحددة للإرسال (<span id="imageCount">0</span>)</h6>
                                         <button type="button" class="btn btn-sm btn-outline-danger" id="clearImages">
                                             <i class="fas fa-trash me-1"></i>مسح الكل
                                         </button>
@@ -1717,7 +1727,7 @@
                                     <div id="imagePreviewContainer" class="row g-2"></div>
                                     <div class="alert alert-info mt-2 py-2" id="imageSendInfo">
                                         <i class="fas fa-info-circle me-1"></i>
-                                        <strong>ملاحظة:</strong> ستُرسل الصور مع الرسالة النصية معاً في نفس الرسالة
+                                        <strong>ملاحظة:</strong> ستُرسل الصور مع الرسالة النصية معاً في نفس اللحظة وفي نفس الرسالة تماماً
                                     </div>
                                 </div>
                             </div>
@@ -2104,7 +2114,7 @@
               <div>
                 <h5 class="modal-title mb-0 fw-bold text-white" id="draftsModalLabel">
                   مسودات الإعلانات الجاهزة
-                  <span class="badge bg-warning text-dark rounded-pill ms-2" style="font-size: 0.75rem;">11 إعلان مزخرف</span>
+                  <span class="badge bg-warning text-dark rounded-pill ms-2" id="draftsModalBadge" style="font-size: 0.75rem;">28 إعلان مزخرف</span>
                 </h5>
                 <small class="text-white-50">تنسيق تليجرام احترافي ومزخرف — انقر على أي بطاقة لنقلها فوراً إلى خانة نص الرسالة</small>
               </div>
@@ -2133,13 +2143,13 @@
               <div class="col-md-5">
                 <div class="d-flex gap-1 justify-content-md-end flex-wrap" id="draftCategoryFilter">
                   <button type="button" class="btn btn-sm btn-warning draft-cat-btn active" data-category="all" onclick="filterDraftsCategory('all', this)">
-                    الكل (12)
+                    الكل (<span id="draftCatCountAll">28</span>)
                   </button>
                   <button type="button" class="btn btn-sm btn-outline-secondary text-light draft-cat-btn" data-category="student" onclick="filterDraftsCategory('student', this)">
-                    📚 طلابية وبحوث (8)
+                    📚 طلابية وبحوث (<span id="draftCatCountStudent">21</span>)
                   </button>
                   <button type="button" class="btn btn-sm btn-outline-secondary text-light draft-cat-btn" data-category="medical" onclick="filterDraftsCategory('medical', this)">
-                    🏥 طبية وسكليف (4)
+                    🏥 طبية وسكليف (<span id="draftCatCountMedical">7</span>)
                   </button>
                 </div>
               </div>
@@ -2158,6 +2168,88 @@
               الضغط على أي بطاقة أو زر النقل يقوم بنقل النص فوراً وإغلاق النافذة.
             </div>
             <button type="button" class="btn btn-secondary px-4 rounded-pill" data-bs-dismiss="modal">إغلاق</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ مودال مسودات الصور الجاهزة الثابتة ════ -->
+    <div class="modal fade" id="imageDraftsModal" tabindex="-1" aria-labelledby="imageDraftsModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg" style="background: #0f172a; border-radius: 20px; overflow: hidden; border: 1px solid rgba(124, 58, 237, 0.35);">
+          <!-- رأس المودال -->
+          <div class="modal-header border-bottom border-secondary border-opacity-25" style="background: linear-gradient(135deg, #2e1065, #0f172a); padding: 18px 24px;">
+            <div class="d-flex align-items-center gap-3">
+              <div style="width: 48px; height: 48px; background: linear-gradient(135deg, #7c3aed, #4f46e5); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #fff; box-shadow: 0 4px 15px rgba(124, 58, 237, 0.45);">
+                <i class="fas fa-images"></i>
+              </div>
+              <div>
+                <h5 class="modal-title mb-0 fw-bold text-white" id="imageDraftsModalLabel">
+                  مسودات الصور الإعلانية الثابتة
+                  <span class="badge bg-info text-dark rounded-pill ms-2" id="imageDraftsModalBadge" style="font-size: 0.75rem;">4 صور جاهزة</span>
+                </h5>
+                <small class="text-white-50">بوسترات ثابتة وجاهزة — اختر صورة أو عدة صور لإرفاقها وإرسالها مع الرسالة في نفس اللحظة</small>
+              </div>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+          </div>
+
+          <!-- جسم المودال -->
+          <div class="modal-body" style="padding: 20px; background: #0b1329;">
+            <!-- شريط البحث والفلترة + أزرار سريعة -->
+            <div class="row g-2 mb-3 align-items-center">
+              <div class="col-md-5">
+                <div class="input-group">
+                  <span class="input-group-text bg-dark border-secondary text-info" style="border-color: rgba(255,255,255,0.15) !important;">
+                    <i class="fas fa-search"></i>
+                  </span>
+                  <input type="text" id="imageDraftsSearchInput" class="form-control bg-dark text-white border-secondary"
+                         placeholder="ابحث في مسودات الصور (طلابية، بكج إداري، سكليف...)"
+                         style="border-color: rgba(255,255,255,0.15) !important;"
+                         oninput="filterImageDraftsCards()">
+                  <button class="btn btn-outline-secondary" type="button" onclick="document.getElementById('imageDraftsSearchInput').value=''; filterImageDraftsCards();" title="مسح">
+                    <i class="fas fa-times"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="d-flex gap-1 flex-wrap" id="imageDraftCategoryFilter">
+                  <button type="button" class="btn btn-sm btn-info text-dark fw-bold img-draft-cat-btn active" data-category="all" onclick="filterImageDraftsCategory('all', this)">
+                    الكل (<span id="imgDraftCatCountAll">4</span>)
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary text-light img-draft-cat-btn" data-category="academic" onclick="filterImageDraftsCategory('academic', this)">
+                    🎓 طلابية وطبية (<span id="imgDraftCatCountAcademic">3</span>)
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary text-light img-draft-cat-btn" data-category="admin" onclick="filterImageDraftsCategory('admin', this)">
+                    🏫 البكج الإداري (<span id="imgDraftCatCountAdmin">1</span>)
+                  </button>
+                </div>
+              </div>
+              <div class="col-md-3 d-flex gap-1 justify-content-md-end flex-wrap">
+                <button type="button" class="btn btn-sm btn-outline-success fw-bold" onclick="attachAllImageDrafts()">
+                  <i class="fas fa-layer-group me-1"></i>إرفاق الكل
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="clearSelectedDraftImages()">
+                  <i class="fas fa-trash me-1"></i>مسح المحدد
+                </button>
+              </div>
+            </div>
+
+            <!-- شبكة بطاقات مسودات الصور -->
+            <div class="row g-3" id="imageDraftsCardsContainer">
+              <!-- يتم ملؤها ديناميكياً بواسطة JavaScript -->
+            </div>
+          </div>
+
+          <!-- ذيل المودال -->
+          <div class="modal-footer border-top border-secondary border-opacity-25 d-flex justify-content-between flex-wrap gap-2" style="background: #0f172a; padding: 14px 24px;">
+            <div class="text-white-50 small" id="imageDraftsSelectedStatus">
+              <i class="fas fa-info-circle text-info me-1"></i>
+              انقر على «إرفاق بالرسالة» لاختيار الصورة فوراً، أو استخدم «تحديد للألبوم» لإرفاق عدة صور معاً.
+            </div>
+            <button type="button" class="btn btn-primary px-4 rounded-pill fw-bold" data-bs-dismiss="modal">
+              <i class="fas fa-check me-1"></i>اعتماد وإغلاق
+            </button>
           </div>
         </div>
       </div>
@@ -7405,6 +7497,13 @@
             renderMainDashboardImages();
           });
         }
+        try {
+          const initialSchedImgs = {{ (settings.scheduled_images or []) | tojson }};
+          if (Array.isArray(initialSchedImgs) && initialSchedImgs.length && (!Array.isArray(window.selectedImages) || window.selectedImages.length === 0)) {
+            window.selectedImages = initialSchedImgs.slice();
+            renderMainDashboardImages();
+          }
+        } catch(_e) {}
       });
 
       async function pptxCheckAiStatus() {
@@ -9189,9 +9288,12 @@
           _studioCropQueue = [item.dataUrl];
         } else {
           const arr = window.selectedImages || [];
-          if (!arr[idx]) return;
+          const itemVal = arr[idx];
+          if (!itemVal) return;
+          const srcStr = typeof itemVal === 'string' ? itemVal : (itemVal.data || itemVal.url || itemVal.src || '');
+          if (!srcStr) return;
           _studioCropEditIndex = idx;
-          _studioCropQueue = [arr[idx]];
+          _studioCropQueue = [srcStr];
         }
         studioOpenNextCropInQueue();
       }
@@ -9515,21 +9617,30 @@
         const box = document.getElementById('imagePreviewContainer');
         if (cnt) cnt.textContent = String(imgs.length);
         if (wrap) wrap.style.display = imgs.length ? 'block' : 'none';
-        if (!box) return;
-        box.innerHTML = imgs.map((src, idx) => `
-          <div class="col-6 col-md-4 col-lg-3">
-            <div class="border rounded-3 p-1 bg-white shadow-sm position-relative">
-              <img src="${src}" alt="صورة ${idx + 1}" class="w-100 rounded" style="height:95px;object-fit:cover;">
-              <div class="d-flex gap-1 mt-1">
-                <button type="button" class="btn btn-outline-primary btn-sm py-0 flex-grow-1" style="font-size:0.7rem;" onclick="studioOpenCropperForExisting('telegram', ${idx})">
-                  <i class="fas fa-crop-alt me-1"></i>قص
-                </button>
-                <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" style="font-size:0.7rem;" onclick="window.selectedImages.splice(${idx}, 1); renderMainDashboardImages();">
-                  <i class="fas fa-trash"></i>
-                </button>
+        if (box) {
+          box.innerHTML = imgs.map((item, idx) => {
+            const src = typeof item === 'string' ? item : ((item && (item.data || item.url || item.src)) || '');
+            const isDraft = typeof src === 'string' && src.startsWith('/assets/aistudio/');
+            return `
+            <div class="col-6 col-md-4 col-lg-3">
+              <div class="border rounded-3 p-1 bg-white shadow-sm position-relative">
+                <img src="${src}" alt="صورة ${idx + 1}" class="w-100 rounded" style="height:95px;object-fit:cover;">
+                ${isDraft ? '<span class="badge bg-primary position-absolute top-0 end-0 m-2" style="font-size:0.6rem;">مسودة</span>' : ''}
+                <div class="d-flex gap-1 mt-1">
+                  <button type="button" class="btn btn-outline-primary btn-sm py-0 flex-grow-1" style="font-size:0.7rem;" onclick="studioOpenCropperForExisting('telegram', ${idx})">
+                    <i class="fas fa-crop-alt me-1"></i>قص
+                  </button>
+                  <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" style="font-size:0.7rem;" onclick="window.selectedImages.splice(${idx}, 1); renderMainDashboardImages();">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
               </div>
-            </div>
-          </div>`).join('');
+            </div>`;
+          }).join('');
+        }
+        if (typeof window.renderImageDrafts === 'function') {
+          window.renderImageDrafts();
+        }
       }
 
       async function pptxConnectCanvaToken() {
@@ -15559,7 +15670,8 @@ document.addEventListener('DOMContentLoaded', function() {
         schedule_duration_hours: 2.0,
         schedule_pause_hours: 2.0,
         max_retries: 5,
-        auto_reconnect: true
+        auto_reconnect: true,
+        images: Array.isArray(window.selectedImages) ? window.selectedImages : []
     });
     const requestJson = async (url, body) => {
         const response = await fetch(url, {
@@ -17240,6 +17352,200 @@ https://wa.me/+966577113261`
 ═════════════════════════════
 🆗 *للتواصل والطلب السريع عبر واتساب:* ⬇️📲
 📲 https://wa.me/+966510349663`
+        },
+        {
+            id: 201,
+            title: "إعلان 12: تقارير وبحوث ومشاريع تخرج وسكاليف معتمدة",
+            category: "student",
+            badge: "بحوث وسكاليف",
+            badgeClass: "bg-primary",
+            icon: "fas fa-file-alt",
+            whatsapp: "https://wa.me/+966510349663",
+            text: `⬅️ *تقارير بحوث -مشاريع تخرج*
+ *حل واجبات - أنشطة -*
+*اختبارات - تكاليف فردية وجماعية*  
+*عروض تقديمية -بوربوينت*
+
+~*سكاليف اعذار طبية معتمده*
+
+🔻 *للاستفسار والطلب* 🔻 https://wa.me/+966510349663`
+        },
+        {
+            id: 202,
+            title: "إعلان 13: 📌 سكاليف صحتي حقيقية وتقارير طبية وبحوث وواجبات",
+            category: "medical",
+            badge: "سكاليف صحتي 📌",
+            badgeClass: "bg-success",
+            icon: "fas fa-notes-medical",
+            whatsapp: "https://wa.me/+966510349663",
+            text: `*📌سكاليف صحتي حقيقية يجيك على تطبيق صحتي الرسمي*
+*📌تقارير طبية*
+*📌إعداد بحوث 📌حل واجبات 📌تصميم عروض برزنتيشن 📌اعداد تقارير للتدريب الميداني📌حل تكاليف جامعية*
+للتوصل واتساب 
+https://wa.me/+966510349663`
+        },
+        {
+            id: 203,
+            title: "إعلان 14: 🟡 خدماتي - سكاليف، بحوث خط يد، شهادات سيسكو ولينكس ومواقع",
+            category: "student",
+            badge: "شهادات ومشاريع 🟡",
+            badgeClass: "bg-warning text-dark",
+            icon: "fas fa-award",
+            whatsapp: "https://wa.me/+966510349663",
+            text: `🟡خدماتي 🟡
+🛑 سكاليف طبية معتمدة .
+🛑بحوثات وواجبات خط يد.
+🛑شهائد احترافية من منصات مختلفة مثل:-
+ سيسكو ولينكس وميكروسفت .
+🛑شهائد من منصة ادراك 
+🛑أوراق عمل 
+عروض بوربوينت 
+ جميع المشاريع 
+مشاريع برمجة
+ أو ريادة الأعمال 
+تقرير التدريب التعاوني
+بحوثات إلكترونية 
+ايضا اسوى مواقع إلكترونية على الإنترنت
+للتواصل ع الخاص https://wa.me/+966510349663`
+        },
+        {
+            id: 204,
+            title: "إعلان 15: حل اختبارات، سيسكو، سكاليف، بحوث، ماستر وتحليل إحصائي",
+            category: "student",
+            badge: "ضمان الفل مارك 💯",
+            badgeClass: "bg-info text-dark",
+            icon: "fas fa-check-double",
+            whatsapp: "https://wa.me/+966510349663",
+            text: `*السلام عليكم*
+*① احـل اختبارات*
+*②سيسكوا*
+*③اعذار طبيه سكاليف*  
+*④بحوثات علمية*
+*⑤تقارير*
+*⑥ مشاريع* 
+*⑦تصميم عروض برزنتيشن*
+*⑧اسايمنت ماجستر* 
+*⑨تلخيص كتب ومحاضرات*
+*⓪①تحليل احصائي*
+*احل  بسعر مناسب اشتغله بجهدودقه وعندي اشغال سابقه من عملي مضمونه*
+*واضمن الفل مارك التوصل تعال خاص👇*
+*https://wa.me/+966510349663*`
+        },
+        {
+            id: 205,
+            title: "إعلان 16: خدمات تقنية وبرمجية (Android, Flutter, Cisco, Word/PDF)",
+            category: "student",
+            badge: "برمجة وتقنية 💻",
+            badgeClass: "bg-primary",
+            icon: "fas fa-laptop-code",
+            whatsapp: "https://wa.me/+966510349663",
+            text: `خدمات تقنية وبرمجية باحترافية
+📱 تصميم وبرمجة تطبيقات Android وFlutter.
+🌐 تصميم وبرمجة المواقع الإلكترونية بمختلف لغات البرمجة.
+🌐 تصميم وتنفيذ الشبكات باستخدام Cisco وPacket Tracer.
+📊 تصميم عروض PowerPoint احترافية.
+📚 إعداد البحوث والتقارير وتنسيق ملفات Word وPDF.
+✨ جودة وإبداع واحترافية في التنفيذ.
+📩 للتواصل وطلب الخدمات، يرجى مراسلتي على الخاص. https://wa.me/+966510349663`
+        },
+        {
+            id: 206,
+            title: "إعلان 17: 🎓✨ خدمات طلابية متكاملة وإجازات مرضية رسمية",
+            category: "student",
+            badge: "طلابية متكاملة 💜",
+            badgeClass: "bg-info text-dark",
+            icon: "fas fa-graduation-cap",
+            whatsapp: "https://wa.me/+966510349663",
+            text: `🎓✨ خدمات طلابية متكاملة ✨🎓
+
+خلك مطمئن… وخلي إنجازك علينا! 💜
+
+نقدّم لك خدمات طلابية متكاملة تساعدك على إنجاز أعمالك الأكاديمية بجودة عالية، تنظيم دقيق، وتنسيق احترافي 📚✨
+
+🔹 مشاريع التخرج والبحوث
+🔹 إعداد وتنسيق التقارير والواجبات
+🔹 المساعدة في الخطط والمقترحات البحثية
+🔹 تنسيق الأبحاث والمراجع والمصادر
+🔹 عروض البوربوينت والتصاميم الأكاديمية
+🔹 التدقيق اللغوي والمراجعة والتنسيق
+🔹 خدمات طلابية متنوعة تناسب احتياجاتك
+
+💎 جودة • دقة • سرعة • احترافية
+إجازات مرضية رسمية ونظامية تنزل على تطبيق صحتي 
+📩 تواصل معنا الآن، ودع إنجازك يبدأ بخطوة واثقة
+ https://wa.me/+966510349663`
+        },
+        {
+            id: 207,
+            title: "إعلان 18: 📄 إجازة مرضية معتمدة وسكليف وحل واجبات ١٠٠/١٠٠",
+            category: "medical",
+            badge: "سكليف وإجازات 🩺",
+            badgeClass: "bg-success",
+            icon: "fas fa-file-medical",
+            whatsapp: "https://wa.me/+966510349663",
+            text: `📄 محتاج إجــــــــازه مرضية معتمدة؟ خليك مرتاح ومكانك! 🩺
+بدل التعب والمشاوير، نوفر لك سكليف (أعذار طبية) موثوقة ومعتمدة في أسرع وقت.
+مرافق مريض 
+تقارير طبيه
+✅ مميزاتنا
+* اعتماد كلي: مقبولة في جميع القطاعات (حكومي - خاص).
+* سهولة تامة: "" دون عناء. السعر رمزي
+* سرعة التنفيذ: ننجزك بلمح البصر.
+* حل واجبات حل اختبارات بحث ١٠٠/١٠٠
+📲 للتواصل والطلب
+خش خاص https://wa.me/+966510349663`
+        },
+        {
+            id: 208,
+            title: "إعلان 19: إجازات مرضية - سكليف (صحتي) وخدمات طلابية وبحوث",
+            category: "medical",
+            badge: "سكليف وطلابية ✅",
+            badgeClass: "bg-danger",
+            icon: "fas fa-hospital-user",
+            whatsapp: "https://wa.me/+966510349663",
+            text: `إجازات مرضيه -
+سكليف (صحتي ✅»)
+تقرير طبي سكليف (إجازة مرضية / عذر طبي) معتمد
+ وطاقم تدريس المدارس والجامعات✅
+🖋️نحل واجبات 📖،
+ نسوي تقارير 🗒️،
+ مشاريع💽 ،
+ بحوث📕 ،
+عروض 🖼️ ، 
+مشاريع تخرج📚 
+للتواصل https://wa.me/+966510349663`
+        },
+        {
+            id: 209,
+            title: "إعلان 20: 💕 المكتبة الجامعية أونلاين - خدمات 24 ساعة وسكليف قديم وجديد",
+            category: "student",
+            badge: "24 ساعة 💕",
+            badgeClass: "bg-warning text-dark",
+            icon: "fas fa-university",
+            whatsapp: "https://wa.me/+966510349663",
+            text: `💕 *المكتبه الجامعيه اونلاين*💕
+💯 *للخدمات الطلابية المتكامله💯*
+*⌚متواجدون 24 ساعه*⌚
+💯💯 *نقدم لكم*💯💯
+🔻 سكليف *اعذار طبية من  صحتي ورقية(تأريخ قديم-جديد)وباسعار مناسبة للجميع* 
+🔻 *حــــل(كويز-ميد-فاينل)*
+🔻 *حــــل(اسايمنت-لابات)*
+🔻 *عمل مشاريع البرمجة وحل كل تكاليف اللغات البرمجية*
+🔻 *بحوثات علمية(عربي-انقلش)*
+🔻 *حل واجبات وتكاليف*
+🔻 *حل أنشطة وتقارير*
+🔻 *مشاريع تخرج project*
+🔻 *دراسة حالة*
+🔻 *تلخيص كتب ومحاضرات*
+🔻 *تصميم(بوربوينت-انفوجرافيك)*
+🔻 *تصـميم سـيرة ذاتـيةCV*
+🔻 *عمل خرائط ذهنية*
+🔻 *كتابة مقالات وبراجراف*
+🔻 *تحليل احصائيspss*
+
+ 🔻 *لتواصل والاستفسار*👇
+👇
+https://wa.me/+966510349663`
         }
     ];
 
@@ -17397,8 +17703,277 @@ https://wa.me/+966577113261`
         window.filterDraftsCards();
     };
 
+    function updateDraftsCounters() {
+        const total = TELEGRAM_DRAFTS.length;
+        const studentCount = TELEGRAM_DRAFTS.filter(d => d.category === 'student').length;
+        const medicalCount = TELEGRAM_DRAFTS.filter(d => d.category === 'medical').length;
+        const btnBadge = document.getElementById('draftsBtnBadge');
+        const modalBadge = document.getElementById('draftsModalBadge');
+        const allEl = document.getElementById('draftCatCountAll');
+        const stuEl = document.getElementById('draftCatCountStudent');
+        const medEl = document.getElementById('draftCatCountMedical');
+        if (btnBadge) btnBadge.textContent = `${total} إعلان`;
+        if (modalBadge) modalBadge.textContent = `${total} إعلان مزخرف`;
+        if (allEl) allEl.textContent = String(total);
+        if (stuEl) stuEl.textContent = String(studentCount);
+        if (medEl) medEl.textContent = String(medicalCount);
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
+        updateDraftsCounters();
         renderDrafts();
+    });
+})();
+
+// ==========================================
+// 🖼️ مسودات الصور الإعلانية الثابتة والجاهزة
+// ==========================================
+(function() {
+    const IMAGE_DRAFTS = [
+        {
+            id: 1,
+            title: "بوستر 1: مركز سرعة إنجاز الشامل (طلابية وسكليف + باركودين)",
+            category: "academic",
+            badge: "طلابية وسكليف 🎓",
+            badgeClass: "bg-primary",
+            url: "/assets/aistudio/Screenshot_20261210-162422-495_cb39ef11.png",
+            description: "سكاليف وإجازات مرضية معتمدة، بحوث ورسائل ماجستير، حل واجبات، بوربوينت، مشاريع برمجية، شهادات احترافية + باركود 0510349663 و0562570935"
+        },
+        {
+            id: 2,
+            title: "بوستر 2: بوابتك نحو التفوق الأكاديمي (بحوث، برمجة، SPSS)",
+            category: "academic",
+            badge: "أكاديمي وبحثي 📚",
+            badgeClass: "bg-info text-dark",
+            url: "/assets/aistudio/Screenshot_20261210-162724-689_760d6ffb.png",
+            description: "إعداد البحوث ورسائل الماجستير، مشاريع التخرج والبرمجة، التحليل الإحصائي SPSS، تقارير التدريب التعاوني، تلخيص الكتب + باركودين واتساب"
+        },
+        {
+            id: 3,
+            title: "بوستر 3: خدمات أكاديمية متكاملة وسكاليف (ثيم أسود وذهبي)",
+            category: "academic",
+            badge: "تصميم فاخر ✨",
+            badgeClass: "bg-warning text-dark",
+            url: "/assets/aistudio/Screenshot_20261210-161019-746_078056dc.png",
+            description: "بوستر أسود وذهبي: عروض بوربوينت، بحوث ومشاريع تخرج، سكاليف طبية معتمدة، حل واجبات واختبارات، تقارير وتلخيصات (+966510349663)"
+        },
+        {
+            id: 4,
+            title: "بوستر 4: البكج الإداري الشامل للمديرات ومدراء المدارس (50+ ملف)",
+            category: "admin",
+            badge: "البكج الإداري 🏫",
+            badgeClass: "bg-success",
+            url: "/assets/aistudio/Screenshot_20261210-162233-214_3b010015.png",
+            description: "أكثر من 50 ملف وسجل وخطة جاهزة ومنسقة (Word & PDF) وفق الدليل الإجرائي للمديرات والمدراء — مركز سرعة إنجاز (+966510349663)"
+        }
+    ];
+
+    let currentImgCategory = 'all';
+
+    function escapeHtmlImg(str) {
+        if (!str) return '';
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    function isUrlSelected(url) {
+        const imgs = Array.isArray(window.selectedImages) ? window.selectedImages : [];
+        return imgs.some(item => {
+            const s = typeof item === 'string' ? item : ((item && (item.url || item.src || item.data)) || '');
+            return s.split('?')[0] === url;
+        });
+    }
+
+    function updateImageDraftsCounters() {
+        const total = IMAGE_DRAFTS.length;
+        const acadCount = IMAGE_DRAFTS.filter(d => d.category === 'academic').length;
+        const adminCount = IMAGE_DRAFTS.filter(d => d.category === 'admin').length;
+        const btnBadge = document.getElementById('imageDraftsBtnBadge');
+        const modalBadge = document.getElementById('imageDraftsModalBadge');
+        const allEl = document.getElementById('imgDraftCatCountAll');
+        const acadEl = document.getElementById('imgDraftCatCountAcademic');
+        const admEl = document.getElementById('imgDraftCatCountAdmin');
+        if (btnBadge) btnBadge.textContent = `${total} صور`;
+        if (modalBadge) modalBadge.textContent = `${total} صور جاهزة`;
+        if (allEl) allEl.textContent = String(total);
+        if (acadEl) acadEl.textContent = String(acadCount);
+        if (admEl) admEl.textContent = String(adminCount);
+
+        const selCount = Array.isArray(window.selectedImages) ? window.selectedImages.length : 0;
+        const statusEl = document.getElementById('imageDraftsSelectedStatus');
+        if (statusEl) {
+            statusEl.innerHTML = selCount > 0
+                ? `<i class="fas fa-check-circle text-success me-1"></i>تم إرفاق <strong class="text-white">${selCount}</strong> صورة مع الرسالة — ستُرسل معاً في نفس اللحظة.`
+                : `<i class="fas fa-info-circle text-info me-1"></i>انقر على «إرفاق بالرسالة» لاختيار الصورة فوراً، أو استخدم «تحديد للألبوم» لإرفاق عدة صور معاً.`;
+        }
+    }
+
+    window.renderImageDrafts = function(filterText, filterCat) {
+        const container = document.getElementById('imageDraftsCardsContainer');
+        updateImageDraftsCounters();
+        if (!container) return;
+
+        const q = ((filterText !== undefined ? filterText : document.getElementById('imageDraftsSearchInput')?.value) || '').trim().toLowerCase();
+        const cat = filterCat !== undefined ? filterCat : currentImgCategory;
+
+        const filtered = IMAGE_DRAFTS.filter(d => {
+            const matchesCat = (cat === 'all') || (d.category === cat);
+            const matchesQuery = !q ||
+                d.title.toLowerCase().includes(q) ||
+                d.description.toLowerCase().includes(q) ||
+                d.badge.toLowerCase().includes(q);
+            return matchesCat && matchesQuery;
+        });
+
+        if (!filtered.length) {
+            container.innerHTML = `
+                <div class="col-12 text-center py-5">
+                    <div class="text-white-50 mb-2" style="font-size: 2.5rem;">🖼️</div>
+                    <h6 class="text-white fw-bold">لم يتم العثور على صور مطابقة</h6>
+                    <p class="text-white-50 small">جرب البحث بكلمة أخرى أو اختر تصنيف "الكل"</p>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = filtered.map(d => {
+            const selected = isUrlSelected(d.url);
+            return `
+            <div class="col-md-6 col-lg-6 mb-3">
+                <div class="card h-100 border-0 shadow-sm" style="background: #1e293b; border-radius: 16px; border: ${selected ? '2px solid #22c55e' : '1px solid rgba(255,255,255,0.08)'}; overflow: hidden;">
+                    <div class="card-header bg-transparent border-0 pt-3 pb-2 px-3 d-flex justify-content-between align-items-center gap-2">
+                        <div class="d-flex align-items-center gap-2 text-truncate">
+                            <span class="badge ${d.badgeClass} rounded-pill px-2 py-1" style="font-size: 0.72rem;">${d.badge}</span>
+                            <h6 class="mb-0 text-white fw-bold text-truncate" style="font-size: 0.88rem;" title="${escapeHtmlImg(d.title)}">
+                                ${escapeHtmlImg(d.title)}
+                            </h6>
+                        </div>
+                        ${selected ? '<span class="badge bg-success rounded-pill px-2 py-1" style="font-size:0.7rem;white-space:nowrap;"><i class="fas fa-check me-1"></i>مرفقة</span>' : ''}
+                    </div>
+                    <div class="card-body px-3 py-2 d-flex flex-column gap-2">
+                        <div onclick="selectImageDraft(${d.id})" style="cursor:pointer;background:#0b1329;border:1px solid rgba(124,58,237,0.3);border-radius:12px;overflow:hidden;height:280px;display:flex;align-items:center;justify-content:center;" title="انقر لإرفاق الصورة فوراً بالرسالة">
+                            <img src="${d.url}" alt="${escapeHtmlImg(d.title)}" style="max-width:100%;max-height:100%;object-fit:contain;">
+                        </div>
+                        <p class="text-white-50 small mb-0" style="font-size:0.78rem;line-height:1.5;">${escapeHtmlImg(d.description)}</p>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 pb-3 pt-1 px-3 d-flex gap-2">
+                        <button type="button" class="btn flex-grow-1 fw-bold d-flex align-items-center justify-content-center gap-2 shadow-sm"
+                                onclick="selectImageDraft(${d.id})"
+                                style="border-radius: 10px; font-size: 0.84rem; padding: 8px 12px; background: linear-gradient(135deg, #7c3aed, #4f46e5); border: none; color: #fff;">
+                            <i class="fas fa-paperclip"></i>
+                            <span>إرفاق بالرسالة وإغلاق 📥</span>
+                        </button>
+                        <button type="button" class="btn ${selected ? 'btn-success' : 'btn-outline-info'} fw-bold"
+                                onclick="toggleImageDraft(${d.id}, event)"
+                                style="border-radius: 10px; font-size: 0.8rem; white-space: nowrap;"
+                                title="تحديد عدة صور معاً كألبوم">
+                            <i class="fas ${selected ? 'fa-check-circle' : 'fa-plus-circle'} me-1"></i>
+                            <span>${selected ? 'تم التحديد' : 'تحديد للألبوم'}</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            `;
+        }).join('');
+    };
+
+    window.selectImageDraft = function(draftId) {
+        const draft = IMAGE_DRAFTS.find(d => d.id === draftId);
+        if (!draft) return;
+        window.selectedImages = Array.isArray(window.selectedImages) ? window.selectedImages : [];
+        if (!isUrlSelected(draft.url)) {
+            window.selectedImages.push(draft.url);
+        }
+        if (typeof renderMainDashboardImages === 'function') {
+            renderMainDashboardImages();
+        }
+        const modalEl = document.getElementById('imageDraftsModal');
+        if (modalEl) {
+            const modalInstance = bootstrap.Modal.getInstance(modalEl);
+            if (modalInstance) modalInstance.hide();
+        }
+        setTimeout(() => {
+            const previewEl = document.getElementById('imagePreview');
+            if (previewEl) {
+                previewEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }, 250);
+        if (typeof _showNotification === 'function') {
+            _showNotification('✅ تم إرفاق ' + draft.title + ' لإرسالها مع الرسالة!', 'success');
+        }
+    };
+
+    window.toggleImageDraft = function(draftId, e) {
+        if (e) e.stopPropagation();
+        const draft = IMAGE_DRAFTS.find(d => d.id === draftId);
+        if (!draft) return;
+        window.selectedImages = Array.isArray(window.selectedImages) ? window.selectedImages : [];
+        const idx = window.selectedImages.findIndex(item => {
+            const s = typeof item === 'string' ? item : ((item && (item.url || item.src || item.data)) || '');
+            return s.split('?')[0] === draft.url;
+        });
+        if (idx >= 0) {
+            window.selectedImages.splice(idx, 1);
+        } else {
+            window.selectedImages.push(draft.url);
+        }
+        if (typeof renderMainDashboardImages === 'function') {
+            renderMainDashboardImages();
+        } else {
+            window.renderImageDrafts();
+        }
+    };
+
+    window.attachAllImageDrafts = function() {
+        window.selectedImages = Array.isArray(window.selectedImages) ? window.selectedImages : [];
+        IMAGE_DRAFTS.forEach(d => {
+            if (!isUrlSelected(d.url)) {
+                window.selectedImages.push(d.url);
+            }
+        });
+        if (typeof renderMainDashboardImages === 'function') {
+            renderMainDashboardImages();
+        } else {
+            window.renderImageDrafts();
+        }
+        if (typeof _showNotification === 'function') {
+            _showNotification('✅ تم إرفاق جميع مسودات الصور (' + IMAGE_DRAFTS.length + ') كألبوم مع الرسالة!', 'success');
+        }
+    };
+
+    window.clearSelectedDraftImages = function() {
+        window.selectedImages = [];
+        if (typeof renderMainDashboardImages === 'function') {
+            renderMainDashboardImages();
+        } else {
+            window.renderImageDrafts();
+        }
+    };
+
+    window.filterImageDraftsCards = function() {
+        const query = document.getElementById('imageDraftsSearchInput')?.value || '';
+        window.renderImageDrafts(query, currentImgCategory);
+    };
+
+    window.filterImageDraftsCategory = function(category, btn) {
+        currentImgCategory = category;
+        document.querySelectorAll('.img-draft-cat-btn').forEach(b => {
+            b.classList.remove('active', 'btn-info', 'text-dark', 'fw-bold');
+            b.classList.add('btn-outline-secondary', 'text-light');
+        });
+        if (btn) {
+            btn.classList.add('active', 'btn-info', 'text-dark', 'fw-bold');
+            btn.classList.remove('btn-outline-secondary', 'text-light');
+        }
+        window.filterImageDraftsCards();
+    };
+
+    document.addEventListener('DOMContentLoaded', function() {
+        window.renderImageDrafts();
     });
 })();
 </script>
@@ -17478,11 +18053,17 @@ function handleDirectChildPhotoUpload(input) {
 window.addEventListener('dragover', (e) => e.preventDefault());
 window.addEventListener('drop', (e) => {
     e.preventDefault();
-    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
-        const file = e.dataTransfer.files[0];
-        if (file.type.startsWith('image/')) {
-            uploadPhotoFileDirectly(file);
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        const imgFiles = Array.from(e.dataTransfer.files).filter(f => f.type && f.type.startsWith('image/'));
+        if (!imgFiles.length) return;
+        const target = e.target;
+        if (target && typeof target.closest === 'function' && target.closest('#settingsForm, #dropZone, #imagePreview, #studioImageCropModal, #imageDraftsModal')) {
+            if (typeof studioOpenCropperForFiles === 'function') {
+                studioOpenCropperForFiles(imgFiles, 'telegram');
+            }
+            return;
         }
+        uploadPhotoFileDirectly(imgFiles[0]);
     }
 });
 </script>

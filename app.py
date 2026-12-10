@@ -5868,9 +5868,10 @@ class TelegramManager:
         pre_actions=None,
         pre_risk=None,
         log_source="send",
+        image_files=None,
     ):
         """
-        إرسال رسالة مع دعم الإجراء المختار مسبقاً من نافذة الفحص الاستباقي.
+        إرسال رسالة (مع دعم الصور المتزامنة) مع الإجراء المختار مسبقاً من الفحص الاستباقي.
         forced_action: 'skip' | 'sanitize' | 'salam' | 'send' | None
           None  → استخدم الإعدادات الافتراضية للمستخدم
         """
@@ -5920,9 +5921,11 @@ class TelegramManager:
             )
 
             # ── 2. تكييف الرسالة وتغيير أو حذف الكلمات والعبارات التي تستدعي الحظر ──
-            final_message, _, safety_actions, adapt_replacements = self.adapt_message_to_group_report_detailed(
-                message, report, has_media=False
+            has_media_input = bool(image_files)
+            final_message, can_media, safety_actions, adapt_replacements = self.adapt_message_to_group_report_detailed(
+                message, report, has_media=has_media_input
             )
+            effective_image_files = list(image_files) if (has_media_input and can_media) else []
             merged_replacements = _merge_replacements_unique(pre_replacements, adapt_replacements)
             merged_actions = list(pre_actions or []) + list(safety_actions or [])
             effective_risk = pre_risk or report.get('risk_assessment', 'low')
@@ -5974,9 +5977,10 @@ class TelegramManager:
                                 "message": "⚠️ دورة ذكية قيد التشغيل لهذه المجموعة، ستُكمل عند انتهائها"}
                 self._smart_running.add(key)
                 self._smart_running_ts[key] = time.time()
+                smart_images = _clone_image_files(effective_image_files) if effective_image_files else []
                 t = _OSThread(
                     target=self._run_smart_protected_send,
-                    args=(user_id, client_manager, entity_obj, entity, final_message, key, cancel_event),
+                    args=(user_id, client_manager, entity_obj, entity, final_message, key, cancel_event, smart_images, True),
                     daemon=True,
                     name=f"SmartSend-{key}"
                 )
@@ -5988,7 +5992,7 @@ class TelegramManager:
                             "message": f"🧠 اكتملت معالجة الإرسال الذكي لـ {entity}"}
                 else:
                     return {"success": True, "smart": True,
-                            "message": f"🧠 بدأ الإرسال الذكي لـ {entity} (أُرسلت 'السلام عليكم' وجارٍ استيفاء الشروط للتعديل تلقائياً)"}
+                            "message": f"🧠 بدأ الإرسال الذكي لـ {entity} (أُرسلت 'السلام عليكم' وجارٍ استيفاء الشروط لإرسال الإعلان تلقائياً)"}
 
             # نمرر action مباشرة لتجنب استدعاء _check_group_protection مرة ثانية
             cleaned_message, sanitize_replacements = self._maybe_sanitize_detailed(
@@ -6006,10 +6010,21 @@ class TelegramManager:
                 risk_assessment=effective_risk, source=log_source,
             )
 
+            valid_image_paths = [
+                f['path'] for f in (effective_image_files or [])
+                if isinstance(f, dict) and f.get('path') and os.path.exists(f['path'])
+            ]
+
             try:
-                result = client_manager.run_coroutine(
-                    client_manager.client.send_message(entity_obj, cleaned_message, parse_mode='md')
-                )
+                if valid_image_paths:
+                    sent_ids = self._send_media_with_caption_safe(
+                        client_manager, entity_obj, valid_image_paths, cleaned_message
+                    )
+                    return {"success": True, "message_ids": sent_ids, "message_id": sent_ids[0] if sent_ids else None}
+                else:
+                    result = client_manager.run_coroutine(
+                        client_manager.client.send_message(entity_obj, cleaned_message, parse_mode='md')
+                    )
             except FloodWaitError as fwe:
                 set_user_flood_wait(user_id, fwe.seconds)
                 fw_msg = f"⏳ تيليجرام يطلب الانتظار {fwe.seconds} ثانية (FloodWait) - تم تسجيل الحظر المؤقت وتخطي الإرسال لـ {entity}"
@@ -6045,6 +6060,11 @@ class TelegramManager:
                             client_manager.client(JoinChannelRequest(entity_obj))
                         )
                         time.sleep(2)
+                        if valid_image_paths:
+                            sent_ids = self._send_media_with_caption_safe(
+                                client_manager, entity_obj, valid_image_paths, cleaned_message
+                            )
+                            return {"success": True, "message_ids": sent_ids, "message_id": sent_ids[0] if sent_ids else None}
                         result = client_manager.run_coroutine(
                             client_manager.client.send_message(entity_obj, cleaned_message, parse_mode='md')
                         )
@@ -6509,13 +6529,13 @@ class TelegramManager:
         except Exception as e:
             logger.error(f"Failed to send protection warning: {e}")
 
-    def _run_smart_protected_send(self, user_id, client_manager, entity_obj, entity_label, final_message, key, cancel_event=None):
+    def _run_smart_protected_send(self, user_id, client_manager, entity_obj, entity_label, final_message, key, cancel_event=None, image_files=None, owns_image_files=False):
         """
         تُنفذ في خيط منفصل (لا تحجب حلقة الإرسال الرئيسية):
         1. ترسل "السلام عليكم" كرسالة أولية ثابتة.
         2. تنتظر فترة زمنية محددة (تؤخذ من interval_seconds في الإعدادات).
         3. تتحقق من عدد الرسائل التي أُرسلت بعدها.
-        4. إذا كان أكثر من required_messages، تعدّل الرسالة إلى final_message.
+        4. إذا كان أكثر من required_messages، تعدّل الرسالة إلى final_message (أو ترسل الصور مع النص معاً بعد حذف رسالة السلام).
         5. إذا لم يكن أكثر من required_messages، تحذف الرسالة وتنتظر الدورة التالية.
         6. تتكرر العملية بشكل دوري غير محدود حتى يتم إيقافها يدوياً.
         """
@@ -6609,8 +6629,7 @@ class TelegramManager:
                         logger.info(f"[Smart] استوفت الشروط الزمنية الآمنة لـ {entity_label}")
                         break
 
-                # ── 3. اتخاذ القرار وتعديل الرسالة إلى النص الأصلي ──
-                # التحقق هل الرسالة لا تزال موجودة
+                # ── 3. اتخاذ القرار وتعديل الرسالة أو إرسال الصورة مع النص معاً ──
                 is_alive = True
                 try:
                     chk2 = client_manager.run_coroutine(
@@ -6633,35 +6652,73 @@ class TelegramManager:
                     break
 
                 if messages_after >= required_messages or (time.time() - start_time >= 35 and is_alive):
-                    # ✅ تعديل الرسالة إلى النص النهائي (الأصلي)
-                    try:
-                        client_manager.run_coroutine(
-                            client_manager.client.edit_message(entity_obj, msg.id, final_message, parse_mode='md')
-                        )
-                        logger.info(f"[Smart] تم تعديل الرسالة في {entity_label} بنجاح إلى النص الأصلي")
-                        success_edit_msg = f"✅ [Smart] تم تعديل الرسالة في {entity_label} بنجاح إلى النص الأصلي بعد استيفاء الشروط"
-                        socketio.emit('log_update', {
-                            "message": success_edit_msg
-                        }, to=user_id)
-                        socketio.emit('send_progress', {
-                            "group": entity_label,
-                            "status": "success",
-                            "message": success_edit_msg
-                        }, to=user_id)
-                        socketio.emit('smart_send_done', {
-                            "success": True,
-                            "entity": entity_label,
-                            "waited": messages_after,
-                            "message": success_edit_msg
-                        }, to=user_id)
-                        # ── إيقاف الدورة بعد نجاح الإرسال — منع إرسال "السلام عليكم" مجدداً
-                        break
-                    except Exception as edit_err:
-                        logger.error(f"[Smart] فشل تعديل الرسالة في {entity_label}: {edit_err}")
-                        socketio.emit('log_update', {
-                            "message": f"❌ [Smart] فشل تعديل الرسالة في {entity_label}: {str(edit_err)[:80]}"
-                        }, to=user_id)
-                        break
+                    valid_paths = [
+                        f['path'] for f in (image_files or [])
+                        if isinstance(f, dict) and f.get('path') and os.path.exists(f['path'])
+                    ]
+                    if valid_paths:
+                        try:
+                            sent_ids = self._send_media_with_caption_safe(
+                                client_manager, entity_obj, valid_paths, final_message
+                            )
+                            try:
+                                client_manager.run_coroutine(
+                                    client_manager.client.delete_messages(entity_obj, [msg.id])
+                                )
+                            except Exception:
+                                pass
+                            logger.info(f"[Smart] تم إرسال الصور ({len(valid_paths)}) مع النص معاً في {entity_label} بنجاح")
+                            success_media_msg = f"✅ [Smart] تم إرسال {len(valid_paths)} صورة مع النص معاً في {entity_label} بنجاح بعد استيفاء الشروط"
+                            socketio.emit('log_update', {"message": success_media_msg}, to=user_id)
+                            socketio.emit('send_progress', {
+                                "group": entity_label,
+                                "status": "success",
+                                "message": success_media_msg
+                            }, to=user_id)
+                            socketio.emit('smart_send_done', {
+                                "success": True,
+                                "entity": entity_label,
+                                "waited": messages_after,
+                                "message_ids": sent_ids,
+                                "message": success_media_msg
+                            }, to=user_id)
+                            break
+                        except Exception as media_err:
+                            logger.error(f"[Smart] فشل إرسال الصور مع النص في {entity_label}: {media_err}")
+                            socketio.emit('log_update', {
+                                "message": f"❌ [Smart] فشل إرسال الصور في {entity_label}: {str(media_err)[:80]}"
+                            }, to=user_id)
+                            break
+                    else:
+                        # ✅ تعديل الرسالة إلى النص النهائي (الأصلي)
+                        try:
+                            client_manager.run_coroutine(
+                                client_manager.client.edit_message(entity_obj, msg.id, final_message, parse_mode='md')
+                            )
+                            logger.info(f"[Smart] تم تعديل الرسالة في {entity_label} بنجاح إلى النص الأصلي")
+                            success_edit_msg = f"✅ [Smart] تم تعديل الرسالة في {entity_label} بنجاح إلى النص الأصلي بعد استيفاء الشروط"
+                            socketio.emit('log_update', {
+                                "message": success_edit_msg
+                            }, to=user_id)
+                            socketio.emit('send_progress', {
+                                "group": entity_label,
+                                "status": "success",
+                                "message": success_edit_msg
+                            }, to=user_id)
+                            socketio.emit('smart_send_done', {
+                                "success": True,
+                                "entity": entity_label,
+                                "waited": messages_after,
+                                "message": success_edit_msg
+                            }, to=user_id)
+                            # ── إيقاف الدورة بعد نجاح الإرسال — منع إرسال "السلام عليكم" مجدداً
+                            break
+                        except Exception as edit_err:
+                            logger.error(f"[Smart] فشل تعديل الرسالة في {entity_label}: {edit_err}")
+                            socketio.emit('log_update', {
+                                "message": f"❌ [Smart] فشل تعديل الرسالة في {entity_label}: {str(edit_err)[:80]}"
+                            }, to=user_id)
+                            break
                 else:
                     # ❌ لم نصل إلى العدد المطلوب — احذف رسالة السلام
                     logger.info(f"[Smart] لم يتم تعديل الرسالة في {entity_label} (عدد الرسائل: {messages_after} < {required_messages})")
@@ -6694,6 +6751,8 @@ class TelegramManager:
         finally:
             self._smart_running.discard(key)
             self._smart_running_ts.pop(key, None)
+            if owns_image_files and image_files:
+                _cleanup_temp_image_files(image_files)
             socketio.emit('log_update', {
                 "message": f"⏹ [Smart] توقفت الدورة الذكية لـ {entity_label}"
             }, to=user_id)
@@ -6793,6 +6852,119 @@ class TelegramManager:
             logger.error(f"Send media error: {str(e)}")
             raise Exception(str(e))
 
+    def _send_single_or_album_files(self, client_manager, entity_obj, target_files, caption_text, reply_to_id=None):
+        """إرسال ملف أو ألبوم مع تجربة parse_mode='md' ثم نص عادي عند خطأ التنسيق."""
+        kwargs = {}
+        if caption_text and str(caption_text).strip():
+            kwargs['caption'] = str(caption_text)
+            kwargs['parse_mode'] = 'md'
+        if reply_to_id:
+            kwargs['reply_to'] = reply_to_id
+        try:
+            return client_manager.run_coroutine(
+                client_manager.client.send_file(entity_obj, target_files, **kwargs)
+            )
+        except Exception as err:
+            err_l = str(err).lower()
+            if 'parse' in err_l or 'markdown' in err_l or 'entity' in err_l:
+                kwargs.pop('parse_mode', None)
+                return client_manager.run_coroutine(
+                    client_manager.client.send_file(entity_obj, target_files, **kwargs)
+                )
+            raise
+
+    @staticmethod
+    def _split_caption_and_remainder(message_text, max_len=1000):
+        txt = (message_text or '').strip()
+        if len(txt) <= max_len:
+            return txt, ''
+        cut = txt.rfind('\n', 0, max_len)
+        if cut < int(max_len * 0.45):
+            cut = txt.rfind(' ', 0, max_len)
+        if cut < int(max_len * 0.45):
+            cut = max_len
+        head = txt[:cut].rstrip()
+        tail = txt[cut:].lstrip()
+        return head, tail
+
+    def _send_media_with_caption_safe(self, client_manager, entity_obj, image_paths, message):
+        """إرسال صورة أو ألبوم صور مع النص في نفس اللحظة مع معالجة طول الوصف (1024 حرف) بأمان."""
+        results = []
+        clean_msg = message if (message and str(message).strip()) else None
+        if not image_paths:
+            if clean_msg:
+                res = client_manager.run_coroutine(
+                    client_manager.client.send_message(entity_obj, clean_msg, parse_mode='md')
+                )
+                results.append(res.id)
+            return results
+
+        target = image_paths[0] if len(image_paths) == 1 else image_paths
+
+        def _extract_ids(media_res):
+            out = []
+            if hasattr(media_res, '__iter__'):
+                for r in media_res:
+                    if hasattr(r, 'id'):
+                        out.append(r.id)
+            elif hasattr(media_res, 'id'):
+                out.append(media_res.id)
+            return out
+
+        def _send_with_split(tgt, full_text):
+            head_cap, tail_msg = self._split_caption_and_remainder(full_text, max_len=1000)
+            media_res = self._send_single_or_album_files(client_manager, entity_obj, tgt, head_cap)
+            ids = _extract_ids(media_res)
+            if tail_msg:
+                try:
+                    cont = client_manager.run_coroutine(
+                        client_manager.client.send_message(
+                            entity_obj, tail_msg, parse_mode='md',
+                            reply_to=ids[0] if ids else None
+                        )
+                    )
+                    if hasattr(cont, 'id'):
+                        ids.append(cont.id)
+                except Exception:
+                    cont = client_manager.run_coroutine(
+                        client_manager.client.send_message(
+                            entity_obj, tail_msg,
+                            reply_to=ids[0] if ids else None
+                        )
+                    )
+                    if hasattr(cont, 'id'):
+                        ids.append(cont.id)
+            return ids
+
+        try:
+            media_res = self._send_single_or_album_files(client_manager, entity_obj, target, clean_msg)
+            return _extract_ids(media_res)
+        except Exception as err:
+            err_l = str(err).lower()
+            if clean_msg and ('caption' in err_l or 'too_long' in err_l or 'too long' in err_l or len(clean_msg) > 1024):
+                try:
+                    return _send_with_split(target, clean_msg)
+                except Exception as split_err:
+                    err = split_err
+                    err_l = str(split_err).lower()
+
+            if len(image_paths) > 1 and 'flood' not in err_l and 'banned' not in err_l and 'restricted' not in err_l and 'write' not in err_l and 'forbidden' not in err_l:
+                logger.warning(f"Failed to send as album, sending individually: {str(err)}")
+                for i, img_path in enumerate(image_paths):
+                    cap = clean_msg if i == 0 else None
+                    try:
+                        media_res = self._send_single_or_album_files(client_manager, entity_obj, img_path, cap)
+                        results.extend(_extract_ids(media_res))
+                    except Exception as img_error:
+                        ie_l = str(img_error).lower()
+                        if cap and ('caption' in ie_l or 'too_long' in ie_l or 'too long' in ie_l or len(cap) > 1024):
+                            results.extend(_send_with_split(img_path, cap))
+                        else:
+                            logger.error(f"Error sending individual image {i+1}: {str(img_error)}")
+                if results:
+                    return results
+            raise err
+
     def send_message_with_media_async(
         self,
         user_id,
@@ -6804,6 +6976,7 @@ class TelegramManager:
         pre_actions=None,
         pre_risk=None,
         log_source="media",
+        forced_action=None,
     ):
         try:
             with USERS_LOCK:
@@ -6823,6 +6996,13 @@ class TelegramManager:
 
             entity_obj = self._resolve_entity(client_manager, entity)
 
+            can_send, should_join, pre_reason, _pre_details = self.preflight_check_target(
+                client_manager, entity_obj, entity
+            )
+            if not can_send:
+                return {"success": False, "skipped": True, "message": f"تم تخطي {entity}: {pre_reason}"}
+
+            can_media = True
             if message:
                 raw_source_msg = original_message_for_log if original_message_for_log is not None else message
                 adapt_repls = []
@@ -6833,13 +7013,16 @@ class TelegramManager:
                         user_id, client_manager, entity_obj, entity, sample_message=message
                     )
                     effective_risk = pre_risk or _rep.get('risk_assessment', 'low')
-                    _adapted_msg, _, adapt_actions, adapt_repls = self.adapt_message_to_group_report_detailed(
+                    _adapted_msg, can_media, adapt_actions, adapt_repls = self.adapt_message_to_group_report_detailed(
                         message, _rep, has_media=True
                     )
                     message = _adapted_msg
                 except Exception:
                     pass
-                _cleaned, _san_repls = self._maybe_sanitize_detailed(user_id, client_manager, entity_obj, entity, message)
+                _cleaned, _san_repls = self._maybe_sanitize_detailed(
+                    user_id, client_manager, entity_obj, entity, message,
+                    forced_action=forced_action,
+                )
                 if _cleaned is None:
                     return {"success": False, "skipped": True,
                             "message": "تم تخطي الإرسال: الرسالة بعد التنقية أصبحت فارغة"}
@@ -6852,74 +7035,33 @@ class TelegramManager:
                     source=log_source,
                 )
 
-            results = []
+            image_paths = []
+            if can_media and image_files and len(image_files) > 0:
+                for img_file in image_files:
+                    if isinstance(img_file, dict) and os.path.exists(img_file.get('path', '')):
+                        image_paths.append(img_file['path'])
+                    else:
+                        logger.warning(f"Image file not found: {img_file.get('path', '') if isinstance(img_file, dict) else img_file}")
 
-            if image_files and len(image_files) > 0:
+            if image_paths:
                 try:
-                    image_paths = []
-                    for img_file in image_files:
-                        if os.path.exists(img_file['path']):
-                            image_paths.append(img_file['path'])
-                        else:
-                            logger.warning(f"Image file not found: {img_file['path']}")
-
-                    if image_paths:
-                        if len(image_paths) == 1:
-                            media_result = client_manager.run_coroutine(
-                                client_manager.client.send_file(
-                                    entity_obj, 
-                                    image_paths[0],
-                                    caption=message if message else "📷",
-                                    parse_mode='md'
-                                )
-                            )
-                            results.append(media_result.id)
-                            logger.info(f"Successfully sent single image with message to {entity}")
-                        else:
-                            try:
-                                media_result = client_manager.run_coroutine(
-                                    client_manager.client.send_file(
-                                        entity_obj,
-                                        image_paths,
-                                        caption=message if message and message.strip() else None,
-                                        parse_mode='md'
-                                    )
-                                )
-                                if hasattr(media_result, '__iter__'):
-                                    for result in media_result:
-                                        results.append(result.id)
-                                else:
-                                    results.append(media_result.id)
-                                logger.info(f"Successfully sent {len(image_paths)} images as album to {entity}")
-                            except Exception as album_error:
-                                logger.warning(f"Failed to send as album, sending individually: {str(album_error)}")
-                                for i, img_path in enumerate(image_paths):
-                                    try:
-                                        cap = (message if message and message.strip() else None) if i == 0 else None
-                                        media_result = client_manager.run_coroutine(
-                                            client_manager.client.send_file(
-                                                entity_obj,
-                                                img_path,
-                                                caption=cap,
-                                                parse_mode='md'
-                                            )
-                                        )
-                                        results.append(media_result.id)
-                                    except Exception as img_error:
-                                        logger.error(f"Error sending individual image {i+1}: {str(img_error)}")
-                                        continue
+                    results = self._send_media_with_caption_safe(client_manager, entity_obj, image_paths, message)
+                    logger.info(f"Successfully sent {len(image_paths)} image(s) with message to {entity}")
+                except FloodWaitError:
+                    raise
                 except Exception as media_error:
                     logger.error(f"Error in media sending process: {str(media_error)}")
-                    raise Exception(f"فشل إرسال الصورة: {str(media_error)[:100]}")
+                    raise Exception(f"فشل إرسال الصورة: {str(media_error)[:120]}")
             else:
+                results = []
                 if message and message.strip():
                     text_result = client_manager.run_coroutine(
-                        client_manager.client.send_message(entity_obj, message)
+                        client_manager.client.send_message(entity_obj, message, parse_mode='md')
                     )
                     results.append(text_result.id)
                     logger.info(f"Successfully sent text message to {entity}")
 
-            return {"success": True, "message_ids": results}
+            return {"success": True, "message_ids": results, "message_id": results[0] if results else None}
 
         except Exception as e:
             logger.error(f"Send message with media error: {str(e)}")
@@ -7588,12 +7730,15 @@ def ensure_monitoring_started(user_id):
 
 
 def execute_scheduled_messages(user_id, settings):
-    # قراءة أحدث إعدادات المستخدم لضمان إرسال أحدث نص ومجموعات
+    # قراءة أحدث إعدادات المستخدم لضمان إرسال أحدث نص ومجموعات وصور
     fresh_settings = load_settings(user_id) or {}
     groups = fresh_settings.get('groups') or settings.get('groups', [])
     message = fresh_settings.get('message') or settings.get('message', '')
+    scheduled_images = fresh_settings.get('scheduled_images')
+    if scheduled_images is None:
+        scheduled_images = settings.get('scheduled_images', [])
 
-    if not groups or not message:
+    if not groups or (not message and not scheduled_images):
         return
 
     # التأكد من أن عميل التليجرام متصل ونشط قبل بدء الجولة المجدولة
@@ -7602,9 +7747,17 @@ def execute_scheduled_messages(user_id, settings):
     except Exception as _ce:
         logger.warning(f"ensure_client_active in scheduled send for {user_id}: {_ce}")
 
+    sched_image_files = []
     try:
+        if scheduled_images:
+            try:
+                sched_image_files = _prepare_image_files_from_payload(scheduled_images, user_id=user_id)
+            except Exception as _img_e:
+                logger.warning(f"Failed to prepare scheduled images for {user_id}: {_img_e}")
+                sched_image_files = []
+
         socketio.emit('log_update', {
-            "message": f"📅 تنفيذ الإرسال المجدول إلى {len(groups)} مجموعة"
+            "message": f"📅 تنفيذ الإرسال المجدول إلى {len(groups)} مجموعة" + (f" مع {len(sched_image_files)} صورة" if sched_image_files else "")
         }, to=user_id)
 
         successful = 0
@@ -7622,7 +7775,7 @@ def execute_scheduled_messages(user_id, settings):
 
             try:
                 result = telegram_manager.send_message_async(
-                    user_id, group, message, log_source="scheduled"
+                    user_id, group, message, log_source="scheduled", image_files=sched_image_files
                 )
 
                 if isinstance(result, dict) and result.get('skipped'):
@@ -7665,6 +7818,8 @@ def execute_scheduled_messages(user_id, settings):
 
     except Exception as e:
         logger.error(f"Scheduled messages error: {str(e)}")
+    finally:
+        _cleanup_temp_image_files(sched_image_files)
 
 # =========================== 
 # أحداث Socket.IO
@@ -8039,6 +8194,193 @@ def static_files(filename):
 def aistudio_assets(filename):
     assets_dir = os.path.join(app.root_path, 'public', 'assets', 'aistudio')
     return send_from_directory(assets_dir, filename)
+
+
+@app.route('/api/scheduled_media/<user_id>/<filename>')
+def api_serve_scheduled_media(user_id, filename):
+    safe_uid = re.sub(r'[^a-zA-Z0-9_\-]', '', str(user_id or 'user_1')) or 'user_1'
+    safe_name = os.path.basename(str(filename or ''))
+    if not safe_name or safe_name != filename:
+        return jsonify({"error": "Invalid filename"}), 400
+    media_dir = os.path.join(app.root_path, 'data', 'scheduled_media', safe_uid)
+    return send_from_directory(media_dir, safe_name)
+
+
+def _guess_image_ext(mime_or_path, default='jpg'):
+    val = str(mime_or_path or '').lower().split('?', 1)[0]
+    if val.endswith('.png') or 'image/png' in val:
+        return 'png'
+    if val.endswith('.gif') or 'image/gif' in val:
+        return 'gif'
+    if val.endswith('.webp') or 'image/webp' in val:
+        return 'webp'
+    if val.endswith('.bmp') or 'image/bmp' in val:
+        return 'bmp'
+    if val.endswith('.jpeg') or val.endswith('.jpg') or 'image/jpeg' in val or 'image/jpg' in val:
+        return 'jpg'
+    return default
+
+
+def _resolve_local_image_bytes(url_or_path, user_id=None):
+    raw = str(url_or_path or '').split('?', 1)[0].strip()
+    if not raw:
+        return None, None, None
+
+    allowed_roots = [
+        ('/assets/aistudio/', os.path.realpath(os.path.join(app.root_path, 'public', 'assets', 'aistudio'))),
+        ('/static/', os.path.realpath(os.path.join(app.root_path, 'static'))),
+    ]
+    if user_id:
+        safe_uid = re.sub(r'[^a-zA-Z0-9_\-]', '', str(user_id)) or 'user_1'
+        sched_dir = os.path.realpath(os.path.join(app.root_path, 'data', 'scheduled_media', safe_uid))
+        allowed_roots.append((f'/api/scheduled_media/{safe_uid}/', sched_dir))
+        if not raw.startswith('/'):
+            cand = os.path.realpath(os.path.join(sched_dir, os.path.basename(raw)))
+            if cand.startswith(sched_dir + os.sep) and os.path.isfile(cand):
+                with open(cand, 'rb') as fp:
+                    ext = _guess_image_ext(cand)
+                    return fp.read(), f'image/{ext if ext != "jpg" else "jpeg"}', os.path.basename(cand)
+
+    for prefix, base_dir in allowed_roots:
+        if raw.startswith(prefix):
+            rel = raw[len(prefix):].lstrip('/')
+            cand = os.path.realpath(os.path.join(base_dir, rel))
+            if (cand == base_dir or cand.startswith(base_dir + os.sep)) and os.path.isfile(cand):
+                with open(cand, 'rb') as fp:
+                    ext = _guess_image_ext(cand)
+                    return fp.read(), f'image/{ext if ext != "jpg" else "jpeg"}', os.path.basename(cand)
+    return None, None, None
+
+
+def _decode_image_entry(img_entry, user_id=None):
+    raw_data = ''
+    mime = 'image/jpeg'
+    name = ''
+    url_hint = ''
+
+    if isinstance(img_entry, str):
+        s = img_entry.strip()
+        if s.startswith('data:'):
+            raw_data = s
+        elif s.startswith('/assets/') or s.startswith('/static/') or s.startswith('/api/scheduled_media/'):
+            url_hint = s
+        else:
+            raw_data = s
+    elif isinstance(img_entry, dict):
+        raw_data = str(img_entry.get('data') or '').strip()
+        url_hint = str(img_entry.get('url') or img_entry.get('src') or img_entry.get('file') or img_entry.get('path') or '').strip()
+        mime = str(img_entry.get('type') or mime).strip()
+        name = str(img_entry.get('name') or '').strip()
+    else:
+        raise ValueError(f"صيغة صورة غير مدعومة: {type(img_entry).__name__}")
+
+    if url_hint and not raw_data:
+        img_bytes, detected_mime, fname = _resolve_local_image_bytes(url_hint, user_id=user_id)
+        if not img_bytes:
+            raise ValueError(f"تعذر العثور على ملف الصورة: {url_hint}")
+        return img_bytes, detected_mime or mime, name or fname or 'image.jpg'
+
+    if raw_data.startswith('data:') and ',' in raw_data:
+        header, b64_part = raw_data.split(',', 1)
+        if ';' in header and ':' in header:
+            mime = header.split(':', 1)[1].split(';', 1)[0].strip() or mime
+    elif ',' in raw_data:
+        b64_part = raw_data.split(',', 1)[1]
+    else:
+        b64_part = raw_data
+
+    if not b64_part:
+        raise ValueError("بيانات الصورة فارغة")
+    image_bytes = base64.b64decode(b64_part)
+    ext = _guess_image_ext(mime)
+    return image_bytes, mime, name or f'image.{ext}'
+
+
+def _prepare_image_files_from_payload(images, user_id=None):
+    if not images:
+        return []
+    if not isinstance(images, (list, tuple)):
+        images = [images]
+    prepared = []
+    try:
+        for img_entry in images:
+            image_bytes, mime, name = _decode_image_entry(img_entry, user_id=user_id)
+            ext = _guess_image_ext(mime or name)
+            temp_file = tempfile.NamedTemporaryFile(
+                delete=False, suffix=f'.{ext}', mode='wb'
+            )
+            temp_file.write(image_bytes)
+            temp_file.flush()
+            temp_file.close()
+            prepared.append({
+                'path': temp_file.name,
+                'name': name or f'image.{ext}',
+                'type': mime or f'image/{ext if ext != "jpg" else "jpeg"}',
+            })
+        return prepared
+    except Exception:
+        _cleanup_temp_image_files(prepared)
+        raise
+
+
+def _clone_image_files(image_files):
+    cloned = []
+    for f in (image_files or []):
+        src_path = f.get('path') if isinstance(f, dict) else None
+        if not src_path or not os.path.exists(src_path):
+            continue
+        ext = _guess_image_ext(src_path)
+        tf = tempfile.NamedTemporaryFile(delete=False, suffix=f'.{ext}', mode='wb')
+        with open(src_path, 'rb') as sfp:
+            tf.write(sfp.read())
+        tf.flush()
+        tf.close()
+        cloned.append({
+            'path': tf.name,
+            'name': f.get('name', f'image.{ext}'),
+            'type': f.get('type', 'image/jpeg'),
+        })
+    return cloned
+
+
+def _cleanup_temp_image_files(image_files):
+    for img_file in (image_files or []):
+        try:
+            p = img_file.get('path') if isinstance(img_file, dict) else None
+            if p and os.path.exists(p):
+                os.unlink(p)
+        except Exception as e:
+            logger.error(f"Error cleaning temp file: {str(e)}")
+
+
+def _save_scheduled_media_for_user(user_id, images):
+    safe_uid = re.sub(r'[^a-zA-Z0-9_\-]', '', str(user_id or 'user_1')) or 'user_1'
+    media_dir = os.path.join(app.root_path, 'data', 'scheduled_media', safe_uid)
+    os.makedirs(media_dir, exist_ok=True)
+    saved_refs = []
+    if not images:
+        return saved_refs
+    import hashlib
+    for idx, img_entry in enumerate(images):
+        if isinstance(img_entry, str) and (img_entry.startswith('/assets/aistudio/') or img_entry.startswith('/static/')):
+            clean_url = img_entry.split('?', 1)[0]
+            saved_refs.append(clean_url)
+            continue
+        if isinstance(img_entry, str) and img_entry.startswith(f'/api/scheduled_media/{safe_uid}/'):
+            saved_refs.append(img_entry.split('?', 1)[0])
+            continue
+        try:
+            img_bytes, mime, _name = _decode_image_entry(img_entry, user_id=user_id)
+            ext = _guess_image_ext(mime)
+            digest = hashlib.sha1(img_bytes).hexdigest()[:12]
+            fname = f"sched_{idx}_{digest}.{ext}"
+            fpath = os.path.join(media_dir, fname)
+            with open(fpath, 'wb') as out_fp:
+                out_fp.write(img_bytes)
+            saved_refs.append(f"/api/scheduled_media/{safe_uid}/{fname}")
+        except Exception as e:
+            logger.warning(f"Skipping invalid scheduled image for {user_id}: {e}")
+    return saved_refs
 
 @app.route("/manifest.json")
 def manifest():
@@ -8728,6 +9070,9 @@ def api_save_settings():
         'keyword_auto_reply_in_dm': bool(data.get('keyword_auto_reply_in_dm', True)),
         'alert_target_user': str(data.get('alert_target_user', 'me') or 'me').strip(),
     })
+
+    if 'images' in data and isinstance(data.get('images'), list):
+        current_settings['scheduled_images'] = _save_scheduled_media_for_user(user_id, data.get('images'))
 
     if save_settings(user_id, current_settings):
         with USERS_LOCK:
@@ -9997,6 +10342,7 @@ def api_send_now_cancel():
         if state_ev:
             state_ev.set()
         state["status"] = "cancelled"
+        _cleanup_temp_image_files(state.get("image_files"))
     msg = "🛑 تم إلغاء دفعة الإرسال الحالية نهائياً"
     socketio.emit('log_update', {"message": msg}, to=user_id)
     socketio.emit('send_progress', {"status": "cancelled", "message": msg}, to=user_id)
@@ -10270,6 +10616,7 @@ def _execute_batch_send(user_id, state, is_resume=False):
                                 pre_actions=safety_actions,
                                 pre_risk=report.get('risk_assessment', 'low'),
                                 log_source="batch_salam",
+                                image_files=curr_images,
                             )
                         elif curr_images and curr_message:
                             result = telegram_manager.send_message_with_media_async(
@@ -10279,6 +10626,7 @@ def _execute_batch_send(user_id, state, is_resume=False):
                                 pre_actions=safety_actions,
                                 pre_risk=report.get('risk_assessment', 'low'),
                                 log_source="batch_media",
+                                forced_action=action_to_use,
                             )
                         elif curr_images:
                             result = telegram_manager.send_media_async(
@@ -10578,32 +10926,9 @@ def api_send_now():
     image_files = []
     if images:
         try:
-            for img_data in images:
-                raw_data = img_data.get('data', '')
-                if ',' in raw_data:
-                    base64_data = raw_data.split(',', 1)[1]
-                else:
-                    base64_data = raw_data
-                image_bytes = base64.b64decode(base64_data)
-                mime = img_data.get('type', 'image/jpeg')
-                ext = mime.split('/')[-1].lower()
-                if ext in ('jpeg', 'jpg'):
-                    ext = 'jpg'
-                elif ext not in ('png', 'gif', 'webp', 'bmp'):
-                    ext = 'jpg'
-                temp_file = tempfile.NamedTemporaryFile(
-                    delete=False, suffix=f'.{ext}', mode='wb'
-                )
-                temp_file.write(image_bytes)
-                temp_file.flush()
-                temp_file.close()
-                image_files.append({
-                    'path': temp_file.name,
-                    'name': img_data.get('name', f'image.{ext}'),
-                    'type': mime
-                })
+            image_files = _prepare_image_files_from_payload(images, user_id=user_id)
             socketio.emit('log_update', {
-                "message": f"📷 تم تحضير {len(image_files)} صورة للإرسال"
+                "message": f"📷 تم تحضير {len(image_files)} صورة لإرسالها مع الرسالة"
             }, to=user_id)
         except Exception as e:
             logger.error(f"Error processing images: {str(e)}")
@@ -10672,6 +10997,8 @@ def api_send_now():
             st_cur['monitoring_persistent'] = True
             st_cur['last_scheduled_send'] = now_sched
             st_cur['next_scheduled_send'] = next_ts
+            if 'images' in data and isinstance(data.get('images'), list):
+                st_cur['scheduled_images'] = _save_scheduled_media_for_user(user_id, data.get('images'))
             if not st_cur.get('schedule_sched_start') or st_cur.get('schedule_cycle_phase') != 'running':
                 st_cur['schedule_cycle_phase'] = 'running'
                 st_cur['schedule_cycle_round'] = 1

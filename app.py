@@ -17433,7 +17433,8 @@ def upload_to_github(file_path_in_repo, content_bytes, commit_message="رفع م
         return False
 
 def download_from_github(file_path_in_repo):
-    if not GITHUB_TOKEN:
+    tok = (GITHUB_TOKEN or os.environ.get("GITHUB_TOKEN", "")).strip()
+    if not tok:
         return None
     url = f"https://api.github.com/repos/{BIO_REPO_OWNER}/{BIO_REPO_NAME}/contents/{file_path_in_repo}"
     try:
@@ -17445,6 +17446,376 @@ def download_from_github(file_path_in_repo):
     except Exception as e:
         logger.warning(f"فشل تحميل {file_path_in_repo}: {e}")
     return None
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# ─── مزامنة وحفظ شواهد الأداء الوظيفي وملف الأداء (محلي + GitHub) ───────────────
+# ══════════════════════════════════════════════════════════════════════════════
+
+PERF_WITNESSES_STATE_FILE = os.path.join(DATA_DIR, 'performance_witnesses_state.json')
+PERF_SYNC_SNAPSHOT_FILE = os.path.join(DATA_DIR, 'performance_sync_snapshot.json')
+PERF_GH_STATE_PATH = 'data/performance_witnesses_state.json'
+PERF_GH_SNAPSHOT_PATH = 'data/performance_sync_snapshot.json'
+
+_perf_file_lock = Lock()
+_perf_gh_push_lock = Lock()
+_perf_gh_read_lock = Lock()
+_perf_gh_cache = {
+    'state': {'data': None, 'fetched_at': 0.0},
+    'snapshot': {'data': None, 'fetched_at': 0.0},
+}
+_PERF_GH_CACHE_TTL_SEC = 15.0
+_perf_bg_push_pending = False
+
+
+def _perf_gh_configured():
+    return bool((GITHUB_TOKEN or os.environ.get("GITHUB_TOKEN", "")).strip())
+
+
+def _perf_parse_ts_epoch(obj_or_str):
+    if not obj_or_str:
+        return 0.0
+    raw = obj_or_str if isinstance(obj_or_str, str) else (
+        obj_or_str.get('updatedAt') or obj_or_str.get('timestamp') or ''
+    )
+    if not isinstance(raw, str) or not raw.strip():
+        return 0.0
+    s = raw.strip()
+    try:
+        if s.endswith('Z'):
+            s = s[:-1] + '+00:00'
+        dt = datetime.fromisoformat(s)
+        if dt.tzinfo is None:
+            from datetime import timezone
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.timestamp()
+    except Exception:
+        return 0.0
+
+
+def _perf_read_local_json(file_path):
+    with _perf_file_lock:
+        if not os.path.isfile(file_path):
+            return None
+        try:
+            with open(file_path, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+            return data if isinstance(data, dict) else None
+        except Exception as e:
+            logger.warning(f"تعذر قراءة ملف المزامنة المحلي {file_path}: {e}")
+            return None
+
+
+def _perf_write_local_json_atomic(file_path, data_dict):
+    os.makedirs(os.path.dirname(file_path), exist_ok=True)
+    payload_bytes = json.dumps(data_dict, ensure_ascii=False, indent=2).encode('utf-8')
+    with _perf_file_lock:
+        fd, tmp_path = tempfile.mkstemp(prefix='.perf_tmp_', suffix='.json', dir=os.path.dirname(file_path))
+        try:
+            with os.fdopen(fd, 'wb') as tmp_f:
+                tmp_f.write(payload_bytes)
+                tmp_f.flush()
+                os.fsync(tmp_f.fileno())
+            os.replace(tmp_path, file_path)
+        except Exception:
+            try:
+                if os.path.exists(tmp_path):
+                    os.remove(tmp_path)
+            except Exception:
+                pass
+            raise
+    return payload_bytes
+
+
+def _perf_upload_bytes_to_github(repo_path, content_bytes, commit_msg):
+    tok = (GITHUB_TOKEN or os.environ.get("GITHUB_TOKEN", "")).strip()
+    if not tok:
+        return False
+    url = f"https://api.github.com/repos/{BIO_REPO_OWNER}/{BIO_REPO_NAME}/contents/{repo_path}"
+    content_b64 = base64.b64encode(content_bytes).decode("utf-8")
+    sha = None
+    try:
+        resp = requests.get(url, headers=_gh_headers(), timeout=10)
+        if resp.status_code == 200:
+            sha = resp.json().get("sha")
+    except Exception as e:
+        logger.warning(f"فشل جلب SHA للملف {repo_path}: {e}")
+    body = {"message": commit_msg, "content": content_b64, "branch": BIO_BRANCH}
+    if sha:
+        body["sha"] = sha
+    try:
+        r = requests.put(url, headers=_gh_headers(), json=body, timeout=25)
+        if r.status_code in (200, 201):
+            return True
+        logger.warning(f"فشل رفع {repo_path} إلى GitHub: {r.status_code} {r.text[:140]}")
+        return False
+    except Exception as e:
+        logger.warning(f"استثناء رفع {repo_path} إلى GitHub: {e}")
+        return False
+
+
+def _perf_fetch_github_json(cache_key, repo_path, fresh=False):
+    if not _perf_gh_configured():
+        return None
+    now = time.time()
+    with _perf_gh_read_lock:
+        cached = _perf_gh_cache.get(cache_key, {})
+        if not fresh and cached.get('data') is not None and (now - cached.get('fetched_at', 0.0)) < _PERF_GH_CACHE_TTL_SEC:
+            return cached['data']
+    raw_bytes = download_from_github(repo_path)
+    parsed = None
+    if raw_bytes:
+        try:
+            obj = json.loads(raw_bytes.decode('utf-8'))
+            if isinstance(obj, dict):
+                parsed = obj
+        except Exception as e:
+            logger.warning(f"تعذر تحليل JSON من GitHub ({repo_path}): {e}")
+    with _perf_gh_read_lock:
+        _perf_gh_cache[cache_key] = {'data': parsed, 'fetched_at': time.time()}
+    return parsed
+
+
+def _perf_resolve_latest_json(local_file, cache_key, repo_path, fresh=False):
+    local_data = _perf_read_local_json(local_file)
+    gh_data = _perf_fetch_github_json(cache_key, repo_path, fresh=fresh)
+    local_ts = _perf_parse_ts_epoch(local_data)
+    gh_ts = _perf_parse_ts_epoch(gh_data)
+
+    if gh_data is not None and (local_data is None or gh_ts > local_ts):
+        try:
+            _perf_write_local_json_atomic(local_file, gh_data)
+        except Exception:
+            pass
+        return gh_data, 'github'
+    if local_data is not None:
+        return local_data, 'local'
+    if gh_data is not None:
+        return gh_data, 'github'
+    return None, 'none'
+
+
+def _perf_is_same_origin():
+    from urllib.parse import urlparse
+    expected_hosts = set()
+    for h in (request.host, request.headers.get('X-Forwarded-Host', '')):
+        if h:
+            host_clean = h.split(',')[0].strip().lower()
+            if host_clean:
+                expected_hosts.add(host_clean)
+                expected_hosts.add(host_clean.split(':')[0])
+    origin = (request.headers.get('Origin') or '').strip()
+    referer = (request.headers.get('Referer') or '').strip()
+    if origin:
+        netloc = urlparse(origin).netloc.lower()
+        return netloc in expected_hosts or netloc.split(':')[0] in expected_hosts
+    if referer:
+        netloc = urlparse(referer).netloc.lower()
+        return netloc in expected_hosts or netloc.split(':')[0] in expected_hosts
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return True
+    host_only = (request.host or '').split(':')[0].lower()
+    return host_only in ('127.0.0.1', 'localhost', 'testclient')
+
+
+def _perf_sanitize_snapshot(snapshot):
+    if not isinstance(snapshot, dict):
+        return None
+    standards_raw = snapshot.get('standards')
+    if not isinstance(standards_raw, list):
+        return None
+    clean_standards = []
+    for s_idx, std in enumerate(standards_raw[:60], start=1):
+        if not isinstance(std, dict):
+            continue
+        std_key = str(std.get('stdKey') or f'std-{s_idx}')[:80]
+        title = str(std.get('title') or f'معيار {s_idx}')[:300]
+        weight = str(std.get('weight') or '')[:120]
+        items_raw = std.get('items') if isinstance(std.get('items'), list) else []
+        clean_items = []
+        for r_idx, it in enumerate(items_raw[:200], start=1):
+            if not isinstance(it, dict):
+                continue
+            row_key = str(it.get('rowKey') or f'{std_key}-r{r_idx}')[:120]
+            name = str(it.get('name') or '')[:600]
+            has_witness = bool(it.get('hasWitness'))
+            witness_type = str(it.get('witnessType') or '').strip()[:160] if has_witness else ''
+            if has_witness and not witness_type:
+                witness_type = 'شاهد موثق'
+            clean_items.append({
+                'rowKey': row_key,
+                'name': name,
+                'witnessType': witness_type,
+                'hasWitness': has_witness,
+            })
+        clean_standards.append({
+            'stdKey': std_key,
+            'order': s_idx,
+            'title': title,
+            'weight': weight,
+            'items': clean_items,
+        })
+    from datetime import timezone
+    updated_at = str(snapshot.get('updatedAt') or datetime.now(timezone.utc).isoformat())[:64]
+    return {
+        'version': int(snapshot.get('version') or 2),
+        'schemaVersion': str(snapshot.get('schemaVersion') or '2026-12-15-v31')[:64],
+        'source': 'performance_witnesses',
+        'updatedAt': updated_at,
+        'standards': clean_standards,
+    }
+
+
+def _perf_push_latest_to_github_sync():
+    if not _perf_gh_configured():
+        return False
+    with _perf_gh_push_lock:
+        ok_all = True
+        snap = _perf_read_local_json(PERF_SYNC_SNAPSHOT_FILE)
+        state = _perf_read_local_json(PERF_WITNESSES_STATE_FILE)
+        ts_label = (snap or state or {}).get('updatedAt') or datetime.utcnow().isoformat()
+        if snap is not None:
+            snap_bytes = json.dumps(snap, ensure_ascii=False, indent=2).encode('utf-8')
+            if not _perf_upload_bytes_to_github(
+                PERF_GH_SNAPSHOT_PATH,
+                snap_bytes,
+                f"تحديث لقطة مزامنة شواهد الأداء ({ts_label})"
+            ):
+                ok_all = False
+            else:
+                with _perf_gh_read_lock:
+                    _perf_gh_cache['snapshot'] = {'data': snap, 'fetched_at': time.time()}
+        if state is not None:
+            state_bytes = json.dumps(state, ensure_ascii=False).encode('utf-8')
+            if not _perf_upload_bytes_to_github(
+                PERF_GH_STATE_PATH,
+                state_bytes,
+                f"حفظ تلقائي لملف شواهد الأداء الوظيفي ({ts_label})"
+            ):
+                ok_all = False
+            else:
+                with _perf_gh_read_lock:
+                    _perf_gh_cache['state'] = {'data': state, 'fetched_at': time.time()}
+        return ok_all
+
+
+def _perf_schedule_bg_github_push():
+    global _perf_bg_push_pending
+    if not _perf_gh_configured():
+        return
+    if _perf_bg_push_pending:
+        return
+    _perf_bg_push_pending = True
+
+    def _worker():
+        global _perf_bg_push_pending
+        try:
+            time.sleep(1.2)
+            _perf_bg_push_pending = False
+            _perf_push_latest_to_github_sync()
+        except Exception as e:
+            _perf_bg_push_pending = False
+            logger.warning(f"فشل الرفع التلقائي لشواهد الأداء إلى GitHub: {e}")
+
+    t = Thread(target=_worker, daemon=True)
+    t.start()
+
+
+@app.route('/api/edu/performance_sync', methods=['GET'])
+def api_edu_performance_sync_get():
+    """جلب أحدث لقطة تزامن بين الخادم المحلي وGitHub لتطبيقها في ملف الأداء الوظيفي"""
+    fresh = request.args.get('fresh') == '1'
+    snapshot, source = _perf_resolve_latest_json(
+        PERF_SYNC_SNAPSHOT_FILE, 'snapshot', PERF_GH_SNAPSHOT_PATH, fresh=fresh
+    )
+    resp = jsonify({
+        'success': True,
+        'snapshot': snapshot,
+        'source': source,
+        'githubConfigured': _perf_gh_configured(),
+    })
+    resp.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate, max-age=0'
+    return resp
+
+
+@app.route('/api/edu/performance_witnesses/state', methods=['GET'])
+def api_edu_performance_witnesses_state_get():
+    """جلب أحدث حالة محفوظة لملف شواهد الأداء الوظيفي (المتصفح / الخادم / GitHub)"""
+    fresh = request.args.get('fresh') == '1'
+    state, state_src = _perf_resolve_latest_json(
+        PERF_WITNESSES_STATE_FILE, 'state', PERF_GH_STATE_PATH, fresh=fresh
+    )
+    snapshot, snap_src = _perf_resolve_latest_json(
+        PERF_SYNC_SNAPSHOT_FILE, 'snapshot', PERF_GH_SNAPSHOT_PATH, fresh=fresh
+    )
+    resp = jsonify({
+        'success': True,
+        'state': state,
+        'snapshot': snapshot,
+        'source': state_src if state is not None else snap_src,
+        'githubConfigured': _perf_gh_configured(),
+    })
+    resp.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate, max-age=0'
+    return resp
+
+
+@app.route('/api/edu/performance_witnesses/save', methods=['POST'])
+def api_edu_performance_witnesses_save():
+    """حفظ حالة شواهد الأداء ولقطة المزامنة محلياً وعلى GitHub بشكل ثابت"""
+    if not _perf_is_same_origin():
+        return jsonify({'success': False, 'message': 'طلب غير مصرح به (مصدر مختلف)'}), 403
+
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({'success': False, 'message': 'صيغة البيانات غير صالحة'}), 400
+
+    state_in = data.get('state')
+    snap_in = data.get('snapshot')
+    immediate_github = bool(data.get('immediateGithub'))
+
+    if state_in is not None:
+        if not isinstance(state_in, dict) or not isinstance(state_in.get('pagesHTML', ''), str):
+            return jsonify({'success': False, 'message': 'بيانات صفحات الشواهد غير صالحة'}), 400
+        if len(state_in.get('pagesHTML', '')) > 25 * 1024 * 1024:
+            return jsonify({'success': False, 'message': 'حجم البيانات يتجاوز الحد المسموح'}), 413
+
+    clean_snap = _perf_sanitize_snapshot(snap_in) if snap_in is not None else None
+    if snap_in is not None and clean_snap is None:
+        return jsonify({'success': False, 'message': 'بيانات لقطة المزامنة غير صالحة'}), 400
+
+    from datetime import timezone
+    now_iso = datetime.now(timezone.utc).isoformat()
+
+    if state_in is not None:
+        updated_at = str(state_in.get('updatedAt') or state_in.get('timestamp') or now_iso)[:64]
+        clean_state = {
+            'version': str(state_in.get('version') or '2026-12-15-v31')[:64],
+            'updatedAt': updated_at,
+            'timestamp': str(state_in.get('timestamp') or updated_at)[:64],
+            'pagesHTML': state_in['pagesHTML'],
+            'activeCanvaTemplate': state_in.get('activeCanvaTemplate') if isinstance(state_in.get('activeCanvaTemplate'), dict) else None,
+        }
+        _perf_write_local_json_atomic(PERF_WITNESSES_STATE_FILE, clean_state)
+
+    if clean_snap is not None:
+        _perf_write_local_json_atomic(PERF_SYNC_SNAPSHOT_FILE, clean_snap)
+
+    gh_configured = _perf_gh_configured()
+    gh_pushed = False
+    if gh_configured:
+        if immediate_github:
+            gh_pushed = _perf_push_latest_to_github_sync()
+        else:
+            _perf_schedule_bg_github_push()
+
+    return jsonify({
+        'success': True,
+        'savedLocal': True,
+        'githubConfigured': gh_configured,
+        'githubPushed': gh_pushed,
+        'githubQueued': bool(gh_configured and not immediate_github),
+        'updatedAt': (clean_snap or {}).get('updatedAt') or now_iso,
+    })
 
 
 # ══════════════════════════════════════════════════════════════════════════════

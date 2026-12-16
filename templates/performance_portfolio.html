@@ -410,6 +410,9 @@
             height: 297mm !important; min-height: 297mm !important;
             page-break-after: always; transform: none !important;
         }
+        .page.table-page {
+            height: auto !important; min-height: 297mm !important; overflow: visible !important;
+        }
         .text-page-box, .table-page { overflow: visible !important; }
         @page { size: A4; margin: 0; }
         .edit-only { display: none !important; }
@@ -489,6 +492,9 @@
         width: 794px !important; min-width: 794px !important; max-width: 794px !important;
         height: 1123px !important; min-height: 1123px !important;
         box-shadow: none !important; margin: 0 !important; transform: none !important;
+    }
+    body.pdf-exporting .page.table-page {
+        height: auto !important; min-height: 1123px !important; overflow: visible !important;
     }
     body.pdf-exporting .text-page-box,
     body.pdf-exporting .table-page { overflow: visible !important; }
@@ -642,7 +648,8 @@
     .text-page-box ul { padding-right: 25px; margin-bottom: 5px; }
 
     /* ===== الجداول ===== */
-    .table-page { padding: 18px 28px; min-height: 297mm; display: flex; flex-direction: column; overflow-y: auto; }
+    .page.table-page { height: auto !important; min-height: 297mm; overflow: visible !important; }
+    .table-page { padding: 18px 28px; min-height: 297mm; display: flex; flex-direction: column; overflow: visible; }
     .table-title { font-size: 22px; font-weight: 700; margin-bottom: 8px; color: var(--primary-teal); text-align: right; border-bottom: 2px solid var(--border-color); padding-bottom: 6px; font-family: var(--font-academic); display: block; }
     .criterion-desc-box {
         background: #f2f8fa;
@@ -1468,17 +1475,17 @@
             <li>ميثاق أخلاقيات المهنة</li>
             <li>رؤية المملكة في التعليم</li>
             <li>سياسة التعليم في المملكة العربية السعودية</li>
-            <li>1. أداء الواجبات الوظيفية</li>
-            <li>2. التفاعل مع المجتمع</li>
-            <li>3. التفاعل مع أولياء الأمور</li>
-            <li>4. التنويع في استراتيجيات التدريس</li>
-            <li>5. تحسين نتائج المتعلمين</li>
-            <li>6. إعداد وتنفيذ خطة التعلم</li>
-            <li>7. توظيف تقنيات ووسائل التعلم المناسبة</li>
-            <li>8. تهيئة البيئة التعليمية</li>
-            <li>9. الإدارة الصفية</li>
-            <li>10. تحليل نتائج المتعلمين وتشخيص مستوياتهم</li>
-            <li>11. تنوع أساليب التقويم</li>
+            <li data-sync-toc=\"std-1\">1. أداء الواجبات الوظيفية</li>
+            <li data-sync-toc=\"std-2\">2. التفاعل مع المجتمع</li>
+            <li data-sync-toc=\"std-3\">3. التفاعل مع أولياء الأمور</li>
+            <li data-sync-toc=\"std-4\">4. التنويع في استراتيجيات التدريس</li>
+            <li data-sync-toc=\"std-5\">5. تحسين نتائج المتعلمين</li>
+            <li data-sync-toc=\"std-6\">6. إعداد وتنفيذ خطة التعلم</li>
+            <li data-sync-toc=\"std-7\">7. توظيف تقنيات ووسائل التعلم المناسبة</li>
+            <li data-sync-toc=\"std-8\">8. تهيئة البيئة التعليمية</li>
+            <li data-sync-toc=\"std-9\">9. الإدارة الصفية</li>
+            <li data-sync-toc=\"std-10\">10. تحليل نتائج المتعلمين وتشخيص مستوياتهم</li>
+            <li data-sync-toc=\"std-11\">11. تنوع أساليب التقويم</li>
             <li>الخاتمة</li>
         </ul>
     </div>
@@ -1719,7 +1726,7 @@
 </div>
 
 <!-- ================= 1. عنوان أداء الواجبات الوظيفية ================= -->
-<div class="page section-title-page">
+<div class="page section-title-page" data-sync-std="std-1" data-sync-role="cover">
     <svg class="icon-placeholder" viewBox="0 0 100 100" fill="none" stroke="var(--primary-teal)" stroke-width="4" stroke-linecap="round">
         <rect x="20" y="15" width="60" height="75" rx="5"/>
         <rect x="30" y="10" width="40" height="15" rx="3" fill="white"/>
@@ -1733,7 +1740,7 @@
 </div>
 
 <!-- ================= 1. جدول أداء الواجبات الوظيفية ================= -->
-<div class="page table-page table-has-num">
+<div class="page table-page table-has-num" data-sync-std="std-1" data-sync-role="table">
     <h2 class="table-title editable-area" contenteditable="true">1. أداء الواجبات الوظيفية</h2>
     <div class="criterion-desc-box editable-area editable-block" contenteditable="true"><strong>وصف العنصر:</strong> الالتزام بالأنظمة والتعليمات الرسمية وأداء المهام الإدارية والتنظيمية والفعاليات المدرسية والوطنية المسندة.</div>
     <div class="table-controls edit-only">
@@ -1748,41 +1755,81 @@
             <tr><th class="th-empty">متوفر</th><th class="th-empty">غير متوفر</th><th class="th-type">نوع الشاهد</th></tr>
         </thead>
         <tbody>
-            <tr>
+            <tr data-sync-row="std-1-r1">
                 <td class="col-num">1</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">سجل الدوام الرسمي والانضباط في الحضور والانصراف</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">التقيد بالدوام الرسمي</div></td>
                 <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
                 <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">سجل رسمي</div></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">سجل / باركود</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-1-r2">
                 <td class="col-num">2</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">جدول المناوبة الشهرية وتنفيذ مهامها</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تأدية الحصص الدراسية وفق الجدول الدراسي</div></td>
                 <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
                 <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">جدول / تقرير</div></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">جدول / صور / باركود</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-1-r3">
                 <td class="col-num">3</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">جدول الإشراف اليومي ومتابعة انتظام الطالبات</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">المشاركة في الإشراف والمناسبات وحصص الانتظار</div></td>
                 <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
                 <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">جدول / تقرير</div></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">جدول / صور / لقطة شاشة</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-1-r4">
                 <td class="col-num">4</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">سجل تسديد وتفعيل حصص الانتظار المسندة</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">إعداد ومتابعة الدروس والواجبات والاختبارات</div></td>
                 <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
                 <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">سجل / نموذج</div></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">سجل / تقرير / باركود</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-1-r5">
                 <td class="col-num">5</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">المشاركة في تنظيم وتنفيذ فعاليات المناسبات الوطنية والمدرسية (اليوم الوطني 95، يوم المعلم، أسبوع الفضاء)</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">يوم المعلم (الاحتفاء بالمعلمات وتكريمهن)</div></td>
+                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">باركود / فيديو</div></td>
+                <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
+            </tr>
+            <tr data-sync-row="std-1-r6">
+                <td class="col-num">6</td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">أسبوع الفضاء العالمي</div></td>
+                <td class="col-empty col-avail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-empty col-unavail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true"></div></td>
+                <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
+            </tr>
+            <tr data-sync-row="std-1-r7">
+                <td class="col-num">7</td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">اليوم الوطني للمملكة العربية السعودية</div></td>
+                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
+                <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
+            </tr>
+            <tr data-sync-row="std-1-r8">
+                <td class="col-num">8</td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">اليوم العالمي للغة العربية</div></td>
+                <td class="col-empty col-avail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-empty col-unavail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true"></div></td>
+                <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
+            </tr>
+            <tr data-sync-row="std-1-r9">
+                <td class="col-num">9</td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">اليوم الخليجي للمرأة</div></td>
+                <td class="col-empty col-avail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-empty col-unavail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true"></div></td>
+                <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
+            </tr>
+            <tr data-sync-row="std-1-r10">
+                <td class="col-num">10</td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تفعيل المناسبات العالمية (اليوم العالمي للأشخاص ذوي الإعاقة) وإشراك الطالبات في الأنشطة التوعوية</div></td>
                 <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
                 <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
                 <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
@@ -1793,7 +1840,7 @@
 </div>
 
 <!-- ================= 2. عنوان التفاعل مع المجتمع ================= -->
-<div class="page section-title-page">
+<div class="page section-title-page" data-sync-std="std-2" data-sync-role="cover">
     <svg class="icon-placeholder" viewBox="0 0 100 100" fill="none" stroke="var(--primary-teal)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="30" cy="50" r="10"/>
         <circle cx="70" cy="50" r="10"/>
@@ -1804,7 +1851,7 @@
 </div>
 
 <!-- ================= 2. جدول التفاعل مع المجتمع ================= -->
-<div class="page table-page table-has-num">
+<div class="page table-page table-has-num" data-sync-std="std-2" data-sync-role="table">
     <h2 class="table-title editable-area" contenteditable="true">2. التفاعل مع المجتمع</h2>
     <div class="criterion-desc-box editable-area editable-block" contenteditable="true"><strong>وصف العنصر:</strong> الإسهام الإيجابي في خدمة المجتمع المدرسي والمحلي والمجتمعات المهنية وتبادل الخبرات والمبادرات التربوية والتطوعية.</div>
     <div class="table-controls edit-only">
@@ -1819,36 +1866,60 @@
             <tr><th class="th-empty">متوفر</th><th class="th-empty">غير متوفر</th><th class="th-type">نوع الشاهد</th></tr>
         </thead>
         <tbody>
-            <tr>
+            <tr data-sync-row="std-2-r1">
                 <td class="col-num">1</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">المشاركة الفاعلة في مجتمعات التعلم المهنية (PLC)</div></td>
-                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
-                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">محضر / تقرير</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">حضور المؤتمرات والندوات التعليمية</div></td>
+                <td class="col-empty col-avail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-empty col-unavail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true"></div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-2-r2">
                 <td class="col-num">2</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تنفيذ وتبادل الزيارات الصفية مع الزميلات لتبادل الخبرات</div></td>
-                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
-                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">استمارة زيارة</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">المشاركة في ورش العمل التدريبية</div></td>
+                <td class="col-empty col-avail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-empty col-unavail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true"></div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-2-r3">
                 <td class="col-num">3</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تقديم ورش عمل أو دروس تطبيقية لتطوير المهارات التدريسية</div></td>
-                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
-                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">شهادة / تقرير</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تقديم استشارات تربوية للمعلمين الجدد</div></td>
+                <td class="col-empty col-avail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-empty col-unavail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true"></div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-2-r4">
                 <td class="col-num">4</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">المشاركة في المبادرات التعليمية والأعمال التطوعية وخدمة المجتمع</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">المشاركة في المبادرات التعليمية</div></td>
                 <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
                 <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">تقرير / شهادة</div></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">تقرير</div></td>
+                <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
+            </tr>
+            <tr data-sync-row="std-2-r5">
+                <td class="col-num">5</td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">الالتحاق ببرامج تدريبية حديثة</div></td>
+                <td class="col-empty col-avail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-empty col-unavail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true"></div></td>
+                <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
+            </tr>
+            <tr data-sync-row="std-2-r6">
+                <td class="col-num">6</td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">الحصول على شهادات مهنية معتمدة</div></td>
+                <td class="col-empty col-avail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-empty col-unavail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true"></div></td>
+                <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
+            </tr>
+            <tr data-sync-row="std-2-r7">
+                <td class="col-num">7</td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تبادل الخبرات مع المعلمين</div></td>
+                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">شهادات / صور / لقطات شاشة</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
         </tbody>
@@ -1856,7 +1927,7 @@
 </div>
 
 <!-- ================= 3. عنوان التفاعل مع أولياء الأمور ================= -->
-<div class="page section-title-page">
+<div class="page section-title-page" data-sync-std="std-3" data-sync-role="cover">
     <svg class="icon-placeholder" viewBox="0 0 100 100" fill="none" stroke="var(--primary-teal)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
         <path d="M20 20 h40 v20 h-20 l-10 10 v-10 h-10 z"/>
         <path d="M80 40 h-40 v20 h20 l10 10 v-10 h10 z" fill="white"/>
@@ -1865,7 +1936,7 @@
 </div>
 
 <!-- ================= 3. جدول التفاعل مع أولياء الأمور ================= -->
-<div class="page table-page table-has-num">
+<div class="page table-page table-has-num" data-sync-std="std-3" data-sync-role="table">
     <h2 class="table-title editable-area" contenteditable="true">3. التفاعل مع أولياء الأمور</h2>
     <div class="criterion-desc-box editable-area editable-block" contenteditable="true"><strong>وصف العنصر:</strong> بناء شراكة فاعلة ومستمرة مع الأسرة لمتابعة مستوى الطالبات وتعزيز الانضباط والتحصيل الدراسي.</div>
     <div class="table-controls edit-only">
@@ -1880,44 +1951,52 @@
             <tr><th class="th-empty">متوفر</th><th class="th-empty">غير متوفر</th><th class="th-type">نوع الشاهد</th></tr>
         </thead>
         <tbody>
-            <tr>
+            <tr data-sync-row="std-3-r1">
                 <td class="col-num">1</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">إرسال ومشاركة الخطة الأسبوعية للدروس والواجبات مع أولياء الأمور</div></td>
-                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
-                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">نموذج / رابط</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تنظيم اجتماعات دورية مع أولياء الأمور</div></td>
+                <td class="col-empty col-avail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-empty col-unavail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true"></div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-3-r2">
                 <td class="col-num">2</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">سجل زيارات واستقبال أولياء الأمور ومتابعة ملاحظاتهم</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">إرسال تقارير منتظمة عن أداء الطلاب</div></td>
                 <td class="col-empty col-avail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">سجل رسمي</div></td>
+                <td class="col-empty col-unavail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true"></div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-3-r3">
                 <td class="col-num">3</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تقارير الاجتماعات الفردية والجمعية العمومية لأولياء الأمور</div></td>
-                <td class="col-empty col-avail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">تقرير / محضر</div></td>
-                <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
-            </tr>
-            <tr>
-                <td class="col-num">4</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">إشراك الأسرة والتواصل معها في مبادرات الانضباط المدرسي والوعي الرقمي</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">استخدام وسائل التواصل الحديثة</div></td>
                 <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
                 <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">إشعارات / تقرير</div></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">رسائل / صور</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
-                <td class="col-num">5</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">خطابات الإشعار والمتابعة بالتنسيق مع إدارة المدرسة والتوجيه الطلابي عند الحاجة</div></td>
-                <td class="col-empty col-avail check-cell" onclick="toggleCheck(this)"></td>
+            <tr data-sync-row="std-3-r4">
+                <td class="col-num">4</td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تنويع قنوات التواصل مع أولياء الأمور لمتابعة التحصيل الدراسي</div></td>
+                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
                 <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">خطابات رسمية</div></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">رسائل / صور</div></td>
+                <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
+            </tr>
+            <tr data-sync-row="std-3-r5">
+                <td class="col-num">5</td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">الاستماع لملاحظات أولياء الأمور</div></td>
+                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">سجل / رسائل</div></td>
+                <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
+            </tr>
+            <tr data-sync-row="std-3-r6">
+                <td class="col-num">6</td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">التواصل مع الأسرة وأولياء الأمور في إطار مبادرة الانضباط المدرسي وفرصة «وعي رقمي» التوعوية</div></td>
+                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">تقرير</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
         </tbody>
@@ -1925,7 +2004,7 @@
 </div>
 
 <!-- ================= 4. عنوان التنويع في استراتيجيات التدريس ================= -->
-<div class="page section-title-page">
+<div class="page section-title-page" data-sync-std="std-4" data-sync-role="cover">
     <svg class="icon-placeholder" viewBox="0 0 100 100" fill="none" stroke="var(--primary-teal)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
         <rect x="20" y="30" width="60" height="40" rx="5"/>
         <path d="M50 30 V70"/>
@@ -1935,7 +2014,7 @@
 </div>
 
 <!-- ================= 4. جدول التنويع في استراتيجيات التدريس ================= -->
-<div class="page table-page table-has-num">
+<div class="page table-page table-has-num" data-sync-std="std-4" data-sync-role="table">
     <h2 class="table-title editable-area" contenteditable="true">4. التنويع في استراتيجيات التدريس</h2>
     <div class="criterion-desc-box editable-area editable-block" contenteditable="true"><strong>وصف العنصر:</strong> توظيف طرائق واستراتيجيات تدريس حديثة ومتنوعة تنمي مهارات التفكير وتراعي الفروق الفردية وتربط التعلم بالحياة.</div>
     <div class="table-controls edit-only">
@@ -1950,36 +2029,132 @@
             <tr><th class="th-empty">متوفر</th><th class="th-empty">غير متوفر</th><th class="th-type">نوع الشاهد</th></tr>
         </thead>
         <tbody>
-            <tr>
+            <tr data-sync-row="std-4-r1">
                 <td class="col-num">1</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تطبيق استراتيجيات التعلم النشط (البطاقات الملونة، العصف الذهني، الدقيقة الواحدة، بطاقة الخروج 3-2-1)</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تقرير تنفيذ استراتيجية تعليمية</div></td>
                 <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
                 <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
                 <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-4-r2">
                 <td class="col-num">2</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تفعيل استراتيجيات تنمية مهارات التفكير العليا والربط بالهوية الوطنية</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">شهادة شكر حول تفعيل الاستراتيجية</div></td>
                 <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
                 <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">أوراق عمل / تقرير</div></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">شهادة</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-4-r3">
                 <td class="col-num">3</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">توظيف منحى (STEAM) والأنشطة الصفية التطبيقية في ربط المعرفة بالبيئة</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">نماذج من أوراق العمل والأنشطة</div></td>
                 <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
                 <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">مشروع / تقرير</div></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">نماذج / صور</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-4-r4">
                 <td class="col-num">4</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تقارير تنفيذ الاستراتيجيات وشهادات الشكر والتقدير ذات الصلة</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">استراتيجية العصف الذهني</div></td>
                 <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
                 <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">تقرير / شهادة</div></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">تقرير / صور / باركود</div></td>
+                <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
+            </tr>
+            <tr data-sync-row="std-4-r5">
+                <td class="col-num">5</td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">استراتيجية التعلم باللعب</div></td>
+                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">صور / نشاط تفاعلي</div></td>
+                <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
+            </tr>
+            <tr data-sync-row="std-4-r6">
+                <td class="col-num">6</td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">استراتيجية التعلم التعاوني</div></td>
+                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">صور / عرض تفاعلي</div></td>
+                <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
+            </tr>
+            <tr data-sync-row="std-4-r7">
+                <td class="col-num">7</td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">استراتيجية قراءة الصور</div></td>
+                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">صور / عرض تفاعلي</div></td>
+                <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
+            </tr>
+            <tr data-sync-row="std-4-r8">
+                <td class="col-num">8</td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">استراتيجية التعلم القائم على المشاريع</div></td>
+                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">باركود</div></td>
+                <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
+            </tr>
+            <tr data-sync-row="std-4-r9">
+                <td class="col-num">9</td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">استراتيجية التعلم بالرسم</div></td>
+                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">باركود / فيديو</div></td>
+                <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
+            </tr>
+            <tr data-sync-row="std-4-r10">
+                <td class="col-num">10</td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">استراتيجية البطاقات الملونة</div></td>
+                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">تقرير / صور / باركود / فيديو / شهادة</div></td>
+                <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
+            </tr>
+            <tr data-sync-row="std-4-r11">
+                <td class="col-num">11</td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">استراتيجية الدقيقة الواحدة (One-Minute Paper)</div></td>
+                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
+                <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
+            </tr>
+            <tr data-sync-row="std-4-r12">
+                <td class="col-num">12</td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">استراتيجية بطاقة الخروج (3-2-1) والتفكير العليا والربط بالوطن</div></td>
+                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
+                <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
+            </tr>
+            <tr data-sync-row="std-4-r13">
+                <td class="col-num">13</td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">استراتيجية 1-2-3 (أو 3-2-1)</div></td>
+                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
+                <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
+            </tr>
+            <tr data-sync-row="std-4-r14">
+                <td class="col-num">14</td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">برنامج STEAM (سر الصحراء المذهل — المواطنة: الهوية الوطنية)</div></td>
+                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
+                <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
+            </tr>
+            <tr data-sync-row="std-4-r15">
+                <td class="col-num">15</td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">الاطلاع على استراتيجيات الزميلات وتطبيقها (حضور درس تطبيقي عبر منصة تيمز: إحسان النبي ﷺ إلى الحيوان — أ/ أحلام حنتول)</div></td>
+                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">شهادة / صور / لقطة شاشة</div></td>
+                <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
+            </tr>
+            <tr data-sync-row="std-4-r16">
+                <td class="col-num">16</td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">استراتيجية جدول التعلم (KWL) وفكر - زاوج - شارك في الدروس الافتراضية</div></td>
+                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">صور / لقطات شاشة</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
         </tbody>
@@ -1987,7 +2162,7 @@
 </div>
 
 <!-- ================= 5. عنوان تحسين نتائج المتعلمين ================= -->
-<div class="page section-title-page">
+<div class="page section-title-page" data-sync-std="std-5" data-sync-role="cover">
     <svg class="icon-placeholder" viewBox="0 0 100 100" fill="none" stroke="var(--primary-teal)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
         <path d="M20 80 L40 60 L60 70 L80 30" />
         <polygon points="80,30 70,35 75,45" fill="var(--primary-teal)"/>
@@ -1999,7 +2174,7 @@
 </div>
 
 <!-- ================= 5. جدول تحسين نتائج المتعلمين ================= -->
-<div class="page table-page table-has-num">
+<div class="page table-page table-has-num" data-sync-std="std-5" data-sync-role="table">
     <h2 class="table-title editable-area" contenteditable="true">5. تحسين نتائج المتعلمين</h2>
     <div class="criterion-desc-box editable-area editable-block" contenteditable="true"><strong>وصف العنصر:</strong> تصميم وتنفيذ برامج ومبادرات علاجية وإثرائية لرفع مستوى التحصيل الدراسي ومعالجة الفاقد التعليمي وتحفيز المتعلمات.</div>
     <div class="table-controls edit-only">
@@ -2014,36 +2189,44 @@
             <tr><th class="th-empty">متوفر</th><th class="th-empty">غير متوفر</th><th class="th-type">نوع الشاهد</th></tr>
         </thead>
         <tbody>
-            <tr>
+            <tr data-sync-row="std-5-r1">
                 <td class="col-num">1</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">إعداد وتنفيذ الخطط العلاجية للطالبات المتعثرات ومتابعة أثرها</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">خطط علاجية للطلاب الضعاف</div></td>
                 <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
                 <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">خطة / سجل متابعة</div></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">خطة / سجل</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-5-r2">
                 <td class="col-num">2</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">إعداد وتنفيذ الخطط الإثرائية للطالبات المتفوقات والموهوبات</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">خطط إثرائية للطلاب المتميزين</div></td>
                 <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
                 <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">خطة / نماذج أعمال</div></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">خطة / سجل / صور</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-5-r3">
                 <td class="col-num">3</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تطبيق الاختبارات القبلية والبعدية لقياس أثر التحسن الدراسي</div></td>
-                <td class="col-empty col-avail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">نماذج اختبارات</div></td>
-                <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
-            </tr>
-            <tr>
-                <td class="col-num">4</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تنفيذ برنامج تحسين نتائج أداء المتعلمات وتكريم المتميزات والمحسنات لمستواهن</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تكريم الطلاب والطالبات المتفوقات وإشراك أولياء الأمور في الاحتفاء بهن</div></td>
                 <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
                 <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">تقرير / شهادات</div></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">شهادة / صور</div></td>
+                <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
+            </tr>
+            <tr data-sync-row="std-5-r4">
+                <td class="col-num">4</td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">اختبار قبلي واختبار بعدي</div></td>
+                <td class="col-empty col-avail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-empty col-unavail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true"></div></td>
+                <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
+            </tr>
+            <tr data-sync-row="std-5-r5">
+                <td class="col-num">5</td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">متابعة تفاعل الطالبات أثناء الحصص (حضور درس تطبيقي عبر منصة تيمز)</div></td>
+                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">صورة / لقطة شاشة</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
         </tbody>
@@ -2051,7 +2234,7 @@
 </div>
 
 <!-- ================= 6. عنوان إعداد وتنفيذ خطة التعلم ================= -->
-<div class="page section-title-page">
+<div class="page section-title-page" data-sync-std="std-6" data-sync-role="cover">
     <svg class="icon-placeholder" viewBox="0 0 100 100" fill="none" stroke="var(--primary-teal)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
         <rect x="20" y="20" width="60" height="70" rx="5"/>
         <line x1="30" y1="35" x2="70" y2="35"/>
@@ -2063,7 +2246,7 @@
 </div>
 
 <!-- ================= 6. جدول إعداد وتنفيذ خطة التعلم ================= -->
-<div class="page table-page table-has-num">
+<div class="page table-page table-has-num" data-sync-std="std-6" data-sync-role="table">
     <h2 class="table-title editable-area" contenteditable="true">6. إعداد وتنفيذ خطة التعلم</h2>
     <div class="criterion-desc-box editable-area editable-block" contenteditable="true"><strong>وصف العنصر:</strong> التخطيط المسبق للمنهج والدروس اليومية وتنفيذها وفق الجدول الزمني المعتمد وبما يحقق نواتج التعلم.</div>
     <div class="table-controls edit-only">
@@ -2078,36 +2261,28 @@
             <tr><th class="th-empty">متوفر</th><th class="th-empty">غير متوفر</th><th class="th-type">نوع الشاهد</th></tr>
         </thead>
         <tbody>
-            <tr>
+            <tr data-sync-row="std-6-r1">
                 <td class="col-num">1</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">خطة توزيع المنهج الدراسي المعتمدة للفصل الدراسي</div></td>
-                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
-                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">خطة معتمدة</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">خطة توزيع المنهج</div></td>
+                <td class="col-empty col-avail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-empty col-unavail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true"></div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-6-r2">
                 <td class="col-num">2</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">إعداد وتحضير الدروس اليومية وفق الأهداف ونواتج التعلم</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">إعداد الدروس اليومية</div></td>
                 <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
                 <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">سجل التحضير</div></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">سجل / صور / باركود / فيديو</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-6-r3">
                 <td class="col-num">3</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">نماذج من أوراق العمل والواجبات المنزلية الداعمة لتنفيذ الخطة</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">نماذج من الواجبات والاختبارات</div></td>
                 <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
                 <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">نماذج مطبوعة/رقمية</div></td>
-                <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
-            </tr>
-            <tr>
-                <td class="col-num">4</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">متابعة نسبة إنجاز المنهج ومعالجة أي طارئ أو تأخر زمني</div></td>
-                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
-                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">تقرير إنجاز</div></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">نماذج / صور</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
         </tbody>
@@ -2115,7 +2290,7 @@
 </div>
 
 <!-- ================= 7. عنوان توظيف تقنيات ووسائل التعلم المناسبة ================= -->
-<div class="page section-title-page">
+<div class="page section-title-page" data-sync-std="std-7" data-sync-role="cover">
     <svg class="icon-placeholder" viewBox="0 0 100 100" fill="none" stroke="var(--primary-teal)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
         <rect x="15" y="25" width="70" height="45" rx="3"/>
         <line x1="50" y1="70" x2="50" y2="85"/>
@@ -2126,7 +2301,7 @@
 </div>
 
 <!-- ================= 7. جدول توظيف تقنيات ووسائل التعلم المناسبة ================= -->
-<div class="page table-page table-has-num">
+<div class="page table-page table-has-num" data-sync-std="std-7" data-sync-role="table">
     <h2 class="table-title editable-area" contenteditable="true">7. توظيف تقنيات ووسائل التعلم المناسبة</h2>
     <div class="criterion-desc-box editable-area editable-block" contenteditable="true"><strong>وصف العنصر:</strong> دمج التقنية والوسائل التعليمية المتنوعة والأدوات الرقمية بفاعلية لتيسير الفهم وإثراء المحتوى التعليمي.</div>
     <div class="table-controls edit-only">
@@ -2141,44 +2316,44 @@
             <tr><th class="th-empty">متوفر</th><th class="th-empty">غير متوفر</th><th class="th-type">نوع الشاهد</th></tr>
         </thead>
         <tbody>
-            <tr>
+            <tr data-sync-row="std-7-r1">
                 <td class="col-num">1</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">توظيف المنصات التعليمية والتقنيات الرقمية التفاعلية في عرض الدروس</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">صور من التقنية في التعليم</div></td>
                 <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
                 <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">صور / روابط</div></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">صور / باركود / فيديو</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-7-r2">
                 <td class="col-num">2</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">نماذج من العروض التقديمية المصممة لدعم أهداف الدرس</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">نماذج من عروض الدروس</div></td>
                 <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
                 <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">ملفات عروض</div></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">عروض / صور / باركود</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-7-r3">
                 <td class="col-num">3</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">توثيق استخدام الوسائل التعليمية المتنوعة (الحسية والرقمية) داخل الصف</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">صور من الوسائل التعليمية</div></td>
                 <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
                 <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">صور / تقرير</div></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">صور</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-7-r4">
                 <td class="col-num">4</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">توظيف أدوات الذكاء الاصطناعي في تصميم وإثراء المحتوى والأنشطة التعليمية</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">نماذج من الاختبارات الإلكترونية</div></td>
                 <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
                 <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">نماذج / تقرير</div></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">نماذج / باركود</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-7-r5">
                 <td class="col-num">5</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">إعداد وتطبيق الأنشطة والتقييمات التفاعلية الرقمية وتقارير البرامج التقنية (مثل برنامج تقنين)</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">توظيف أدوات الذكاء الاصطناعي (AI) والوسائط التفاعلية في التدريس</div></td>
                 <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
                 <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">تقرير / نماذج</div></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">صور / تقنية</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
         </tbody>
@@ -2186,7 +2361,7 @@
 </div>
 
 <!-- ================= 8. عنوان تهيئة البيئة التعليمية ================= -->
-<div class="page section-title-page">
+<div class="page section-title-page" data-sync-std="std-8" data-sync-role="cover">
     <svg class="icon-placeholder" viewBox="0 0 100 100" fill="none" stroke="var(--primary-teal)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
         <rect x="15" y="20" width="70" height="50"/>
         <line x1="25" y1="70" x2="25" y2="85"/>
@@ -2198,7 +2373,7 @@
 </div>
 
 <!-- ================= 8. جدول تهيئة البيئة التعليمية ================= -->
-<div class="page table-page table-has-num">
+<div class="page table-page table-has-num" data-sync-std="std-8" data-sync-role="table">
     <h2 class="table-title editable-area" contenteditable="true">8. تهيئة البيئة التعليمية</h2>
     <div class="criterion-desc-box editable-area editable-block" contenteditable="true"><strong>وصف العنصر:</strong> توفير بيئة صفية آمنة وجاذبة ومحفزة للتعلم، تراعي الجوانب المادية والمعنوية والفروق الفردية بين الطالبات.</div>
     <div class="table-controls edit-only">
@@ -2213,36 +2388,36 @@
             <tr><th class="th-empty">متوفر</th><th class="th-empty">غير متوفر</th><th class="th-type">نوع الشاهد</th></tr>
         </thead>
         <tbody>
-            <tr>
+            <tr data-sync-row="std-8-r1">
                 <td class="col-num">1</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تهيئة البيئة الصفية المادية والمعنوية وتجهيز متطلبات الدرس قبل بدايته</div></td>
-                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
-                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">صور / بطاقة ملاحظة</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تصنيف الطلاب حسب الأنماط التعليمية</div></td>
+                <td class="col-empty col-avail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-empty col-unavail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true"></div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-8-r2">
                 <td class="col-num">2</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تنفيذ برنامج الأسبوع التمهيدي وتهيئة الطالبات المستجدات نفسياً وتربوياً</div></td>
-                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
-                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">توفير متطلبات الدرس</div></td>
+                <td class="col-empty col-avail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-empty col-unavail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true"></div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-8-r3">
                 <td class="col-num">3</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تكييف الأنشطة والبيئة الصفية بما يلائم أنماط التعلم المتنوعة (البصري، السمعي، الحركي)</div></td>
-                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
-                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">نماذج / تقرير</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">التفريق المادي والمعنوي بين الطلاب</div></td>
+                <td class="col-empty col-avail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-empty col-unavail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true"></div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-8-r4">
                 <td class="col-num">4</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تنظيم الوسائل واللوحات الصفية المعززة للقيم والدافعية للتعلم</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">الأسبوع التمهيدي لاستقبال الطالبات المستجدات</div></td>
                 <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
                 <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">صور</div></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">باركود / صور</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
         </tbody>
@@ -2250,7 +2425,7 @@
 </div>
 
 <!-- ================= 9. عنوان الإدارة الصفية ================= -->
-<div class="page section-title-page">
+<div class="page section-title-page" data-sync-std="std-9" data-sync-role="cover">
     <svg class="icon-placeholder" viewBox="0 0 100 100" fill="none" stroke="var(--primary-teal)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="50" cy="20" r="10"/>
         <path d="M40 35 Q50 30 60 35 L65 60 H55 V85 H45 V60 H35 Z"/>
@@ -2262,7 +2437,7 @@
 </div>
 
 <!-- ================= 9. جدول الإدارة الصفية ================= -->
-<div class="page table-page table-has-num">
+<div class="page table-page table-has-num" data-sync-std="std-9" data-sync-role="table">
     <h2 class="table-title editable-area" contenteditable="true">9. الإدارة الصفية</h2>
     <div class="criterion-desc-box editable-area editable-block" contenteditable="true"><strong>وصف العنصر:</strong> ضبط الصف بأساليب تربوية إيجابية، وإدارة وقت الحصة بكفاءة، وتحفيز السلوك المنضبط والمشاركة الفاعلة.</div>
     <div class="table-controls edit-only">
@@ -2277,36 +2452,52 @@
             <tr><th class="th-empty">متوفر</th><th class="th-empty">غير متوفر</th><th class="th-type">نوع الشاهد</th></tr>
         </thead>
         <tbody>
-            <tr>
+            <tr data-sync-row="std-9-r1">
                 <td class="col-num">1</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">إعداد وتفعيل ميثاق القوانين الصفية بمشاركة الطالبات</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">القوانين الصفية</div></td>
                 <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
                 <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">لوحة / نموذج</div></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">صور</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-9-r2">
                 <td class="col-num">2</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">كشف المتابعة اليومي للحضور والمشاركة والانضباط داخل الحصة</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">كشف المتابعة اليومي</div></td>
                 <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
                 <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">كشف متابعة</div></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">سجل / صور / باركود / فيديو</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-9-r3">
                 <td class="col-num">3</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تطبيق أساليب الانضباط الإيجابي وتعزيز السلوك المرغوب داخل الفصول الدراسية</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">برنامج التسامح (كوكبنا يزهر بالتسامح)</div></td>
                 <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
                 <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">بطاقات تعزيز / تقرير</div></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">تقرير / صور / باركود / فيديو</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-9-r4">
                 <td class="col-num">4</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">حسن إدارة وقت الحصة والانتقال المنظم بين التمهيد والأنشطة والتقويم</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تفعيل السلوك الإيجابي (الحضور والالتزام) ومتابعة الواجبات وإعلان المسابقات</div></td>
                 <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
                 <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">استمارة زيارة صفية</div></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">رسائل / صور</div></td>
+                <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
+            </tr>
+            <tr data-sync-row="std-9-r5">
+                <td class="col-num">5</td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">الانضباط المدرسي والمتابعة: متابعة غياب الطالبات وتقديم الأعذار والتواصل مع أولياء الأمور</div></td>
+                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">رسائل / صور</div></td>
+                <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
+            </tr>
+            <tr data-sync-row="std-9-r6">
+                <td class="col-num">6</td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">الإدارة الصفية الافتراضية وضبط التفاعل ورصد الحضور عبر منصة تيمز</div></td>
+                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">صور / لقطات شاشة</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
         </tbody>
@@ -2314,7 +2505,7 @@
 </div>
 
 <!-- ================= 10. عنوان تحليل نتائج المتعلمين وتشخيص مستوياتهم ================= -->
-<div class="page section-title-page">
+<div class="page section-title-page" data-sync-std="std-10" data-sync-role="cover">
     <svg class="icon-placeholder" viewBox="0 0 100 100" fill="none" stroke="var(--primary-teal)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
         <rect x="20" y="20" width="10" height="60"/>
         <rect x="40" y="40" width="10" height="40"/>
@@ -2326,7 +2517,7 @@
 </div>
 
 <!-- ================= 10. جدول تحليل نتائج المتعلمين وتشخيص مستوياتهم ================= -->
-<div class="page table-page table-has-num">
+<div class="page table-page table-has-num" data-sync-std="std-10" data-sync-role="table">
     <h2 class="table-title editable-area" contenteditable="true">10. تحليل نتائج المتعلمين وتشخيص مستوياتهم</h2>
     <div class="criterion-desc-box editable-area editable-block" contenteditable="true"><strong>وصف العنصر:</strong> تحليل بيانات التقويم والاختبارات لتشخيص نقاط القوة والضعف وتحديد الفاقد التعليمي وتصنيف المستويات بدقة.</div>
     <div class="table-controls edit-only">
@@ -2341,36 +2532,36 @@
             <tr><th class="th-empty">متوفر</th><th class="th-empty">غير متوفر</th><th class="th-type">نوع الشاهد</th></tr>
         </thead>
         <tbody>
-            <tr>
+            <tr data-sync-row="std-10-r1">
                 <td class="col-num">1</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تقارير تحليل نتائج الاختبارات الدورية والفترية إحصائياً ووصفياً</div></td>
-                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
-                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">تقرير تحليل</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تحليل نتائج الاختبارات</div></td>
+                <td class="col-empty col-avail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-empty col-unavail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true"></div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-10-r2">
                 <td class="col-num">2</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تحديد المهارات المفقودة وبناء خطة معالجة الفاقد التعليمي بناءً على النتائج</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تحليل نتائج اختبار التحضيري (مادة الاجتماعيات — الفترة الثانية 1448هـ)</div></td>
                 <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
                 <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">سجل الفاقد التعليمي</div></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-10-r3">
                 <td class="col-num">3</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تشخيص وتصنيف الطالبات وفق مستوياتهن التحصيلية وأنماط تعلمهن لتوجيه الدعم المناسب</div></td>
-                <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
-                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">كشف تصنيف</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">معالجة الفاقد التعليمي</div></td>
+                <td class="col-empty col-avail check-cell" onclick="toggleCheck(this)"></td>
+                <td class="col-empty col-unavail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true"></div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-10-r4">
                 <td class="col-num">4</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">متابعة تطور أداء الطالبات بعد تنفيذ البرامج العلاجية وتحديث بيانات التشخيص</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تشخيص مستويات الطلاب</div></td>
                 <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
                 <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">تقرير مقارنة</div></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">سجل / تقرير / صور</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
         </tbody>
@@ -2378,7 +2569,7 @@
 </div>
 
 <!-- ================= 11. عنوان تنوع أساليب التقويم ================= -->
-<div class="page section-title-page">
+<div class="page section-title-page" data-sync-std="std-11" data-sync-role="cover">
     <svg class="icon-placeholder" viewBox="0 0 100 100" fill="none" stroke="var(--primary-teal)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
         <rect x="25" y="15" width="50" height="70" rx="2"/>
         <path d="M35 30 L42 37 L55 24" stroke-width="3.5"/>
@@ -2392,7 +2583,7 @@
 </div>
 
 <!-- ================= 11. جدول تنوع أساليب التقويم ================= -->
-<div class="page table-page table-has-num">
+<div class="page table-page table-has-num" data-sync-std="std-11" data-sync-role="table">
     <h2 class="table-title editable-area" contenteditable="true">11. تنوع أساليب التقويم</h2>
     <div class="criterion-desc-box editable-area editable-block" contenteditable="true"><strong>وصف العنصر:</strong> استخدام أدوات تقويم متنوعة (تشخيصية، بنائية، ختامية، وبديلة) لقياس جميع جوانب التعلم المعرفية والمهارية.</div>
     <div class="table-controls edit-only">
@@ -2407,44 +2598,44 @@
             <tr><th class="th-empty">متوفر</th><th class="th-empty">غير متوفر</th><th class="th-type">نوع الشاهد</th></tr>
         </thead>
         <tbody>
-            <tr>
+            <tr data-sync-row="std-11-r1">
                 <td class="col-num">1</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">نماذج من الاختبارات التحريرية (الورقية) المتوازنة وفق جدول المواصفات</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">نماذج من الاختبارات الورقية</div></td>
                 <td class="col-empty col-avail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">نماذج اختبارات</div></td>
+                <td class="col-empty col-unavail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true"></div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-11-r2">
                 <td class="col-num">2</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">نماذج من الاختبارات والأنشطة التقويمية الإلكترونية</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">نماذج من الاختبارات الإلكترونية</div></td>
                 <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
                 <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">روابط / نماذج</div></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">نماذج / صور / باركود</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-11-r3">
                 <td class="col-num">3</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تقييم ملفات إنجاز الطالبات ومتابعة أعمالهن الدورية</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">ملفات إنجاز الطالب</div></td>
                 <td class="col-empty col-avail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">سلم تقدير / نماذج</div></td>
+                <td class="col-empty col-unavail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true"></div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-11-r4">
                 <td class="col-num">4</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تطبيق المهام الأدائية والمشاريع الطلابية وفق معايير تقييم واضحة</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">المهام الأدائية والمشاريع</div></td>
                 <td class="col-empty col-avail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">بطاقات تقييم / صور</div></td>
+                <td class="col-empty col-unavail check-cell checked" onclick="toggleCheck(this)">✔</td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true"></div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
-            <tr>
+            <tr data-sync-row="std-11-r5">
                 <td class="col-num">5</td>
-                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">تفعيل أدوات التقويم البنائي السريع والبديل (بطاقة الخروج، الدقيقة الواحدة، استراتيجية 3-2-1، قوائم الشطب)</div></td>
+                <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">أدوات التقويم البديل والتقويم الختامي/البنائي المضمنة في تقارير الاستراتيجيات (بطاقة الخروج 3-2-1، استراتيجية 1-2-3، والدقيقة الواحدة)</div></td>
                 <td class="col-empty col-avail check-cell checked" onclick="toggleCheck(this)">✔</td>
                 <td class="col-empty col-unavail check-cell" onclick="toggleCheck(this)"></td>
-                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">نماذج مطبقة</div></td>
+                <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">تقرير / صور / باركود</div></td>
                 <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
             </tr>
         </tbody>
@@ -3983,9 +4174,14 @@ const MODEL_VERSION_KEYS = {
     primary: 'perf_form_version_v1',
     secondary: 'perf_form_branch_copy2_ver_v1'
 };
-const DEFAULT_CONTENT_VERSION = '2026-11-29-v10';
-const ACCEPTED_PRIMARY_VERSIONS = new Set(['2026-11-29-v10']);
-const ACCEPTED_CONTENT_VERSIONS = new Set(['2026-11-25-v2', '2026-11-27-v6', '2026-11-29-v8', '2026-11-29-v10']);
+const DEFAULT_CONTENT_VERSION = '2026-12-15-v31';
+const ACCEPTED_PRIMARY_VERSIONS = new Set(['2026-12-15-v31']);
+const ACCEPTED_CONTENT_VERSIONS = new Set(['2026-11-25-v2', '2026-11-27-v6', '2026-11-29-v8', '2026-11-29-v10', '2026-12-15-v31']);
+const PERF_SYNC_STORAGE_KEY = 'edu_performance_sync_v1';
+const PERF_SYNC_API = '/api/edu/performance_sync';
+const perfSyncBroadcastChannel = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('edu_perf_sync_v1') : null;
+let lastAppliedWitnessSyncTs = 0;
+let pendingWitnessSyncSnapshot = null;
 let activePortfolioModel = 'primary';
 const defaultModelsHTML = { primary: '', secondary: '' };
 const draftModelsHTML = { primary: null, secondary: null };
@@ -4076,12 +4272,24 @@ function changeSize(delta) {
 
 /* ============ علامات الصح ============ */
 function toggleCheck(cell) {
-    if (cell.classList.contains('checked') || cell.textContent.trim() === '✔') {
+    if (!cell) return;
+    const isNowChecked = !(cell.classList.contains('checked') || cell.textContent.trim() === '✔');
+    if (!isNowChecked) {
         cell.textContent = '';
         cell.classList.remove('checked');
     } else {
         cell.textContent = '✔';
         cell.classList.add('checked');
+        const tr = cell.closest('tr');
+        if (tr) {
+            if (cell.classList.contains('col-avail')) {
+                const unavail = tr.querySelector('td.col-unavail');
+                if (unavail) { unavail.textContent = ''; unavail.classList.remove('checked'); }
+            } else if (cell.classList.contains('col-unavail')) {
+                const avail = tr.querySelector('td.col-avail');
+                if (avail) { avail.textContent = ''; avail.classList.remove('checked'); }
+            }
+        }
     }
     markUserEdited();
 }
@@ -4257,6 +4465,11 @@ function switchPortfolioModel(targetModel, silent = false) {
     }
     pagesWrap.innerHTML = nextHtml;
     enhancePortfolioEditability();
+    if (activePortfolioModel === 'primary' && pendingWitnessSyncSnapshot) {
+        const snap = pendingWitnessSyncSnapshot;
+        pendingWitnessSyncSnapshot = null;
+        applyPerformanceWitnessSyncSnapshot(snap, { force: true, silent: true });
+    }
     if (activeCanvaTemplate) {
         applyCanvaTemplateToContent(activeCanvaTemplate, false);
     }
@@ -5553,6 +5766,326 @@ function setStatus(msg) {
     }, 5000);
 }
 
+/* ============ محرك التكامل الحي مع ملف شواهد الأداء الوظيفي (النسخة الأولى فقط) ============ */
+function parseSyncTsMs(objOrStr) {
+    if (!objOrStr) return 0;
+    const raw = typeof objOrStr === 'string' ? objOrStr : (objOrStr.updatedAt || objOrStr.timestamp || '');
+    const t = Date.parse(raw);
+    return Number.isFinite(t) ? t : 0;
+}
+
+function stripLeadingCriterionNumber(rawTitle) {
+    return String(rawTitle || '')
+        .replace(/^\s*[٠-٩0-9]+\s*[-–—.):]+\s*/u, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function normalizeMatchText(s) {
+    return String(s || '').replace(/\s+/g, ' ').trim();
+}
+
+function formatCoverSectionTitleHTML(orderNum, cleanTitle) {
+    const numStr = String(orderNum || '');
+    const words = String(cleanTitle || '').split(/\s+/).filter(Boolean);
+    if (words.length <= 2) {
+        return `${escAttr(numStr)}. ${escAttr(cleanTitle)}`;
+    }
+    const splitIdx = Math.ceil(words.length / 2);
+    const part1 = words.slice(0, splitIdx).join(' ');
+    const part2 = words.slice(splitIdx).join(' ');
+    return `${escAttr(numStr)}. ${escAttr(part1)}<br><span class="sub">${escAttr(part2)}</span>`;
+}
+
+function createSyncedCoverPage(stdKey, orderNum, cleanTitle) {
+    const div = document.createElement('div');
+    div.className = 'page section-title-page';
+    div.dataset.syncStd = stdKey;
+    div.dataset.syncRole = 'cover';
+    div.innerHTML = `
+        <svg class="icon-placeholder" viewBox="0 0 100 100" fill="none" stroke="var(--primary-teal)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="20" y="15" width="60" height="75" rx="5"/>
+            <line x1="32" y1="38" x2="68" y2="38"/>
+            <line x1="32" y1="54" x2="68" y2="54"/>
+            <line x1="32" y1="70" x2="55" y2="70"/>
+        </svg>
+        <div class="section-title">${formatCoverSectionTitleHTML(orderNum, cleanTitle)}</div>
+    `;
+    return div;
+}
+
+function createSyncedTablePage(stdKey, orderNum, cleanTitle) {
+    const div = document.createElement('div');
+    div.className = 'page table-page table-has-num';
+    div.dataset.syncStd = stdKey;
+    div.dataset.syncRole = 'table';
+    div.innerHTML = `
+        <h2 class="table-title editable-area" contenteditable="true">${escAttr(String(orderNum))}. ${escAttr(cleanTitle)}</h2>
+        <div class="criterion-desc-box editable-area editable-block" contenteditable="true"><strong>وصف العنصر:</strong> توثيق شواهد ومؤشرات ${escAttr(cleanTitle)} المرتبطة بملف شواهد الأداء الوظيفي.</div>
+        <div class="table-controls edit-only">
+            <button onclick="addRow(this)">➕ إضافة صف</button>
+        </div>
+        <table>
+            <colgroup>
+                <col class="col-w-num"><col class="col-w-item"><col class="col-w-empty"><col class="col-w-empty"><col class="col-w-type"><col class="col-w-action edit-only">
+            </colgroup>
+            <thead>
+                <tr><th rowspan="2" class="th-num">م</th><th rowspan="2" class="th-item">الفقرة / الشاهد</th><th colspan="3" class="th-evidence-group">الشاهد</th><th rowspan="2" class="edit-only th-action">حذف</th></tr>
+                <tr><th class="th-empty">متوفر</th><th class="th-empty">غير متوفر</th><th class="th-type">نوع الشاهد</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    `;
+    return div;
+}
+
+function createSyncedPortfolioRow(rowData, rowIndex) {
+    const tr = document.createElement('tr');
+    tr.dataset.syncRow = String(rowData.rowKey || '');
+    const hasWitness = Boolean(rowData.hasWitness);
+    const typeVal = hasWitness ? String(rowData.witnessType || 'شاهد موثق') : '';
+    tr.innerHTML = `
+        <td class="col-num">${rowIndex}</td>
+        <td class="col-item"><div class="cell-content" contenteditable="true" style="text-align:right;font-weight:900;font-size:15.5px;">${escAttr(rowData.name || '')}</div></td>
+        <td class="col-empty col-avail check-cell${hasWitness ? ' checked' : ''}" onclick="toggleCheck(this)">${hasWitness ? '✔' : ''}</td>
+        <td class="col-empty col-unavail check-cell${!hasWitness ? ' checked' : ''}" onclick="toggleCheck(this)">${!hasWitness ? '✔' : ''}</td>
+        <td class="col-type check-cell" onclick="toggleRowCell(this)"><div class="cell-content" contenteditable="true">${escAttr(typeVal)}</div></td>
+        <td class="action-cell edit-only"><button class="row-del-btn" onclick="delRow(this)">✕</button></td>
+    `;
+    return tr;
+}
+
+function applyPerformanceWitnessSyncSnapshot(snapshot, opts = {}) {
+    if (!snapshot || !Array.isArray(snapshot.standards)) return false;
+    // تطبيق التكامل على النسخة الأولى فقط — وعدم المساس بالنسخة الثانية إطلاقاً
+    if (activePortfolioModel !== 'primary') {
+        pendingWitnessSyncSnapshot = snapshot;
+        return false;
+    }
+    const snapTs = parseSyncTsMs(snapshot);
+    if (!opts.force && snapTs && lastAppliedWitnessSyncTs && snapTs < lastAppliedWitnessSyncTs) {
+        return false;
+    }
+
+    const pagesWrap = document.getElementById('pagesWrap');
+    if (!pagesWrap) return false;
+
+    const standards = snapshot.standards;
+    const activeStdKeys = new Set(standards.map(s => String(s.stdKey || '')).filter(Boolean));
+
+    // 1. حذف المعايير المحذوفة من ملف الشواهد (صفحة الغلاف + صفحة الجدول)
+    pagesWrap.querySelectorAll(':scope > .page[data-sync-std]').forEach((pg) => {
+        const key = pg.dataset.syncStd;
+        if (key && !activeStdKeys.has(key)) {
+            pg.remove();
+        }
+    });
+
+    const conclusionPage = pagesWrap.querySelector(':scope > .page.conclusion-page');
+    let insertAnchor = conclusionPage || null;
+
+    // تجهيز ترتيب الصفحات وإضافة/تحديث المعايير والبنود بالترتيب نفسه
+    // ندرج من الأول إلى الأخير قبل الخاتمة للحفاظ على الترتيب الدقيق
+    const orderedPages = [];
+    standards.forEach((std, sIdx) => {
+        const stdKey = String(std.stdKey || `std-${sIdx + 1}`);
+        const orderNum = sIdx + 1;
+        const cleanTitle = stripLeadingCriterionNumber(std.title) || std.title || `معيار ${orderNum}`;
+
+        let coverPage = pagesWrap.querySelector(`:scope > .page[data-sync-std="${CSS.escape(stdKey)}"][data-sync-role="cover"]`);
+        let tablePage = pagesWrap.querySelector(`:scope > .page[data-sync-std="${CSS.escape(stdKey)}"][data-sync-role="table"]`);
+
+        if (!coverPage) {
+            coverPage = createSyncedCoverPage(stdKey, orderNum, cleanTitle);
+        } else {
+            const stEl = coverPage.querySelector('.section-title');
+            if (stEl) {
+                const currentClean = stripLeadingCriterionNumber(stEl.textContent);
+                if (currentClean !== cleanTitle || !stEl.textContent.trim().startsWith(`${orderNum}.`)) {
+                    stEl.innerHTML = formatCoverSectionTitleHTML(orderNum, cleanTitle);
+                }
+            }
+        }
+
+        if (!tablePage) {
+            tablePage = createSyncedTablePage(stdKey, orderNum, cleanTitle);
+        } else {
+            const ttEl = tablePage.querySelector('h2.table-title');
+            if (ttEl) {
+                const expectedTitle = `${orderNum}. ${cleanTitle}`;
+                if (normalizeMatchText(ttEl.textContent) !== expectedTitle) {
+                    ttEl.textContent = expectedTitle;
+                }
+            }
+        }
+
+        // مزامنة صفوف الجدول لهذا المعيار (بدون نسخ أي شواهد بصرية)
+        const table = tablePage.querySelector('table');
+        const tbody = table ? table.querySelector('tbody') : null;
+        if (tbody) {
+            const existingByKey = new Map();
+            const existingByName = new Map();
+            Array.from(tbody.querySelectorAll('tr')).forEach((tr) => {
+                if (tr.dataset.syncRow) existingByKey.set(tr.dataset.syncRow, tr);
+                const nameText = normalizeMatchText(tr.querySelector('.col-item .cell-content')?.textContent || tr.querySelector('.col-item')?.textContent || '');
+                if (nameText && !existingByName.has(nameText)) existingByName.set(nameText, tr);
+            });
+
+            const items = Array.isArray(std.items) ? std.items : [];
+            const nextRows = items.map((item, rIdx) => {
+                const rk = String(item.rowKey || `${stdKey}-r${rIdx + 1}`);
+                const normName = normalizeMatchText(item.name);
+                let tr = existingByKey.get(rk) || existingByName.get(normName);
+                if (!tr) {
+                    tr = createSyncedPortfolioRow({ ...item, rowKey: rk }, rIdx + 1);
+                } else {
+                    tr.dataset.syncRow = rk;
+                    const itemCell = tr.querySelector('td.col-item .cell-content') || tr.querySelector('td.col-item');
+                    if (itemCell) itemCell.textContent = String(item.name || '');
+
+                    const hasWitness = Boolean(item.hasWitness);
+                    const availTd = tr.querySelector('td.col-avail');
+                    const unavailTd = tr.querySelector('td.col-unavail');
+                    const typeContent = tr.querySelector('td.col-type .cell-content') || tr.querySelector('td.col-type');
+
+                    if (availTd) {
+                        availTd.textContent = hasWitness ? '✔' : '';
+                        availTd.classList.toggle('checked', hasWitness);
+                    }
+                    if (unavailTd) {
+                        unavailTd.textContent = hasWitness ? '' : '✔';
+                        unavailTd.classList.toggle('checked', !hasWitness);
+                    }
+                    if (typeContent) {
+                        typeContent.textContent = hasWitness ? String(item.witnessType || 'شاهد موثق') : '';
+                    }
+                    const numTd = tr.querySelector('td.col-num');
+                    if (numTd) numTd.textContent = String(rIdx + 1);
+                }
+                return tr;
+            });
+
+            tbody.innerHTML = '';
+            nextRows.forEach((tr) => tbody.appendChild(tr));
+            refreshTableRowNumbers(table);
+        }
+
+        orderedPages.push(coverPage, tablePage);
+    });
+
+    orderedPages.forEach((pg) => {
+        if (insertAnchor && insertAnchor.parentNode === pagesWrap) {
+            pagesWrap.insertBefore(pg, insertAnchor);
+        } else {
+            pagesWrap.appendChild(pg);
+        }
+    });
+
+    // 2. تحديث فهرس المحتويات (#tocList) ليعكس أي إضافة/تعديل/حذف للمعايير
+    const tocList = document.getElementById('tocList');
+    if (tocList) {
+        const tocExisting = new Map();
+        tocList.querySelectorAll('li[data-sync-toc]').forEach((li) => {
+            tocExisting.set(li.dataset.syncToc, li);
+        });
+        const activeTocSet = new Set();
+        const conclusionLi = Array.from(tocList.querySelectorAll('li')).find((li) => li.textContent.trim() === 'الخاتمة');
+        standards.forEach((std, sIdx) => {
+            const stdKey = String(std.stdKey || `std-${sIdx + 1}`);
+            activeTocSet.add(stdKey);
+            const cleanTitle = stripLeadingCriterionNumber(std.title) || std.title || `معيار ${sIdx + 1}`;
+            let li = tocExisting.get(stdKey);
+            if (!li) {
+                li = document.createElement('li');
+                li.dataset.syncToc = stdKey;
+            }
+            li.textContent = `${sIdx + 1}. ${cleanTitle}`;
+            if (conclusionLi && conclusionLi.parentNode === tocList) {
+                tocList.insertBefore(li, conclusionLi);
+            } else {
+                tocList.appendChild(li);
+            }
+        });
+        tocExisting.forEach((li, key) => {
+            if (!activeTocSet.has(key)) li.remove();
+        });
+    }
+
+    enhancePortfolioEditability();
+    draftModelsHTML.primary = pagesWrap.innerHTML;
+    if (snapTs) lastAppliedWitnessSyncTs = snapTs;
+
+    if (isPrintPreview) {
+        renderPreviewBadges();
+        applyPreviewZoom();
+    }
+    if (!opts.silent) {
+        setStatus('🔄 تمت مزامنة المعايير وحالة الشواهد تلقائياً من ملف شواهد الأداء الوظيفي');
+    }
+    return true;
+}
+window.applyPerformanceWitnessSyncSnapshot = applyPerformanceWitnessSyncSnapshot;
+
+async function fetchAndApplyLatestWitnessSync(opts = {}) {
+    let localSnap = null;
+    try {
+        const raw = localStorage.getItem(PERF_SYNC_STORAGE_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.standards)) localSnap = parsed;
+        }
+    } catch (e) {}
+
+    let remoteSnap = null;
+    try {
+        const resp = await fetch(PERF_SYNC_API + '?fresh=1', { cache: 'no-store' });
+        if (resp.ok) {
+            const payload = await resp.json();
+            if (payload && payload.success && payload.snapshot && Array.isArray(payload.snapshot.standards)) {
+                remoteSnap = payload.snapshot;
+            }
+        }
+    } catch (e) {}
+
+    const localTs = parseSyncTsMs(localSnap);
+    const remoteTs = parseSyncTsMs(remoteSnap);
+    let chosen = null;
+    if (remoteTs > localTs && remoteSnap) {
+        chosen = remoteSnap;
+        try { localStorage.setItem(PERF_SYNC_STORAGE_KEY, JSON.stringify(remoteSnap)); } catch (e) {}
+    } else if (localSnap) {
+        chosen = localSnap;
+    } else if (remoteSnap) {
+        chosen = remoteSnap;
+    }
+
+    if (chosen) {
+        return applyPerformanceWitnessSyncSnapshot(chosen, opts);
+    }
+    return false;
+}
+
+if (perfSyncBroadcastChannel) {
+    perfSyncBroadcastChannel.onmessage = (ev) => {
+        const msg = ev && ev.data;
+        if (msg && msg.type === 'perfWitnessSyncUpdated' && msg.snapshot) {
+            try { localStorage.setItem(PERF_SYNC_STORAGE_KEY, JSON.stringify(msg.snapshot)); } catch (e) {}
+            applyPerformanceWitnessSyncSnapshot(msg.snapshot, { force: true });
+        }
+    };
+}
+
+window.addEventListener('storage', (ev) => {
+    if (ev && ev.key === PERF_SYNC_STORAGE_KEY && ev.newValue) {
+        try {
+            const parsed = JSON.parse(ev.newValue);
+            if (parsed && Array.isArray(parsed.standards)) {
+                applyPerformanceWitnessSyncSnapshot(parsed, { force: true });
+            }
+        } catch (e) {}
+    }
+});
+
 /* ============ حفظ تلقائي عند وجود تعديل فعلي كل 30 ثانية ============ */
 setInterval(() => {
     if (!hasUserEdited) return;
@@ -5598,6 +6131,9 @@ window.addEventListener('load', () => {
         if (activeSaved) applyCanvaTemplateToContent(activeSaved, false);
     } catch (e) {}
 
+    // تطبيق أحدث لقطة تزامن من المتصفح أو الخادم/GitHub على النسخة الأولى
+    fetchAndApplyLatestWitnessSync({ force: true, silent: true });
+
     const raw = localStorage.getItem(getModelStorageKey());
     if (raw) {
         try {
@@ -5606,6 +6142,9 @@ window.addEventListener('load', () => {
             if (parsed && parsed.pagesHTML && parsed.version && allowedSet.has(parsed.version)) {
                 showAppConfirm('يوجد حفظ سابق', 'يوجد تعديلات محفوظة مسبقاً في المتصفح. هل تريد استرجاعها؟', () => {
                     loadData();
+                    if (activePortfolioModel === 'primary') {
+                        fetchAndApplyLatestWitnessSync({ force: true, silent: true });
+                    }
                 });
             }
         } catch (e) {}

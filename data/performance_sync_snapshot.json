@@ -1,0 +1,522 @@
+{
+  "version": 2,
+  "schemaVersion": "2026-12-15-v31",
+  "source": "performance_witnesses",
+  "updatedAt": "2026-12-16T11:38:46.756681+00:00",
+  "standards": [
+    {
+      "stdKey": "std-1",
+      "order": 1,
+      "title": "١- أداء الواجبات الوظيفية",
+      "weight": "الوزن النسبي: ١٠٪",
+      "items": [
+        {
+          "rowKey": "std-1-r1",
+          "name": "التقيد بالدوام الرسمي",
+          "witnessType": "سجل / باركود",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-1-r2",
+          "name": "تأدية الحصص الدراسية وفق الجدول الدراسي",
+          "witnessType": "جدول / صور / باركود",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-1-r3",
+          "name": "المشاركة في الإشراف والمناسبات وحصص الانتظار",
+          "witnessType": "جدول / صور / لقطة شاشة",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-1-r4",
+          "name": "إعداد ومتابعة الدروس والواجبات والاختبارات",
+          "witnessType": "سجل / تقرير / باركود",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-1-r5",
+          "name": "يوم المعلم (الاحتفاء بالمعلمات وتكريمهن)",
+          "witnessType": "باركود / فيديو",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-1-r6",
+          "name": "أسبوع الفضاء العالمي",
+          "witnessType": "",
+          "hasWitness": false
+        },
+        {
+          "rowKey": "std-1-r7",
+          "name": "اليوم الوطني للمملكة العربية السعودية",
+          "witnessType": "تقرير / صور",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-1-r8",
+          "name": "اليوم العالمي للغة العربية",
+          "witnessType": "",
+          "hasWitness": false
+        },
+        {
+          "rowKey": "std-1-r9",
+          "name": "اليوم الخليجي للمرأة",
+          "witnessType": "",
+          "hasWitness": false
+        },
+        {
+          "rowKey": "std-1-r10",
+          "name": "تفعيل المناسبات العالمية (اليوم العالمي للأشخاص ذوي الإعاقة) وإشراك الطالبات في الأنشطة التوعوية",
+          "witnessType": "تقرير / صور",
+          "hasWitness": true
+        }
+      ]
+    },
+    {
+      "stdKey": "std-2",
+      "order": 2,
+      "title": "٢- التفاعل مع المجتمع",
+      "weight": "الوزن النسبي: ١٠٪",
+      "items": [
+        {
+          "rowKey": "std-2-r1",
+          "name": "حضور المؤتمرات والندوات التعليمية",
+          "witnessType": "",
+          "hasWitness": false
+        },
+        {
+          "rowKey": "std-2-r2",
+          "name": "المشاركة في ورش العمل التدريبية",
+          "witnessType": "",
+          "hasWitness": false
+        },
+        {
+          "rowKey": "std-2-r3",
+          "name": "تقديم استشارات تربوية للمعلمين الجدد",
+          "witnessType": "",
+          "hasWitness": false
+        },
+        {
+          "rowKey": "std-2-r4",
+          "name": "المشاركة في المبادرات التعليمية",
+          "witnessType": "تقرير",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-2-r5",
+          "name": "الالتحاق ببرامج تدريبية حديثة",
+          "witnessType": "",
+          "hasWitness": false
+        },
+        {
+          "rowKey": "std-2-r6",
+          "name": "الحصول على شهادات مهنية معتمدة",
+          "witnessType": "",
+          "hasWitness": false
+        },
+        {
+          "rowKey": "std-2-r7",
+          "name": "تبادل الخبرات مع المعلمين",
+          "witnessType": "شهادات / صور / لقطات شاشة",
+          "hasWitness": true
+        }
+      ]
+    },
+    {
+      "stdKey": "std-3",
+      "order": 3,
+      "title": "٣- التفاعل مع أولياء الأمور",
+      "weight": "الوزن النسبي: ١٠٪",
+      "items": [
+        {
+          "rowKey": "std-3-r1",
+          "name": "تنظيم اجتماعات دورية مع أولياء الأمور",
+          "witnessType": "",
+          "hasWitness": false
+        },
+        {
+          "rowKey": "std-3-r2",
+          "name": "إرسال تقارير منتظمة عن أداء الطلاب",
+          "witnessType": "",
+          "hasWitness": false
+        },
+        {
+          "rowKey": "std-3-r3",
+          "name": "استخدام وسائل التواصل الحديثة",
+          "witnessType": "رسائل / صور",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-3-r4",
+          "name": "تنويع قنوات التواصل مع أولياء الأمور لمتابعة التحصيل الدراسي",
+          "witnessType": "رسائل / صور",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-3-r5",
+          "name": "الاستماع لملاحظات أولياء الأمور",
+          "witnessType": "سجل / رسائل",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-3-r6",
+          "name": "التواصل مع الأسرة وأولياء الأمور في إطار مبادرة الانضباط المدرسي وفرصة «وعي رقمي» التوعوية",
+          "witnessType": "تقرير",
+          "hasWitness": true
+        }
+      ]
+    },
+    {
+      "stdKey": "std-4",
+      "order": 4,
+      "title": "٤- التنويع في استراتيجيات التدريس",
+      "weight": "الوزن النسبي: ١٠٪",
+      "items": [
+        {
+          "rowKey": "std-4-r1",
+          "name": "تقرير تنفيذ استراتيجية تعليمية",
+          "witnessType": "تقرير / صور",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-4-r2",
+          "name": "شهادة شكر حول تفعيل الاستراتيجية",
+          "witnessType": "شهادة",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-4-r3",
+          "name": "نماذج من أوراق العمل والأنشطة",
+          "witnessType": "نماذج / صور",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-4-r4",
+          "name": "استراتيجية العصف الذهني",
+          "witnessType": "تقرير / صور / باركود",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-4-r5",
+          "name": "استراتيجية التعلم باللعب",
+          "witnessType": "صور / نشاط تفاعلي",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-4-r6",
+          "name": "استراتيجية التعلم التعاوني",
+          "witnessType": "صور / عرض تفاعلي",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-4-r7",
+          "name": "استراتيجية قراءة الصور",
+          "witnessType": "صور / عرض تفاعلي",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-4-r8",
+          "name": "استراتيجية التعلم القائم على المشاريع",
+          "witnessType": "باركود",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-4-r9",
+          "name": "استراتيجية التعلم بالرسم",
+          "witnessType": "باركود / فيديو",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-4-r10",
+          "name": "استراتيجية البطاقات الملونة",
+          "witnessType": "تقرير / صور / باركود / فيديو / شهادة",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-4-r11",
+          "name": "استراتيجية الدقيقة الواحدة (One-Minute Paper)",
+          "witnessType": "تقرير / صور",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-4-r12",
+          "name": "استراتيجية بطاقة الخروج (3-2-1) والتفكير العليا والربط بالوطن",
+          "witnessType": "تقرير / صور",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-4-r13",
+          "name": "استراتيجية 1-2-3 (أو 3-2-1)",
+          "witnessType": "تقرير / صور",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-4-r14",
+          "name": "برنامج STEAM (سر الصحراء المذهل — المواطنة: الهوية الوطنية)",
+          "witnessType": "تقرير / صور",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-4-r15",
+          "name": "الاطلاع على استراتيجيات الزميلات وتطبيقها (حضور درس تطبيقي عبر منصة تيمز: إحسان النبي ﷺ إلى الحيوان — أ/ أحلام حنتول)",
+          "witnessType": "شهادة / صور / لقطة شاشة",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-4-r16",
+          "name": "استراتيجية جدول التعلم (KWL) وفكر - زاوج - شارك في الدروس الافتراضية",
+          "witnessType": "صور / لقطات شاشة",
+          "hasWitness": true
+        }
+      ]
+    },
+    {
+      "stdKey": "std-5",
+      "order": 5,
+      "title": "٥- تحسين نتائج المتعلمين",
+      "weight": "الوزن النسبي: ١٠٪",
+      "items": [
+        {
+          "rowKey": "std-5-r1",
+          "name": "خطط علاجية للطلاب الضعاف",
+          "witnessType": "خطة / سجل",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-5-r2",
+          "name": "خطط إثرائية للطلاب المتميزين",
+          "witnessType": "خطة / سجل / صور",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-5-r3",
+          "name": "تكريم الطلاب والطالبات المتفوقات وإشراك أولياء الأمور في الاحتفاء بهن",
+          "witnessType": "شهادة / صور",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-5-r4",
+          "name": "اختبار قبلي واختبار بعدي",
+          "witnessType": "",
+          "hasWitness": false
+        },
+        {
+          "rowKey": "std-5-r5",
+          "name": "متابعة تفاعل الطالبات أثناء الحصص (حضور درس تطبيقي عبر منصة تيمز)",
+          "witnessType": "صورة / لقطة شاشة",
+          "hasWitness": true
+        }
+      ]
+    },
+    {
+      "stdKey": "std-6",
+      "order": 6,
+      "title": "٦- إعداد وتنفيذ خطة التعلم",
+      "weight": "الوزن النسبي: ١٠٪",
+      "items": [
+        {
+          "rowKey": "std-6-r1",
+          "name": "خطة توزيع المنهج",
+          "witnessType": "",
+          "hasWitness": false
+        },
+        {
+          "rowKey": "std-6-r2",
+          "name": "إعداد الدروس اليومية",
+          "witnessType": "سجل / صور / باركود / فيديو",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-6-r3",
+          "name": "نماذج من الواجبات والاختبارات",
+          "witnessType": "نماذج / صور",
+          "hasWitness": true
+        }
+      ]
+    },
+    {
+      "stdKey": "std-7",
+      "order": 7,
+      "title": "٧- توظيف تقنيات ووسائل التعلم المناسبة",
+      "weight": "الوزن النسبي: ١٠٪",
+      "items": [
+        {
+          "rowKey": "std-7-r1",
+          "name": "صور من التقنية في التعليم",
+          "witnessType": "صور / باركود / فيديو",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-7-r2",
+          "name": "نماذج من عروض الدروس",
+          "witnessType": "عروض / صور / باركود",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-7-r3",
+          "name": "صور من الوسائل التعليمية",
+          "witnessType": "صور",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-7-r4",
+          "name": "نماذج من الاختبارات الإلكترونية",
+          "witnessType": "نماذج / باركود",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-7-r5",
+          "name": "توظيف أدوات الذكاء الاصطناعي (AI) والوسائط التفاعلية في التدريس",
+          "witnessType": "صور / تقنية",
+          "hasWitness": true
+        }
+      ]
+    },
+    {
+      "stdKey": "std-8",
+      "order": 8,
+      "title": "٨- تهيئة البيئة التعليمية",
+      "weight": "الوزن النسبي: ٥٪",
+      "items": [
+        {
+          "rowKey": "std-8-r1",
+          "name": "تصنيف الطلاب حسب الأنماط التعليمية",
+          "witnessType": "",
+          "hasWitness": false
+        },
+        {
+          "rowKey": "std-8-r2",
+          "name": "توفير متطلبات الدرس",
+          "witnessType": "",
+          "hasWitness": false
+        },
+        {
+          "rowKey": "std-8-r3",
+          "name": "التفريق المادي والمعنوي بين الطلاب",
+          "witnessType": "",
+          "hasWitness": false
+        },
+        {
+          "rowKey": "std-8-r4",
+          "name": "الأسبوع التمهيدي لاستقبال الطالبات المستجدات",
+          "witnessType": "باركود / صور",
+          "hasWitness": true
+        }
+      ]
+    },
+    {
+      "stdKey": "std-9",
+      "order": 9,
+      "title": "٩- الإدارة الصفية",
+      "weight": "الوزن النسبي: ٥٪",
+      "items": [
+        {
+          "rowKey": "std-9-r1",
+          "name": "القوانين الصفية",
+          "witnessType": "صور",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-9-r2",
+          "name": "كشف المتابعة اليومي",
+          "witnessType": "سجل / صور / باركود / فيديو",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-9-r3",
+          "name": "برنامج التسامح (كوكبنا يزهر بالتسامح)",
+          "witnessType": "تقرير / صور / باركود / فيديو",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-9-r4",
+          "name": "تفعيل السلوك الإيجابي (الحضور والالتزام) ومتابعة الواجبات وإعلان المسابقات",
+          "witnessType": "رسائل / صور",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-9-r5",
+          "name": "الانضباط المدرسي والمتابعة: متابعة غياب الطالبات وتقديم الأعذار والتواصل مع أولياء الأمور",
+          "witnessType": "رسائل / صور",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-9-r6",
+          "name": "الإدارة الصفية الافتراضية وضبط التفاعل ورصد الحضور عبر منصة تيمز",
+          "witnessType": "صور / لقطات شاشة",
+          "hasWitness": true
+        }
+      ]
+    },
+    {
+      "stdKey": "std-10",
+      "order": 10,
+      "title": "١٠- تحليل نتائج المتعلمين وتشخيص مستوياتهم",
+      "weight": "الوزن النسبي: ١٠٪",
+      "items": [
+        {
+          "rowKey": "std-10-r1",
+          "name": "تحليل نتائج الاختبارات",
+          "witnessType": "",
+          "hasWitness": false
+        },
+        {
+          "rowKey": "std-10-r2",
+          "name": "تحليل نتائج اختبار التحضيري (مادة الاجتماعيات — الفترة الثانية 1448هـ)",
+          "witnessType": "تقرير / صور",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-10-r3",
+          "name": "معالجة الفاقد التعليمي",
+          "witnessType": "",
+          "hasWitness": false
+        },
+        {
+          "rowKey": "std-10-r4",
+          "name": "تشخيص مستويات الطلاب",
+          "witnessType": "سجل / تقرير / صور",
+          "hasWitness": true
+        }
+      ]
+    },
+    {
+      "stdKey": "std-11",
+      "order": 11,
+      "title": "١١- تنوع أساليب التقويم",
+      "weight": "الوزن النسبي: ١٠٪",
+      "items": [
+        {
+          "rowKey": "std-11-r1",
+          "name": "نماذج من الاختبارات الورقية",
+          "witnessType": "",
+          "hasWitness": false
+        },
+        {
+          "rowKey": "std-11-r2",
+          "name": "نماذج من الاختبارات الإلكترونية",
+          "witnessType": "نماذج / صور / باركود",
+          "hasWitness": true
+        },
+        {
+          "rowKey": "std-11-r3",
+          "name": "ملفات إنجاز الطالب",
+          "witnessType": "",
+          "hasWitness": false
+        },
+        {
+          "rowKey": "std-11-r4",
+          "name": "المهام الأدائية والمشاريع",
+          "witnessType": "",
+          "hasWitness": false
+        },
+        {
+          "rowKey": "std-11-r5",
+          "name": "أدوات التقويم البديل والتقويم الختامي/البنائي المضمنة في تقارير الاستراتيجيات (بطاقة الخروج 3-2-1، استراتيجية 1-2-3، والدقيقة الواحدة)",
+          "witnessType": "تقرير / صور / باركود",
+          "hasWitness": true
+        }
+      ]
+    }
+  ]
+}

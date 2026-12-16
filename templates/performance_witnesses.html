@@ -812,71 +812,15 @@
         font-size: 13.5px; font-weight: 600; vertical-align: middle; line-height: 1.6;
     }
     .witness-table tbody tr:not(.witness-subrow):nth-child(odd) { background: #fcfcfd; }
+    .witness-table td.col-witness,
+    .witness-table th.col-witness { width: 62%; }
     .witness-table td.col-witness { text-align: right; }
-    .witness-table th.col-witness-check,
-    .witness-table td.col-witness-check {
-        text-align: center;
-        vertical-align: middle;
-        padding: 6px 4px;
-    }
-    .witness-check-pill {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 28px;
-        height: 28px;
-        border-radius: 7px;
-        border: 2px solid #cbd5e1;
-        background: #f8fafc;
-        color: transparent;
-        cursor: pointer;
-        user-select: none;
-        transition: all 0.15s ease;
-        position: relative;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-    }
-    .witness-check-pill input[type="checkbox"] {
-        position: absolute;
-        opacity: 0;
-        width: 100%;
-        height: 100%;
-        margin: 0;
-        cursor: pointer;
-    }
-    .witness-check-pill .witness-check-icon {
-        font-size: 16px;
-        font-weight: 900;
-        line-height: 1;
-        pointer-events: none;
-    }
-    .witness-check-pill.is-checked,
-    .witness-check-pill:has(input[type="checkbox"]:checked) {
-        background: #16a34a !important;
-        border-color: #15803d !important;
-        color: #ffffff !important;
-        box-shadow: 0 1px 3px rgba(22, 163, 74, 0.25);
-    }
-    body.print-preview-mode .witness-check-pill,
-    body.pdf-exporting .witness-check-pill,
-    body.printing-now .witness-check-pill {
-        pointer-events: none;
-    }
-    .witness-table td.col-witness-type {
-        text-align: center;
-        font-size: 12.5px;
-        color: var(--purple);
-        background: #faf8fd;
-    }
+    .witness-table th.col-evidence,
+    .witness-table td.col-evidence { width: 38%; }
     .witness-table tr { transition: height 0.3s ease; }
     .witness-table .cell-content {
         outline: none; min-height: 22px; font-size: 13.5px; font-weight: 600; color: var(--text);
         padding: 3px 4px; border-radius: 3px;
-    }
-    .witness-table td.col-witness-type .cell-content {
-        font-size: 12.5px;
-        color: var(--purple);
-        font-weight: 800;
     }
     @media screen {
         body:not(.print-preview-mode):not(.pdf-exporting):not(.printing-now) .witness-table .cell-content:focus { background: #fff3cd; box-shadow: 0 0 0 1px var(--accent); }
@@ -2321,6 +2265,11 @@
         </div>
 
         <div class="witness-modal-section">
+            <h4>🏷️ نوع الشاهد (يظهر تلقائياً في ملف الأداء الوظيفي)</h4>
+            <input type="text" id="witnessTypeInput" placeholder="مثال: تقرير / صور / باركود (يُستنتج تلقائياً إذا تُرك فارغاً)">
+        </div>
+
+        <div class="witness-modal-section">
             <h4>🔗 إضافة رابط كشاهد (سيتم تحويله إلى باركود QR)</h4>
             <input type="url" id="linkInput" placeholder="https://example.com/witness" dir="ltr">
             <input type="text" id="linkTitleInput" placeholder="عنوان الرابط (اختياري)">
@@ -2708,7 +2657,7 @@
 </div>
 
 <!-- ================= صفحة 9: 1- أداء الواجبات الوظيفية ================= -->
-<div class="page has-overflow-witness" data-toc-key="std-1" data-section-title="المعيار ١: أداء الواجبات الوظيفية">
+<div class="page has-overflow-witness" data-toc-key="std-1" data-section-title="المعيار ١: أداء الواجبات الوظيفية" data-sync-std="std-1">
     <div class="witness-page">
         <div class="witness-title">١- أداء الواجبات الوظيفية</div>
         <div class="witness-weight">الوزن النسبي: ١٠٪</div>
@@ -2717,68 +2666,48 @@
         </div>
         <table class="witness-table">
             <thead>
-                <tr><th style="width:45%;">الفقرة</th><th class="col-witness-check" style="width:9%;">العلامة</th><th style="width:16%;">نوع الشاهد</th><th style="width:30%;">الشاهد</th></tr>
+                <tr><th class="col-witness" style="width:62%;">الفقرة</th><th class="col-evidence" style="width:38%;">الشاهد</th></tr>
             </thead>
             <tbody id="std-tbody-1">
-                <tr>
-                    <td class="col-witness" style="width:45%;"><div class="cell-content" contenteditable="true">التقيد بالدوام الرسمي</div></td>
-                    <td class="col-witness-check" style="width:9%;"><label class="witness-check-pill is-checked" title="تم التوثيق (صح)"><input type="checkbox" checked="checked" onchange="toggleWitnessRowCheck(this)"><span class="witness-check-icon">✓</span></label></td>
-                    <td class="col-witness-type" style="width:16%;"><div class="cell-content" contenteditable="true">سجل / باركود</div></td>
-                    <td class="col-evidence" style="width:30%;" data-witness='{"images":[],"links":[{"url":"https://drive.google.com/file/d/19ocj5dJgsTVjvFvG8vSwg658h5FG2y_e/view?usp=drivesdk","hideLabel":true},{"url":"https://drive.google.com/file/d/1jcfLxeyaHaV51fL9SVYJ7bLTbdHr0DJI/view?usp=drivesdk","hideLabel":true},{"url":"https://drive.google.com/file/d/1GJHpb4fdTKGPRz7g33sSP4nsj5auLRBJ/view?usp=drivesdk","hideLabel":true}],"hideLabels":true,"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"opposite","columns":"auto"}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-1-r1" data-witness-type="سجل / باركود">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">التقيد بالدوام الرسمي</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":[],"links":[{"url":"https://drive.google.com/file/d/19ocj5dJgsTVjvFvG8vSwg658h5FG2y_e/view?usp=drivesdk","hideLabel":true},{"url":"https://drive.google.com/file/d/1jcfLxeyaHaV51fL9SVYJ7bLTbdHr0DJI/view?usp=drivesdk","hideLabel":true},{"url":"https://drive.google.com/file/d/1GJHpb4fdTKGPRz7g33sSP4nsj5auLRBJ/view?usp=drivesdk","hideLabel":true}],"hideLabels":true,"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"opposite","columns":"auto","witnessType":"سجل / باركود"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:45%;"><div class="cell-content" contenteditable="true">تأدية الحصص الدراسية وفق الجدول الدراسي</div></td>
-                    <td class="col-witness-check" style="width:9%;"><label class="witness-check-pill is-checked" title="تم التوثيق (صح)"><input type="checkbox" checked="checked" onchange="toggleWitnessRowCheck(this)"><span class="witness-check-icon">✓</span></label></td>
-                    <td class="col-witness-type" style="width:16%;"><div class="cell-content" contenteditable="true">جدول / صور / باركود</div></td>
-                    <td class="col-evidence" style="width:30%;" data-witness='{"images":["/assets/aistudio/w26_wa0028_goods_teams.jpg","/assets/aistudio/w26_wa0008_goods_chat.jpg","/assets/aistudio/w26_new_teams_coastal_islands.jpg"],"imageCaptions":["توثيق تأدية حصة دراسية عن بُعد لمادة الدراسات الاجتماعية (الصف الرابع: درس السلع) عبر منصة تيمز بتاريخ ٤ رجب ١٤٤٨هـ (المنظم: أ/ أسماء ياسين الخيري، الحضور: ٢٧ طالبة).","توثيق متابعة الشرح والتفاعل المباشر للطالبات عبر منصة تيمز في درس «السلع الضرورية وغير الضرورية» (الحضور: ٢٩ طالبة).","توثيق تأدية حصة دراسية عن بُعد لمادة الدراسات الاجتماعية (درس: المناطق الساحلية والجزر، ٣٠:٢٢ دقيقة) عبر منصة تيمز بتاريخ الخميس ٢٣ جمادى الآخرة ١٤٤٨هـ."],"links":[{"url":"https://drive.google.com/file/d/1c-yRoUNup_gHrNM4ohD4JgnUFClQoI-L/view?usp=drivesdk","title":"شاهد تأدية الحصص (1)"},{"url":"https://drive.google.com/file/d/1S8npPKtRe_pH2Z-H4FktfU6H3zDVLgzh/view?usp=drivesdk","title":"شاهد تأدية الحصص (2)"}],"imageSize":215,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":3}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-1-r2" data-witness-type="جدول / صور / باركود">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">تأدية الحصص الدراسية وفق الجدول الدراسي</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/w26_wa0028_goods_teams.jpg","/assets/aistudio/w26_wa0008_goods_chat.jpg","/assets/aistudio/w26_new_teams_coastal_islands.jpg"],"imageCaptions":["توثيق تأدية حصة دراسية عن بُعد لمادة الدراسات الاجتماعية (الصف الرابع: درس السلع) عبر منصة تيمز بتاريخ ٤ رجب ١٤٤٨هـ (المنظم: أ/ أسماء ياسين الخيري، الحضور: ٢٧ طالبة).","توثيق متابعة الشرح والتفاعل المباشر للطالبات عبر منصة تيمز في درس «السلع الضرورية وغير الضرورية» (الحضور: ٢٩ طالبة).","توثيق تأدية حصة دراسية عن بُعد لمادة الدراسات الاجتماعية (درس: المناطق الساحلية والجزر، ٣٠:٢٢ دقيقة) عبر منصة تيمز بتاريخ الخميس ٢٣ جمادى الآخرة ١٤٤٨هـ."],"links":[{"url":"https://drive.google.com/file/d/1c-yRoUNup_gHrNM4ohD4JgnUFClQoI-L/view?usp=drivesdk","title":"شاهد تأدية الحصص (1)"},{"url":"https://drive.google.com/file/d/1S8npPKtRe_pH2Z-H4FktfU6H3zDVLgzh/view?usp=drivesdk","title":"شاهد تأدية الحصص (2)"}],"imageSize":215,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":3,"witnessType":"جدول / صور / باركود"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:45%;"><div class="cell-content" contenteditable="true">المشاركة في الإشراف والمناسبات وحصص الانتظار</div></td>
-                    <td class="col-witness-check" style="width:9%;"><label class="witness-check-pill is-checked" title="تم التوثيق (صح)"><input type="checkbox" checked="checked" onchange="toggleWitnessRowCheck(this)"><span class="witness-check-icon">✓</span></label></td>
-                    <td class="col-witness-type" style="width:16%;"><div class="cell-content" contenteditable="true">جدول / صور / لقطة شاشة</div></td>
-                    <td class="col-evidence" style="width:30%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261102-WA0010.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261102-WA0016.jpg","/assets/aistudio/IMG-20261102-WA0038_d979d12d.jpg","/assets/aistudio/IMG-20261102-WA0030_654f2211.jpg"],"imageCaptions":[],"links":[],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-1-r3" data-witness-type="جدول / صور / لقطة شاشة">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">المشاركة في الإشراف والمناسبات وحصص الانتظار</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261102-WA0010.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261102-WA0016.jpg","/assets/aistudio/IMG-20261102-WA0038_d979d12d.jpg","/assets/aistudio/IMG-20261102-WA0030_654f2211.jpg"],"imageCaptions":[],"links":[],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2,"witnessType":"جدول / صور / لقطة شاشة"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:45%;"><div class="cell-content" contenteditable="true">إعداد ومتابعة الدروس والواجبات والاختبارات</div></td>
-                    <td class="col-witness-check" style="width:9%;"><label class="witness-check-pill is-checked" title="تم التوثيق (صح)"><input type="checkbox" checked="checked" onchange="toggleWitnessRowCheck(this)"><span class="witness-check-icon">✓</span></label></td>
-                    <td class="col-witness-type" style="width:16%;"><div class="cell-content" contenteditable="true">سجل / تقرير / باركود</div></td>
-                    <td class="col-evidence" style="width:30%;" data-witness='{"images":["/assets/aistudio/w26_new_rasid_report.jpg"],"imageCaptions":["تقرير راصد الرسمي عبر منصة مدرستي بتاريخ ٢٠٢٦/١١/١٦م (أ/ أسماء ياسين الخيري): دخول المعلم ١٠٠٪، التصحيح لدى المعلم ١٠٠٪، الوصول لأدوات المنصة ١٠٠٪، وإعداد الدروس ٩٦.٢٪ (٢٥ من ٢٦)."],"links":[{"url":"https://docs.google.com/presentation/d/1urZ5OA8cZr9CQcKG9Y1l-N0jIbkqMeVW/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"سجل متابعة الدروس والواجبات (1)"},{"url":"https://docs.google.com/presentation/d/1YG0Nl8hhYIpEgrSyTZtDUR7_aU2uJbWc/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"سجل متابعة الدروس والواجبات (2)"},{"url":"https://docs.google.com/presentation/d/1MoWvI2PdqnNCuckDuhd2mayFEg91huJ3/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"سجل متابعة الدروس والواجبات (3)"},{"url":"https://docs.google.com/presentation/d/1lpdljaVELsj-Bv_pYfhQmHbNxP0HL7jb/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"سجل متابعة الدروس والواجبات (4)"},{"url":"https://docs.google.com/presentation/d/1wh2topSLeiW8tR3CJwhk-kxznMw8zNjy/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"سجل متابعة الدروس والواجبات (5)"},{"url":"https://docs.google.com/presentation/d/1h64P41jtkobKZuW35_QayEL2cOuDMVOE/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"سجل متابعة الدروس والواجبات (6)"}],"imageSize":320,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":1}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-1-r4" data-witness-type="سجل / تقرير / باركود">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">إعداد ومتابعة الدروس والواجبات والاختبارات</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/w26_new_rasid_report.jpg"],"imageCaptions":["تقرير راصد الرسمي عبر منصة مدرستي بتاريخ ٢٠٢٦/١١/١٦م (أ/ أسماء ياسين الخيري): دخول المعلم ١٠٠٪، التصحيح لدى المعلم ١٠٠٪، الوصول لأدوات المنصة ١٠٠٪، وإعداد الدروس ٩٦.٢٪ (٢٥ من ٢٦)."],"links":[{"url":"https://docs.google.com/presentation/d/1urZ5OA8cZr9CQcKG9Y1l-N0jIbkqMeVW/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"سجل متابعة الدروس والواجبات (1)"},{"url":"https://docs.google.com/presentation/d/1YG0Nl8hhYIpEgrSyTZtDUR7_aU2uJbWc/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"سجل متابعة الدروس والواجبات (2)"},{"url":"https://docs.google.com/presentation/d/1MoWvI2PdqnNCuckDuhd2mayFEg91huJ3/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"سجل متابعة الدروس والواجبات (3)"},{"url":"https://docs.google.com/presentation/d/1lpdljaVELsj-Bv_pYfhQmHbNxP0HL7jb/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"سجل متابعة الدروس والواجبات (4)"},{"url":"https://docs.google.com/presentation/d/1wh2topSLeiW8tR3CJwhk-kxznMw8zNjy/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"سجل متابعة الدروس والواجبات (5)"},{"url":"https://docs.google.com/presentation/d/1h64P41jtkobKZuW35_QayEL2cOuDMVOE/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"سجل متابعة الدروس والواجبات (6)"}],"imageSize":320,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":1,"witnessType":"سجل / تقرير / باركود"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:45%;"><div class="cell-content" contenteditable="true">يوم المعلم (الاحتفاء بالمعلمات وتكريمهن)</div></td>
-                    <td class="col-witness-check" style="width:9%;"><label class="witness-check-pill is-checked" title="تم التوثيق (صح)"><input type="checkbox" checked="checked" onchange="toggleWitnessRowCheck(this)"><span class="witness-check-icon">✓</span></label></td>
-                    <td class="col-witness-type" style="width:16%;"><div class="cell-content" contenteditable="true">باركود / فيديو</div></td>
-                    <td class="col-evidence" style="width:30%;" data-witness='{"images":[],"links":[{"url":"https://drive.google.com/file/d/1FOQSZTERnYH_YdJv2TkNmfIzOSaoL-2T/view?usp=drivesdk","hideLabel":true,"mediaType":"video"},{"url":"https://drive.google.com/file/d/1Jt83EhhQo1walbLzfTv6L8X3ENBoRkWl/view?usp=drivesdk","hideLabel":true,"mediaType":"video"}],"hideLabels":true,"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"opposite","columns":"auto"}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-1-r5" data-witness-type="باركود / فيديو">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">يوم المعلم (الاحتفاء بالمعلمات وتكريمهن)</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":[],"links":[{"url":"https://drive.google.com/file/d/1FOQSZTERnYH_YdJv2TkNmfIzOSaoL-2T/view?usp=drivesdk","hideLabel":true,"mediaType":"video"},{"url":"https://drive.google.com/file/d/1Jt83EhhQo1walbLzfTv6L8X3ENBoRkWl/view?usp=drivesdk","hideLabel":true,"mediaType":"video"}],"hideLabels":true,"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"opposite","columns":"auto","witnessType":"باركود / فيديو"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:45%;"><div class="cell-content" contenteditable="true">أسبوع الفضاء العالمي</div></td>
-                    <td class="col-witness-check" style="width:9%;"><label class="witness-check-pill" title="تحديد / إلغاء العلامة"><input type="checkbox" onchange="toggleWitnessRowCheck(this)"><span class="witness-check-icon">✓</span></label></td>
-                    <td class="col-witness-type" style="width:16%;"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
-                    <td class="col-evidence" style="width:30%;"><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-1-r6" data-witness-type="تقرير / صور">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">أسبوع الفضاء العالمي</div></td>
+                    <td class="col-evidence" style="width:38%;"><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:45%;"><div class="cell-content" contenteditable="true">اليوم الوطني للمملكة العربية السعودية</div></td>
-                    <td class="col-witness-check" style="width:9%;"><label class="witness-check-pill is-checked" title="تم التوثيق (صح)"><input type="checkbox" checked="checked" onchange="toggleWitnessRowCheck(this)"><span class="witness-check-icon">✓</span></label></td>
-                    <td class="col-witness-type" style="width:16%;"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
-                    <td class="col-evidence" style="width:30%;" data-witness='{"images":["/assets/aistudio/IMG-20261102-WA0032_73e8cb1e.jpg","/assets/aistudio/IMG-20261102-WA0037_0a5d93ab.jpg","/assets/aistudio/IMG-20261102-WA0045_c509e36a.jpg","/assets/aistudio/IMG-20261102-WA0031_07f2e4a1.jpg","/assets/aistudio/IMG-20261102-WA0013_3539e16a.jpg","/assets/aistudio/IMG-20261102-WA0040_3fb0b0dd.jpg","/assets/aistudio/IMG-20261102-WA0028_eb4e5c02.jpg","/assets/aistudio/IMG-20261102-WA0018_ce43b9e9.jpg","/assets/aistudio/IMG-20261102-WA0025_fac8bd66.jpg","/assets/aistudio/IMG-20261102-WA0022_c5280432.jpg","/assets/aistudio/IMG-20261102-WA0011_65319a61.jpg","/assets/aistudio/IMG-20261102-WA0006_3f0c49da.jpg","/assets/aistudio/IMG-20261102-WA0010_ee6f90ce.jpg","/assets/aistudio/IMG-20261102-WA0046_500ee5a0.jpg"],"links":[],"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":4}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-1-r7" data-witness-type="تقرير / صور">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">اليوم الوطني للمملكة العربية السعودية</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/IMG-20261102-WA0032_73e8cb1e.jpg","/assets/aistudio/IMG-20261102-WA0037_0a5d93ab.jpg","/assets/aistudio/IMG-20261102-WA0045_c509e36a.jpg","/assets/aistudio/IMG-20261102-WA0031_07f2e4a1.jpg","/assets/aistudio/IMG-20261102-WA0013_3539e16a.jpg","/assets/aistudio/IMG-20261102-WA0040_3fb0b0dd.jpg","/assets/aistudio/IMG-20261102-WA0028_eb4e5c02.jpg","/assets/aistudio/IMG-20261102-WA0018_ce43b9e9.jpg","/assets/aistudio/IMG-20261102-WA0025_fac8bd66.jpg","/assets/aistudio/IMG-20261102-WA0022_c5280432.jpg","/assets/aistudio/IMG-20261102-WA0011_65319a61.jpg","/assets/aistudio/IMG-20261102-WA0006_3f0c49da.jpg","/assets/aistudio/IMG-20261102-WA0010_ee6f90ce.jpg","/assets/aistudio/IMG-20261102-WA0046_500ee5a0.jpg"],"links":[],"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":4,"witnessType":"تقرير / صور"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:45%;"><div class="cell-content" contenteditable="true">اليوم العالمي للغة العربية</div></td>
-                    <td class="col-witness-check" style="width:9%;"><label class="witness-check-pill" title="تحديد / إلغاء العلامة"><input type="checkbox" onchange="toggleWitnessRowCheck(this)"><span class="witness-check-icon">✓</span></label></td>
-                    <td class="col-witness-type" style="width:16%;"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
-                    <td class="col-evidence" style="width:30%;"><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-1-r8" data-witness-type="تقرير / صور">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">اليوم العالمي للغة العربية</div></td>
+                    <td class="col-evidence" style="width:38%;"><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:45%;"><div class="cell-content" contenteditable="true">اليوم الخليجي للمرأة</div></td>
-                    <td class="col-witness-check" style="width:9%;"><label class="witness-check-pill" title="تحديد / إلغاء العلامة"><input type="checkbox" onchange="toggleWitnessRowCheck(this)"><span class="witness-check-icon">✓</span></label></td>
-                    <td class="col-witness-type" style="width:16%;"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
-                    <td class="col-evidence" style="width:30%;"><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-1-r9" data-witness-type="تقرير / صور">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">اليوم الخليجي للمرأة</div></td>
+                    <td class="col-evidence" style="width:38%;"><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:45%;"><div class="cell-content" contenteditable="true">تفعيل المناسبات العالمية (اليوم العالمي للأشخاص ذوي الإعاقة) وإشراك الطالبات في الأنشطة التوعوية</div></td>
-                    <td class="col-witness-check" style="width:9%;"><label class="witness-check-pill is-checked" title="تم التوثيق (صح)"><input type="checkbox" checked="checked" onchange="toggleWitnessRowCheck(this)"><span class="witness-check-icon">✓</span></label></td>
-                    <td class="col-witness-type" style="width:16%;"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
-                    <td class="col-evidence" style="width:30%;" data-witness='{"images":["/assets/aistudio/IMG-20261206-WA0014_eb789969.jpg"],"imageCaptions":["شاهد رقم (1): توثيق تفعيل اليوم العالمي للأشخاص ذوي الإعاقة، وإشراك الطالبات في الأنشطة التوعوية، والتواصل مع أولياء الأمور لتسليم شهادات الورشة."],"links":[],"imageSize":320,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":1}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-1-r10" data-witness-type="تقرير / صور">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">تفعيل المناسبات العالمية (اليوم العالمي للأشخاص ذوي الإعاقة) وإشراك الطالبات في الأنشطة التوعوية</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/IMG-20261206-WA0014_eb789969.jpg"],"imageCaptions":["شاهد رقم (1): توثيق تفعيل اليوم العالمي للأشخاص ذوي الإعاقة، وإشراك الطالبات في الأنشطة التوعوية، والتواصل مع أولياء الأمور لتسليم شهادات الورشة."],"links":[],"imageSize":320,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":1,"witnessType":"تقرير / صور"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
             </tbody>
         </table>
@@ -2786,7 +2715,7 @@
 </div>
 
 <!-- ================= صفحة 10: 2- التفاعل مع المجتمع ================= -->
-<div class="page has-overflow-witness" data-toc-key="std-2" data-section-title="المعيار ٢: التفاعل مع المجتمع">
+<div class="page has-overflow-witness" data-toc-key="std-2" data-section-title="المعيار ٢: التفاعل مع المجتمع" data-sync-std="std-2">
     <div class="witness-page">
         <div class="witness-title">٢- التفاعل مع المجتمع</div>
         <div class="witness-weight">الوزن النسبي: ١٠٪</div>
@@ -2795,50 +2724,36 @@
         </div>
         <table class="witness-table">
             <thead>
-                <tr><th style="width:45%;">الفقرة</th><th class="col-witness-check" style="width:9%;">العلامة</th><th style="width:16%;">نوع الشاهد</th><th style="width:30%;">الشاهد</th></tr>
+                <tr><th class="col-witness" style="width:62%;">الفقرة</th><th class="col-evidence" style="width:38%;">الشاهد</th></tr>
             </thead>
             <tbody id="std-tbody-2">
-                <tr>
-                    <td class="col-witness" style="width:45%;"><div class="cell-content" contenteditable="true">حضور المؤتمرات والندوات التعليمية</div></td>
-                    <td class="col-witness-check" style="width:9%;"><label class="witness-check-pill" title="تحديد / إلغاء العلامة"><input type="checkbox" onchange="toggleWitnessRowCheck(this)"><span class="witness-check-icon">✓</span></label></td>
-                    <td class="col-witness-type" style="width:16%;"><div class="cell-content" contenteditable="true">شهادة / تقرير</div></td>
-                    <td class="col-evidence" style="width:30%;"><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-2-r1" data-witness-type="شهادة / تقرير">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">حضور المؤتمرات والندوات التعليمية</div></td>
+                    <td class="col-evidence" style="width:38%;"><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:45%;"><div class="cell-content" contenteditable="true">المشاركة في ورش العمل التدريبية</div></td>
-                    <td class="col-witness-check" style="width:9%;"><label class="witness-check-pill" title="تحديد / إلغاء العلامة"><input type="checkbox" onchange="toggleWitnessRowCheck(this)"><span class="witness-check-icon">✓</span></label></td>
-                    <td class="col-witness-type" style="width:16%;"><div class="cell-content" contenteditable="true">شهادة / تقرير</div></td>
-                    <td class="col-evidence" style="width:30%;"><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-2-r2" data-witness-type="شهادة / تقرير">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">المشاركة في ورش العمل التدريبية</div></td>
+                    <td class="col-evidence" style="width:38%;"><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:45%;"><div class="cell-content" contenteditable="true">تقديم استشارات تربوية للمعلمين الجدد</div></td>
-                    <td class="col-witness-check" style="width:9%;"><label class="witness-check-pill" title="تحديد / إلغاء العلامة"><input type="checkbox" onchange="toggleWitnessRowCheck(this)"><span class="witness-check-icon">✓</span></label></td>
-                    <td class="col-witness-type" style="width:16%;"><div class="cell-content" contenteditable="true">تقرير / سجل</div></td>
-                    <td class="col-evidence" style="width:30%;"><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-2-r3" data-witness-type="تقرير / سجل">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">تقديم استشارات تربوية للمعلمين الجدد</div></td>
+                    <td class="col-evidence" style="width:38%;"><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:45%;"><div class="cell-content" contenteditable="true">المشاركة في المبادرات التعليمية</div></td>
-                    <td class="col-witness-check" style="width:9%;"><label class="witness-check-pill is-checked" title="تم التوثيق (صح)"><input type="checkbox" checked="checked" onchange="toggleWitnessRowCheck(this)"><span class="witness-check-icon">✓</span></label></td>
-                    <td class="col-witness-type" style="width:16%;"><div class="cell-content" contenteditable="true">تقرير</div></td>
-                    <td class="col-evidence" style="width:30%;" data-witness='{"images":[],"links":[],"reportRef":{"targetId":"witness-report-discipline-initiative","title":"تقرير تنفيذ مبادرة الانضباط المدرسي","badge":"شاهد مرفق أسفل الجدول"}}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-2-r4" data-witness-type="تقرير">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">المشاركة في المبادرات التعليمية</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":[],"links":[],"reportRef":{"targetId":"witness-report-discipline-initiative","title":"تقرير تنفيذ مبادرة الانضباط المدرسي","badge":"شاهد مرفق أسفل الجدول"},"witnessType":"تقرير"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:45%;"><div class="cell-content" contenteditable="true">الالتحاق ببرامج تدريبية حديثة</div></td>
-                    <td class="col-witness-check" style="width:9%;"><label class="witness-check-pill" title="تحديد / إلغاء العلامة"><input type="checkbox" onchange="toggleWitnessRowCheck(this)"><span class="witness-check-icon">✓</span></label></td>
-                    <td class="col-witness-type" style="width:16%;"><div class="cell-content" contenteditable="true">شهادة</div></td>
-                    <td class="col-evidence" style="width:30%;"><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-2-r5" data-witness-type="شهادة">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">الالتحاق ببرامج تدريبية حديثة</div></td>
+                    <td class="col-evidence" style="width:38%;"><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:45%;"><div class="cell-content" contenteditable="true">الحصول على شهادات مهنية معتمدة</div></td>
-                    <td class="col-witness-check" style="width:9%;"><label class="witness-check-pill" title="تحديد / إلغاء العلامة"><input type="checkbox" onchange="toggleWitnessRowCheck(this)"><span class="witness-check-icon">✓</span></label></td>
-                    <td class="col-witness-type" style="width:16%;"><div class="cell-content" contenteditable="true">شهادة</div></td>
-                    <td class="col-evidence" style="width:30%;"><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-2-r6" data-witness-type="شهادة">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">الحصول على شهادات مهنية معتمدة</div></td>
+                    <td class="col-evidence" style="width:38%;"><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:45%;"><div class="cell-content" contenteditable="true">تبادل الخبرات مع المعلمين</div></td>
-                    <td class="col-witness-check" style="width:9%;"><label class="witness-check-pill is-checked" title="تم التوثيق (صح)"><input type="checkbox" checked="checked" onchange="toggleWitnessRowCheck(this)"><span class="witness-check-icon">✓</span></label></td>
-                    <td class="col-witness-type" style="width:16%;"><div class="cell-content" contenteditable="true">شهادات / صور / لقطات شاشة</div></td>
-                    <td class="col-evidence" style="width:30%;" data-witness='{"images":["/assets/aistudio/w26_wa0032_cert_sheen.jpg","/assets/aistudio/w26_wa0003_cert_animals.jpg","/assets/aistudio/w26_wa0018_sheen_attendance.jpg","/assets/aistudio/screen_crop_4.jpg","/assets/aistudio/w26_wa0015_roleplay.jpg","/assets/aistudio/w26_wa0000_sheen_read.jpg","/assets/aistudio/w26_wa0010_sheen_sounds.jpg","/assets/aistudio/w26_wa0011_sheen_write.jpg","/assets/aistudio/w26_wa0021_sheen_hands.jpg"],"imageCaptions":["الدرس التطبيقي (١) — أ/ عائشة معشي: شهادة شكر وتقدير للمعلمة أسماء ياسين خيري لحضور الدرس التطبيقي «حرف (ش)» وتبادل الخبرات التربوية.","الدرس التطبيقي (٢) — أ/ أحلام يحيى حنتول: شهادة شكر وتقدير للمعلمة أسماء ياسين الخيري لحضورها الدرس التطبيقي «الإحسان إلى الحيوان» بتاريخ ١٤٤٨/٧/١هـ.","الدرس التطبيقي (١) — أ/ عائشة معشي: لقطة قائمة المشاركين في درس «حرف الشين» عبر تيمز وتظهر حضور المعلمة أسماء ياسين الخيري (٥٧ مشاركة).","الدرس التطبيقي (٢) — أ/ أحلام حنتول: غلاف حضور الدرس التطبيقي «إحسان النبي ﷺ إلى الحيوان» عبر منصة تيمز.","الدرس التطبيقي (٢) — أ/ أحلام حنتول: تطبيق استراتيجية (لعب الأدوار) في مواقف الرفق بالحيوان عبر تيمز.","الدرس التطبيقي (١) — أ/ عائشة معشي: حضور درس «حرف الشين» — قراءة نص «يوم المهنة» (٤٩ مشاركة).","الدرس التطبيقي (١) — أ/ عائشة معشي: التمييز بين الصوت القصير والطويل باستخدام القلم التفاعلي (٦٢ مشاركة).","الدرس التطبيقي (١) — أ/ عائشة معشي: تدريب الكتابة التفاعلي لحرف الشين عبر منصة تيمز (٦٣ مشاركة).","الدرس التطبيقي (١) — أ/ عائشة معشي: متابعة التفاعل المنظم برفع الأيدي خلال درس «حرف الشين» (٦١ مشاركة)."],"links":[],"imageSize":215,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":3}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-2-r7" data-witness-type="شهادات / صور / لقطات شاشة">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">تبادل الخبرات مع المعلمين</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/w26_wa0032_cert_sheen.jpg","/assets/aistudio/w26_wa0003_cert_animals.jpg","/assets/aistudio/w26_wa0018_sheen_attendance.jpg","/assets/aistudio/screen_crop_4.jpg","/assets/aistudio/w26_wa0015_roleplay.jpg","/assets/aistudio/w26_wa0000_sheen_read.jpg","/assets/aistudio/w26_wa0010_sheen_sounds.jpg","/assets/aistudio/w26_wa0011_sheen_write.jpg","/assets/aistudio/w26_wa0021_sheen_hands.jpg"],"imageCaptions":["الدرس التطبيقي (١) — أ/ عائشة معشي: شهادة شكر وتقدير للمعلمة أسماء ياسين خيري لحضور الدرس التطبيقي «حرف (ش)» وتبادل الخبرات التربوية.","الدرس التطبيقي (٢) — أ/ أحلام يحيى حنتول: شهادة شكر وتقدير للمعلمة أسماء ياسين الخيري لحضورها الدرس التطبيقي «الإحسان إلى الحيوان» بتاريخ ١٤٤٨/٧/١هـ.","الدرس التطبيقي (١) — أ/ عائشة معشي: لقطة قائمة المشاركين في درس «حرف الشين» عبر تيمز وتظهر حضور المعلمة أسماء ياسين الخيري (٥٧ مشاركة).","الدرس التطبيقي (٢) — أ/ أحلام حنتول: غلاف حضور الدرس التطبيقي «إحسان النبي ﷺ إلى الحيوان» عبر منصة تيمز.","الدرس التطبيقي (٢) — أ/ أحلام حنتول: تطبيق استراتيجية (لعب الأدوار) في مواقف الرفق بالحيوان عبر تيمز.","الدرس التطبيقي (١) — أ/ عائشة معشي: حضور درس «حرف الشين» — قراءة نص «يوم المهنة» (٤٩ مشاركة).","الدرس التطبيقي (١) — أ/ عائشة معشي: التمييز بين الصوت القصير والطويل باستخدام القلم التفاعلي (٦٢ مشاركة).","الدرس التطبيقي (١) — أ/ عائشة معشي: تدريب الكتابة التفاعلي لحرف الشين عبر منصة تيمز (٦٣ مشاركة).","الدرس التطبيقي (١) — أ/ عائشة معشي: متابعة التفاعل المنظم برفع الأيدي خلال درس «حرف الشين» (٦١ مشاركة)."],"links":[],"imageSize":215,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":3,"witnessType":"شهادات / صور / لقطات شاشة"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
             </tbody>
         </table>
@@ -2918,7 +2833,7 @@
 </div>
 
 <!-- ================= صفحة 11: 3- التفاعل مع أولياء الأمور ================= -->
-<div class="page has-overflow-witness" data-toc-key="std-3" data-section-title="المعيار ٣: التفاعل مع أولياء الأمور">
+<div class="page has-overflow-witness" data-toc-key="std-3" data-section-title="المعيار ٣: التفاعل مع أولياء الأمور" data-sync-std="std-3">
     <div class="witness-page">
         <div class="witness-title">٣- التفاعل مع أولياء الأمور</div>
         <div class="witness-weight">الوزن النسبي: ١٠٪</div>
@@ -2927,40 +2842,34 @@
         </div>
         <table class="witness-table">
             <thead>
-                <tr><th style="width:50%;">الفقرة</th><th style="width:17%;">نوع الشاهد</th><th style="width:33%;">الشاهد</th></tr>
+                <tr><th class="col-witness" style="width:62%;">الفقرة</th><th class="col-evidence" style="width:38%;">الشاهد</th></tr>
             </thead>
             <tbody id="std-tbody-3">
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">تنظيم اجتماعات دورية مع أولياء الأمور</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">تقرير / سجل</div></td>
-                    <td class="col-evidence" style="width:33%;"><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-3-r1" data-witness-type="تقرير / سجل">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">تنظيم اجتماعات دورية مع أولياء الأمور</div></td>
+                    <td class="col-evidence" style="width:38%;"><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">إرسال تقارير منتظمة عن أداء الطلاب</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">تقرير / سجل</div></td>
-                    <td class="col-evidence" style="width:33%;"><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-3-r2" data-witness-type="تقرير / سجل">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">إرسال تقارير منتظمة عن أداء الطلاب</div></td>
+                    <td class="col-evidence" style="width:38%;"><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">استخدام وسائل التواصل الحديثة</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">رسائل / صور</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/IMG-20261206-WA0014_eb789969.jpg","/assets/aistudio/IMG-20261206-WA0013_d1207550.jpg","/assets/aistudio/IMG-20261206-WA0007_338d1036.jpg","/assets/aistudio/IMG-20261206-WA0009_c8929b21.jpg"],"imageCaptions":["شاهد رقم (1): التواصل مع أولياء الأمور لتسليم شهادات حضور الورشة والمشاركة في اليوم العالمي للأشخاص ذوي الإعاقة.","شاهد رقم (2): دعوة أولياء الأمور لحضور تكريم بناتهم المتفوقات في الرياضيات والعلوم (الصف الخامس) وتوثيق الشهادات.","شاهد: تواصل معلمة الصف السادس مع أولياء الأمور عبر الواتساب لتكريم الطالبات الحاصلات على الدرجة الكاملة في اختبار الفترة الأولى، وحث الأسر على متابعة دخول بناتهن للاختبار الثاني وتقديم الأعذار في حال الغياب.","شاهد رقم (9): متابعة أولياء الأمور لإرسال الواجبات، وإعلان مسابقة سافي والاختبار التحضيري، وتعزيز الالتزام."],"links":[],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-3-r3" data-witness-type="رسائل / صور">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">استخدام وسائل التواصل الحديثة</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/IMG-20261206-WA0014_eb789969.jpg","/assets/aistudio/IMG-20261206-WA0013_d1207550.jpg","/assets/aistudio/IMG-20261206-WA0007_338d1036.jpg","/assets/aistudio/IMG-20261206-WA0009_c8929b21.jpg"],"imageCaptions":["شاهد رقم (1): التواصل مع أولياء الأمور لتسليم شهادات حضور الورشة والمشاركة في اليوم العالمي للأشخاص ذوي الإعاقة.","شاهد رقم (2): دعوة أولياء الأمور لحضور تكريم بناتهم المتفوقات في الرياضيات والعلوم (الصف الخامس) وتوثيق الشهادات.","شاهد: تواصل معلمة الصف السادس مع أولياء الأمور عبر الواتساب لتكريم الطالبات الحاصلات على الدرجة الكاملة في اختبار الفترة الأولى، وحث الأسر على متابعة دخول بناتهن للاختبار الثاني وتقديم الأعذار في حال الغياب.","شاهد رقم (9): متابعة أولياء الأمور لإرسال الواجبات، وإعلان مسابقة سافي والاختبار التحضيري، وتعزيز الالتزام."],"links":[],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2,"witnessType":"رسائل / صور"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">تنويع قنوات التواصل مع أولياء الأمور لمتابعة التحصيل الدراسي</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">رسائل / صور</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/IMG-20261206-WA0007_338d1036.jpg","/assets/aistudio/IMG-20261206-WA0008_8c5475fe.jpg"],"imageCaptions":["شاهد: تواصل معلمة الصف السادس مع أولياء الأمور عبر الواتساب لتكريم الطالبات الحاصلات على الدرجة الكاملة في اختبار الفترة الأولى، وحث الأسر على متابعة دخول بناتهن للاختبار الثاني وتقديم الأعذار في حال الغياب.","شاهد رقم (4): التواصل الفردي عبر مجموعة الواتساب (نجمات الصف الرابع) لمتابعة تحصيل الطالبات وتوجيه اللاتي يحتجن متابعة خاصة («تواصلوا معي خاص»)، مع تعميم الإرشادات التربوية للموجهة الطلابية ومديرة المدرسة."],"links":[],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-3-r4" data-witness-type="رسائل / صور">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">تنويع قنوات التواصل مع أولياء الأمور لمتابعة التحصيل الدراسي</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/IMG-20261206-WA0007_338d1036.jpg","/assets/aistudio/IMG-20261206-WA0008_8c5475fe.jpg"],"imageCaptions":["شاهد: تواصل معلمة الصف السادس مع أولياء الأمور عبر الواتساب لتكريم الطالبات الحاصلات على الدرجة الكاملة في اختبار الفترة الأولى، وحث الأسر على متابعة دخول بناتهن للاختبار الثاني وتقديم الأعذار في حال الغياب.","شاهد رقم (4): التواصل الفردي عبر مجموعة الواتساب (نجمات الصف الرابع) لمتابعة تحصيل الطالبات وتوجيه اللاتي يحتجن متابعة خاصة («تواصلوا معي خاص»)، مع تعميم الإرشادات التربوية للموجهة الطلابية ومديرة المدرسة."],"links":[],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2,"witnessType":"رسائل / صور"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">الاستماع لملاحظات أولياء الأمور</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">سجل / رسائل</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/IMG-20261206-WA0011_1d2f76eb.jpg","/assets/aistudio/IMG-20261206-WA0010_cb96b365.jpg"],"imageCaptions":["شاهد رقم (6): التفاعل الفوري مع ملاحظة ولي أمر الطالبة (رحمه) وتعديل رابط الاختبار التحضيري، وإشراك أولياء الأمور في الخطة الأسبوعية للمراجعة (من ص 64 إلى ص 94).","شاهد رقم (7): متابعة استفسارات أولياء الأمور حول رابط الاختبار الإلكتروني التحضيري وإرسال خطة مراجعة الوحدة الثانية."],"links":[],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-3-r5" data-witness-type="سجل / رسائل">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">الاستماع لملاحظات أولياء الأمور</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/IMG-20261206-WA0011_1d2f76eb.jpg","/assets/aistudio/IMG-20261206-WA0010_cb96b365.jpg"],"imageCaptions":["شاهد رقم (6): التفاعل الفوري مع ملاحظة ولي أمر الطالبة (رحمه) وتعديل رابط الاختبار التحضيري، وإشراك أولياء الأمور في الخطة الأسبوعية للمراجعة (من ص 64 إلى ص 94).","شاهد رقم (7): متابعة استفسارات أولياء الأمور حول رابط الاختبار الإلكتروني التحضيري وإرسال خطة مراجعة الوحدة الثانية."],"links":[],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2,"witnessType":"سجل / رسائل"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">التواصل مع الأسرة وأولياء الأمور في إطار مبادرة الانضباط المدرسي وفرصة «وعي رقمي» التوعوية</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">تقرير</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":[],"links":[],"reportRef":{"targetId":"witness-report-parent-digital-awareness","title":"شاهد التواصل مع الأسرة وأولياء الأمور (مبادرة الانضباط المدرسي وفرصة وعي رقمي)","badge":"شاهد مرفق أسفل الجدول"}}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-3-r6" data-witness-type="تقرير">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">التواصل مع الأسرة وأولياء الأمور في إطار مبادرة الانضباط المدرسي وفرصة «وعي رقمي» التوعوية</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":[],"links":[],"reportRef":{"targetId":"witness-report-parent-digital-awareness","title":"شاهد التواصل مع الأسرة وأولياء الأمور (مبادرة الانضباط المدرسي وفرصة وعي رقمي)","badge":"شاهد مرفق أسفل الجدول"},"witnessType":"تقرير"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-            </tbody>
+                       </tbody>
         </table>
     </div>
 </div>
@@ -3001,7 +2910,7 @@
 </div>
 
 <!-- ================= صفحة 12: 4- التنويع في استراتيجيات التدريس ================= -->
-<div class="page has-overflow-witness" data-toc-key="std-4" data-section-title="المعيار ٤: التنويع في استراتيجيات التدريس">
+<div class="page has-overflow-witness" data-toc-key="std-4" data-section-title="المعيار ٤: التنويع في استراتيجيات التدريس" data-sync-std="std-4">
     <div class="witness-page">
         <div class="witness-title">٤- التنويع في استراتيجيات التدريس</div>
         <div class="witness-weight">الوزن النسبي: ١٠٪</div>
@@ -3010,90 +2919,74 @@
         </div>
         <table class="witness-table">
             <thead>
-                <tr><th style="width:50%;">الفقرة</th><th style="width:17%;">نوع الشاهد</th><th style="width:33%;">الشاهد</th></tr>
+                <tr><th class="col-witness" style="width:62%;">الفقرة</th><th class="col-evidence" style="width:38%;">الشاهد</th></tr>
             </thead>
             <tbody id="std-tbody-4">
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">تقرير تنفيذ استراتيجية تعليمية</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261112-WA0001.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261111-WA0026.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261115-WA0004.jpg"],"links":[],"imageSize":215,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":3}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-4-r1" data-witness-type="تقرير / صور">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">تقرير تنفيذ استراتيجية تعليمية</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261112-WA0001.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261111-WA0026.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261115-WA0004.jpg"],"links":[],"imageSize":215,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":3,"witnessType":"تقرير / صور"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">شهادة شكر حول تفعيل الاستراتيجية</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">شهادة</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":[],"links":[],"reportRef":{"targetId":"witness-report-strategy-5","title":"شهادة شكر وتقدير من إدارة المدرسة (مرفقة في التقرير 5)","badge":"شاهد مرفق أسفل الجدول"}}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-4-r2" data-witness-type="شهادة">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">شهادة شكر حول تفعيل الاستراتيجية</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":[],"links":[],"reportRef":{"targetId":"witness-report-strategy-5","title":"شهادة شكر وتقدير من إدارة المدرسة (مرفقة في التقرير 5)","badge":"شاهد مرفق أسفل الجدول"},"witnessType":"شهادة"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">نماذج من أوراق العمل والأنشطة</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">نماذج / صور</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/w26_wa0012_book_p105.jpg","/assets/aistudio/w26_wa0030_book_map_p106.jpg","/assets/aistudio/w26_wa0023_wajibatis_p106.jpg","/assets/aistudio/w26_wa0005_book_p107.jpg"],"imageCaptions":["نموذج حل أنشطة كتاب الدراسات الاجتماعية (ص ١٠٥): جدول ترتيب الملوك وسنوات الحكم وربط المشروعات التنموية.","تطبيق نشاط الخريطة التفاعلية (ص ١٠٦): تحديد المدن وخط سكة الحديد والميناء عبر منصة تيمز.","نموذج الحل الكامل لنشاط الخريطة (ص ١٠٦): كتابة أسماء المدن، رسم امتداد سكة الحديد، وتحديد ميناء جدة الإسلامي.","نموذج نشاط الجدول المقارن لمجالات وإنجازات ملوك المملكة العربية السعودية (ص ١٠٧)."],"links":[],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-4-r3" data-witness-type="نماذج / صور">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">نماذج من أوراق العمل والأنشطة</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/w26_wa0012_book_p105.jpg","/assets/aistudio/w26_wa0030_book_map_p106.jpg","/assets/aistudio/w26_wa0023_wajibatis_p106.jpg","/assets/aistudio/w26_wa0005_book_p107.jpg"],"imageCaptions":["نموذج حل أنشطة كتاب الدراسات الاجتماعية (ص ١٠٥): جدول ترتيب الملوك وسنوات الحكم وربط المشروعات التنموية.","تطبيق نشاط الخريطة التفاعلية (ص ١٠٦): تحديد المدن وخط سكة الحديد والميناء عبر منصة تيمز.","نموذج الحل الكامل لنشاط الخريطة (ص ١٠٦): كتابة أسماء المدن، رسم امتداد سكة الحديد، وتحديد ميناء جدة الإسلامي.","نموذج نشاط الجدول المقارن لمجالات وإنجازات ملوك المملكة العربية السعودية (ص ١٠٧)."],"links":[],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2,"witnessType":"نماذج / صور"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">استراتيجية العصف الذهني</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">تقرير / صور / باركود</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261111-WA0026.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261111-WA0027.jpg","/assets/aistudio/w26_new_brainstorm_desert.jpg"],"imageCaptions":["تطبيق استراتيجية العصف الذهني في درس الهوية الوطنية (شاهد ١).","توثيق مخرجات العصف الذهني وتفاعل الطالبات (شاهد ٢).","نموذج شريحة تطبيق استراتيجية العصف الذهني (أسئلة محفزة حول المناطق الرملية والصحاري في المملكة)."],"links":[{"url":"https://drive.google.com/file/d/1kKfJo2IHuZtwFsyhQtzhTnsvOB7NE30L/view?usp=drivesdk","title":"شواهد التنوع في استراتيجيات التدريس"}],"imageSize":215,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":3,"reportRef":{"targetId":"witness-report-strategy-6","title":"تقرير استخدام استراتيجية العصف الذهني","badge":"شاهد مرفق أسفل الجدول"}}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-4-r4" data-witness-type="تقرير / صور / باركود">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">استراتيجية العصف الذهني</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261111-WA0026.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261111-WA0027.jpg","/assets/aistudio/w26_new_brainstorm_desert.jpg"],"imageCaptions":["تطبيق استراتيجية العصف الذهني في درس الهوية الوطنية (شاهد ١).","توثيق مخرجات العصف الذهني وتفاعل الطالبات (شاهد ٢).","نموذج شريحة تطبيق استراتيجية العصف الذهني (أسئلة محفزة حول المناطق الرملية والصحاري في المملكة)."],"links":[{"url":"https://drive.google.com/file/d/1kKfJo2IHuZtwFsyhQtzhTnsvOB7NE30L/view?usp=drivesdk","title":"شواهد التنوع في استراتيجيات التدريس"}],"imageSize":215,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":3,"reportRef":{"targetId":"witness-report-strategy-6","title":"تقرير استخدام استراتيجية العصف الذهني","badge":"شاهد مرفق أسفل الجدول"},"witnessType":"تقرير / صور / باركود"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">استراتيجية التعلم باللعب</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">صور / نشاط تفاعلي</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/w26_new_game_choose_character.jpg"],"imageCaptions":["تطبيق استراتيجية التعلم باللعب التفاعلي («اختر شخصية وأجب على سؤالها قبل انتهاء الوقت») لتعزيز الدافعية والتنافس الإيجابي أثناء الدرس."],"links":[],"imageSize":320,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":1}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-4-r5" data-witness-type="صور / نشاط تفاعلي">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">استراتيجية التعلم باللعب</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/w26_new_game_choose_character.jpg"],"imageCaptions":["تطبيق استراتيجية التعلم باللعب التفاعلي («اختر شخصية وأجب على سؤالها قبل انتهاء الوقت») لتعزيز الدافعية والتنافس الإيجابي أثناء الدرس."],"links":[],"imageSize":320,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":1,"witnessType":"صور / نشاط تفاعلي"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">استراتيجية التعلم التعاوني</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">صور / عرض تفاعلي</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/w26_new_cooperative_islands.jpg"],"imageCaptions":["تطبيق استراتيجية التعلم التعاوني بالرجوع إلى مصادر التعلم لاستنتاج فوائد الجُزُر في المملكة العربية السعودية وفق رؤية ٢٠٣٠ (الاستثمار الاقتصادي، تطوير السياحة، توفير فرص العمل)."],"links":[],"imageSize":320,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":1}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-4-r6" data-witness-type="صور / عرض تفاعلي">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">استراتيجية التعلم التعاوني</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/w26_new_cooperative_islands.jpg"],"imageCaptions":["تطبيق استراتيجية التعلم التعاوني بالرجوع إلى مصادر التعلم لاستنتاج فوائد الجُزُر في المملكة العربية السعودية وفق رؤية ٢٠٣٠ (الاستثمار الاقتصادي، تطوير السياحة، توفير فرص العمل)."],"links":[],"imageSize":320,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":1,"witnessType":"صور / عرض تفاعلي"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">استراتيجية قراءة الصور</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">صور / عرض تفاعلي</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/w26_new_photo_reading_farasan.jpg","/assets/aistudio/w26_new_photo_reading_umqamari.jpg"],"imageCaptions":["تفعيل استراتيجية قراءة الصور للتعرف على أهم الجزر السعودية: تحليل صورة وخصائص وموقع (١- جزر فرسان) في جنوب البحر الأحمر.","متابعة تطبيق استراتيجية قراءة الصور للتعرف على (٢- جزيرة أم القُماري) جنوب مدينة القنفذة."],"links":[],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-4-r7" data-witness-type="صور / عرض تفاعلي">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">استراتيجية قراءة الصور</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/w26_new_photo_reading_farasan.jpg","/assets/aistudio/w26_new_photo_reading_umqamari.jpg"],"imageCaptions":["تفعيل استراتيجية قراءة الصور للتعرف على أهم الجزر السعودية: تحليل صورة وخصائص وموقع (١- جزر فرسان) في جنوب البحر الأحمر.","متابعة تطبيق استراتيجية قراءة الصور للتعرف على (٢- جزيرة أم القُماري) جنوب مدينة القنفذة."],"links":[],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2,"witnessType":"صور / عرض تفاعلي"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">استراتيجية التعلم القائم على المشاريع</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">باركود</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":[],"links":[{"url":"https://drive.google.com/file/d/16MvKP6jaM-UuL4nlTbjJA2VeRrOpxxfV/view?usp=drivesdk","title":"شاهد التعلم القائم على المشاريع"}],"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"opposite","columns":"auto"}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-4-r8" data-witness-type="باركود">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">استراتيجية التعلم القائم على المشاريع</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":[],"links":[{"url":"https://drive.google.com/file/d/16MvKP6jaM-UuL4nlTbjJA2VeRrOpxxfV/view?usp=drivesdk","title":"شاهد التعلم القائم على المشاريع"}],"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"opposite","columns":"auto","witnessType":"باركود"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">استراتيجية التعلم بالرسم</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">باركود / فيديو</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":[],"links":[{"url":"https://drive.google.com/file/d/16MvKP6jaM-UuL4nlTbjJA2VeRrOpxxfV/view?usp=drivesdk","hideLabel":true,"mediaType":"video"}],"hideLabels":true,"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"opposite","columns":"auto"}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-4-r9" data-witness-type="باركود / فيديو">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">استراتيجية التعلم بالرسم</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":[],"links":[{"url":"https://drive.google.com/file/d/16MvKP6jaM-UuL4nlTbjJA2VeRrOpxxfV/view?usp=drivesdk","hideLabel":true,"mediaType":"video"}],"hideLabels":true,"imageSize":145,"imageSizeMode":"px","imageFit":"contain","placement":"opposite","columns":"auto","witnessType":"باركود / فيديو"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">استراتيجية البطاقات الملونة</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">تقرير / صور / باركود / فيديو / شهادة</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261112-WA0001.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261112-WA0002.jpg"],"links":[{"url":"https://drive.google.com/file/d/1XMJzbdVL71c4CzqX0PtuUrkPsSatdjUz/view?usp=drivesdk","title":"شواهد استراتيجيات التعلم النشط والتقويم البديل"},{"url":"https://drive.google.com/file/d/1SnmRY2prgcdL-JP0PgpM824N57AqBrZF/view?usp=drivesdk","hideLabel":true,"mediaType":"video"}],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2,"reportRef":{"targetId":"witness-report-strategy-5","title":"تقرير تنفيذ استراتيجية البطاقات الملونة","badge":"شاهد مرفق أسفل الجدول"}}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-4-r10" data-witness-type="تقرير / صور / باركود / فيديو / شهادة">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">استراتيجية البطاقات الملونة</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261112-WA0001.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261112-WA0002.jpg"],"links":[{"url":"https://drive.google.com/file/d/1XMJzbdVL71c4CzqX0PtuUrkPsSatdjUz/view?usp=drivesdk","title":"شواهد استراتيجيات التعلم النشط والتقويم البديل"},{"url":"https://drive.google.com/file/d/1SnmRY2prgcdL-JP0PgpM824N57AqBrZF/view?usp=drivesdk","hideLabel":true,"mediaType":"video"}],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2,"reportRef":{"targetId":"witness-report-strategy-5","title":"تقرير تنفيذ استراتيجية البطاقات الملونة","badge":"شاهد مرفق أسفل الجدول"},"witnessType":"تقرير / صور / باركود / فيديو / شهادة"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">استراتيجية الدقيقة الواحدة (One-Minute Paper)</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261115-WA0004.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261115-WA0005.jpg"],"links":[],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2,"reportRef":{"targetId":"witness-report-strategy-7","title":"تقرير تنفيذ استراتيجية الدقيقة الواحدة","badge":"شاهد مرفق أسفل الجدول"}}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-4-r11" data-witness-type="تقرير / صور">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">استراتيجية الدقيقة الواحدة (One-Minute Paper)</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261115-WA0004.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261115-WA0005.jpg"],"links":[],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2,"reportRef":{"targetId":"witness-report-strategy-7","title":"تقرير تنفيذ استراتيجية الدقيقة الواحدة","badge":"شاهد مرفق أسفل الجدول"},"witnessType":"تقرير / صور"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">استراتيجية بطاقة الخروج (3-2-1) والتفكير العليا والربط بالوطن</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261111-WA0024.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261111-WA0025.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261112-WA0003.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261112-WA0004.jpg","/assets/aistudio/w26_new_homeland_islands_2030.jpg","/assets/aistudio/w26_new_homeland_green_saudi.jpg"],"imageCaptions":["شاهد استراتيجية بطاقة الخروج والتفكير العليا والربط بالوطن (١).","شاهد استراتيجية بطاقة الخروج والتفكير العليا والربط بالوطن (٢).","شاهد استراتيجية بطاقة الخروج والتفكير العليا والربط بالوطن (٣).","شاهد استراتيجية بطاقة الخروج والتفكير العليا والربط بالوطن (٤).","الربط بالوطن: حماية السواحل والجزر والمحميات البحرية وتطوير السياحة الساحلية ضمن رؤية السعودية ٢٠٣٠.","الربط بالوطن: مبادرة السعودية الخضراء ومكافحة التصحر والحفاظ على البيئة."],"links":[],"imageSize":215,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":3,"reportRef":{"targetId":"witness-report-strategy-8","title":"تقرير تنفيذ استراتيجية مختصرة (بطاقة الخروج 3-2-1 والتفكير العليا والربط بالوطن)","badge":"شاهد مرفق أسفل الجدول"}}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-4-r12" data-witness-type="تقرير / صور">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">استراتيجية بطاقة الخروج (3-2-1) والتفكير العليا والربط بالوطن</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261111-WA0024.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261111-WA0025.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261112-WA0003.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261112-WA0004.jpg","/assets/aistudio/w26_new_homeland_islands_2030.jpg","/assets/aistudio/w26_new_homeland_green_saudi.jpg"],"imageCaptions":["شاهد استراتيجية بطاقة الخروج والتفكير العليا والربط بالوطن (١).","شاهد استراتيجية بطاقة الخروج والتفكير العليا والربط بالوطن (٢).","شاهد استراتيجية بطاقة الخروج والتفكير العليا والربط بالوطن (٣).","شاهد استراتيجية بطاقة الخروج والتفكير العليا والربط بالوطن (٤).","الربط بالوطن: حماية السواحل والجزر والمحميات البحرية وتطوير السياحة الساحلية ضمن رؤية السعودية ٢٠٣٠.","الربط بالوطن: مبادرة السعودية الخضراء ومكافحة التصحر والحفاظ على البيئة."],"links":[],"imageSize":215,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":3,"reportRef":{"targetId":"witness-report-strategy-8","title":"تقرير تنفيذ استراتيجية مختصرة (بطاقة الخروج 3-2-1 والتفكير العليا والربط بالوطن)","badge":"شاهد مرفق أسفل الجدول"},"witnessType":"تقرير / صور"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">استراتيجية 1-2-3 (أو 3-2-1)</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/w26_new_exit_card_123.jpg"],"imageCaptions":["نموذج بطاقة الخروج التفاعلية لتطبيق استراتيجية (١-٢-٣): ذكر ثلاث أفكار متعلمة، وشيئين أعجبا الطالبة، وسؤال لا يزال غامضاً."],"links":[],"imageSize":320,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":1,"reportRef":{"targetId":"witness-report-strategy-9","title":"تقرير تنفيذ استراتيجية 1-2-3 (أو 3-2-1)","badge":"شاهد مرفق أسفل الجدول"}}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-4-r13" data-witness-type="تقرير / صور">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">استراتيجية 1-2-3 (أو 3-2-1)</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/w26_new_exit_card_123.jpg"],"imageCaptions":["نموذج بطاقة الخروج التفاعلية لتطبيق استراتيجية (١-٢-٣): ذكر ثلاث أفكار متعلمة، وشيئين أعجبا الطالبة، وسؤال لا يزال غامضاً."],"links":[],"imageSize":320,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":1,"reportRef":{"targetId":"witness-report-strategy-9","title":"تقرير تنفيذ استراتيجية 1-2-3 (أو 3-2-1)","badge":"شاهد مرفق أسفل الجدول"},"witnessType":"تقرير / صور"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">برنامج STEAM (سر الصحراء المذهل — المواطنة: الهوية الوطنية)</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/Screenshot_20261124-134121-916.png","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/Screenshot_20261124-134158-063.png","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/Screenshot_20261124-134207-722.png"],"links":[],"imageSize":215,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":3,"reportRef":{"targetId":"witness-report-steam-11","title":"تقرير تنفيذ برنامج STEAM (سر الصحراء المذهل — المواطنة: الهوية الوطنية)","badge":"شاهد مرفق أسفل الجدول"}}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-4-r14" data-witness-type="تقرير / صور">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">برنامج STEAM (سر الصحراء المذهل — المواطنة: الهوية الوطنية)</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/Screenshot_20261124-134121-916.png","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/Screenshot_20261124-134158-063.png","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/Screenshot_20261124-134207-722.png"],"links":[],"imageSize":215,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":3,"reportRef":{"targetId":"witness-report-steam-11","title":"تقرير تنفيذ برنامج STEAM (سر الصحراء المذهل — المواطنة: الهوية الوطنية)","badge":"شاهد مرفق أسفل الجدول"},"witnessType":"تقرير / صور"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">الاطلاع على استراتيجيات الزميلات وتطبيقها (حضور درس تطبيقي عبر منصة تيمز: إحسان النبي ﷺ إلى الحيوان — أ/ أحلام حنتول)</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">شهادة / صور / لقطة شاشة</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/screen_crop_4.jpg","/assets/aistudio/screen_crop_6.jpg","/assets/aistudio/screen_crop_5.jpg","/assets/aistudio/screen_crop_1.jpg","/assets/aistudio/w26_wa0015_roleplay.jpg","/assets/aistudio/w26_wa0003_cert_animals.jpg"],"imageCaptions":["الدرس التطبيقي (أ/ أحلام حنتول): غلاف درس «إحسان النبي ﷺ إلى الحيوان» عبر منصة تيمز ضمن تبادل الخبرات.","الدرس التطبيقي (أ/ أحلام حنتول): تطبيق استراتيجية (فكري • زاوجي • شاركي) في عرض «حكاية مريم والقطة».","الدرس التطبيقي (أ/ أحلام حنتول): تطبيق استراتيجية (أعواد المثلجات) في معاني المفردات والتفاعل مع الطالبات.","الدرس التطبيقي (أ/ أحلام حنتول): تطبيق استراتيجية (إشارات المرور — صح أم خطأ؟) وتوثيق مشاركة الطالبات عبر تيمز.","الدرس التطبيقي (أ/ أحلام حنتول): تطبيق استراتيجية (لعب الأدوار) في عرض مواقف الرفق بالحيوان عبر تيمز.","شهادة شكر وتقدير للمعلمة أسماء ياسين الخيري لحضور الدرس التطبيقي «الإحسان إلى الحيوان» وتوثيق الاستراتيجيات (١٤٤٨/٧/١هـ)."],"links":[],"imageSize":215,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":3}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-4-r15" data-witness-type="شهادة / صور / لقطة شاشة">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">الاطلاع على استراتيجيات الزميلات وتطبيقها (حضور درس تطبيقي عبر منصة تيمز: إحسان النبي ﷺ إلى الحيوان — أ/ أحلام حنتول)</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/screen_crop_4.jpg","/assets/aistudio/screen_crop_6.jpg","/assets/aistudio/screen_crop_5.jpg","/assets/aistudio/screen_crop_1.jpg","/assets/aistudio/w26_wa0015_roleplay.jpg","/assets/aistudio/w26_wa0003_cert_animals.jpg"],"imageCaptions":["الدرس التطبيقي (أ/ أحلام حنتول): غلاف درس «إحسان النبي ﷺ إلى الحيوان» عبر منصة تيمز ضمن تبادل الخبرات.","الدرس التطبيقي (أ/ أحلام حنتول): تطبيق استراتيجية (فكري • زاوجي • شاركي) في عرض «حكاية مريم والقطة».","الدرس التطبيقي (أ/ أحلام حنتول): تطبيق استراتيجية (أعواد المثلجات) في معاني المفردات والتفاعل مع الطالبات.","الدرس التطبيقي (أ/ أحلام حنتول): تطبيق استراتيجية (إشارات المرور — صح أم خطأ؟) وتوثيق مشاركة الطالبات عبر تيمز.","الدرس التطبيقي (أ/ أحلام حنتول): تطبيق استراتيجية (لعب الأدوار) في عرض مواقف الرفق بالحيوان عبر تيمز.","شهادة شكر وتقدير للمعلمة أسماء ياسين الخيري لحضور الدرس التطبيقي «الإحسان إلى الحيوان» وتوثيق الاستراتيجيات (١٤٤٨/٧/١هـ)."],"links":[],"imageSize":215,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":3,"witnessType":"شهادة / صور / لقطة شاشة"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">استراتيجية جدول التعلم (KWL) وفكر - زاوج - شارك في الدروس الافتراضية</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">صور / لقطات شاشة</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/w26_wa0007_kwl.jpg","/assets/aistudio/w26_wa0002_think_pair.jpg"],"imageCaptions":["تفعيل منظم جدول التعلم (KWL: ماذا أعرف؟ ماذا أريد أن أتعلم؟ ماذا تعلمت؟) في تدريس درس ملوك المملكة العربية السعودية عن بُعد.","توظيف استراتيجية (فكر - زاوج - شارك) لتحفيز التفكير التعاوني حول الأسرة المالكة وإنجازات الملوك عبر منصة تيمز."],"links":[],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-4-r16" data-witness-type="صور / لقطات شاشة">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">استراتيجية جدول التعلم (KWL) وفكر - زاوج - شارك في الدروس الافتراضية</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/w26_wa0007_kwl.jpg","/assets/aistudio/w26_wa0002_think_pair.jpg"],"imageCaptions":["تفعيل منظم جدول التعلم (KWL: ماذا أعرف؟ ماذا أريد أن أتعلم؟ ماذا تعلمت؟) في تدريس درس ملوك المملكة العربية السعودية عن بُعد.","توظيف استراتيجية (فكر - زاوج - شارك) لتحفيز التفكير التعاوني حول الأسرة المالكة وإنجازات الملوك عبر منصة تيمز."],"links":[],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2,"witnessType":"صور / لقطات شاشة"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-            </tbody>
+                       </tbody>
         </table>
 
         <!-- باركود شاهد قسم استراتيجيات التعليم المستخدمة (ثابت في الكود الرئيسي أسفل الجدول) -->
@@ -3534,7 +3427,7 @@
 </div>
 
 <!-- ================= صفحة 13: 5- تحسين نتائج المتعلمين ================= -->
-<div class="page has-overflow-witness" data-toc-key="std-5" data-section-title="المعيار ٥: تحسين نتائج المتعلمين">
+<div class="page has-overflow-witness" data-toc-key="std-5" data-section-title="المعيار ٥: تحسين نتائج المتعلمين" data-sync-std="std-5">
     <div class="witness-page">
         <div class="witness-title">٥- تحسين نتائج المتعلمين</div>
         <div class="witness-weight">الوزن النسبي: ١٠٪</div>
@@ -3543,41 +3436,36 @@
         </div>
         <table class="witness-table">
             <thead>
-                <tr><th style="width:50%;">الفقرة</th><th style="width:17%;">نوع الشاهد</th><th style="width:33%;">الشاهد</th></tr>
+                <tr><th class="col-witness" style="width:62%;">الفقرة</th><th class="col-evidence" style="width:38%;">الشاهد</th></tr>
             </thead>
             <tbody id="std-tbody-5">
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">خطط علاجية للطلاب الضعاف</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">خطة / سجل</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/IMG-20261206-WA0008_8c5475fe.jpg"],"imageCaptions":["شاهد رقم (4): توثيق متابعة البرامج العلاجية والخطة العلاجية، والتواصل الفردي مع أولياء أمور الطالبات اللاتي يحتجن متابعة، وتوجيه الطالبات لآلية الاستعداد للاختبارات."],"links":[],"imageSize":320,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":1}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-5-r1" data-witness-type="خطة / سجل">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">خطط علاجية للطلاب الضعاف</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/IMG-20261206-WA0008_8c5475fe.jpg"],"imageCaptions":["شاهد رقم (4): توثيق متابعة البرامج العلاجية والخطة العلاجية، والتواصل الفردي مع أولياء أمور الطالبات اللاتي يحتجن متابعة، وتوجيه الطالبات لآلية الاستعداد للاختبارات."],"links":[],"imageSize":320,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":1,"witnessType":"خطة / سجل"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">خطط إثرائية للطلاب المتميزين</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">خطة / سجل / صور</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/IMG-20261206-WA0006_5ff6c371.jpg","/assets/aistudio/w26_new_enrichment_desertification.jpg"],"imageCaptions":["شاهد رقم (8): توثيق الخطة والأنشطة الإثرائية للمتفوقات، وتكريم الطالبة المتميزة (ملك علي)، وإعلان المسابقات الإثرائية (مسابقة بيبراس موهبة للمعلوماتية 2026م / 1448هـ).","نموذج شريحة معرفية إثرائية («للاطلاع — أسباب التصحر البشرية») لتوسيع مدارك الطالبات وتعزيز الثقافة البيئية."],"links":[],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-5-r2" data-witness-type="خطة / سجل / صور">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">خطط إثرائية للطلاب المتميزين</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/IMG-20261206-WA0006_5ff6c371.jpg","/assets/aistudio/w26_new_enrichment_desertification.jpg"],"imageCaptions":["شاهد رقم (8): توثيق الخطة والأنشطة الإثرائية للمتفوقات، وتكريم الطالبة المتميزة (ملك علي)، وإعلان المسابقات الإثرائية (مسابقة بيبراس موهبة للمعلوماتية 2026م / 1448هـ).","نموذج شريحة معرفية إثرائية («للاطلاع — أسباب التصحر البشرية») لتوسيع مدارك الطالبات وتعزيز الثقافة البيئية."],"links":[],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2,"witnessType":"خطة / سجل / صور"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">تكريم الطلاب والطالبات المتفوقات وإشراك أولياء الأمور في الاحتفاء بهن</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">شهادة / صور</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/IMG-20261206-WA0013_d1207550.jpg","/assets/aistudio/IMG-20261206-WA0007_338d1036.jpg","/assets/aistudio/IMG-20261206-WA0012_85fa4178.jpg"],"imageCaptions":["شاهد رقم (2): توثيق تكريم الطالبات المتفوقات في الرياضيات والعلوم (الصف الخامس) بالشهادات، ودعوة أولياء الأمور لحضور تكريم بناتهم.","شاهد: تواصل معلمة الصف السادس مع أولياء الأمور عبر الواتساب لتكريم الطالبات الحاصلات على الدرجة الكاملة في اختبار الفترة الأولى (20/20)، وحث الأسر على متابعة دخول بناتهن للاختبار الثاني وتقديم الأعذار في حال الغياب.","شاهد رقم (5): توثيق تكريم الطالبات المتميزات في مادة الدراسات الاجتماعية (وئام وربي) بالمركز الأول والمشاركة الفاعلة ضمن برنامج تحسين نتائج المتعلمين."],"links":[],"imageSize":215,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":3}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-5-r3" data-witness-type="شهادة / صور">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">تكريم الطلاب والطالبات المتفوقات وإشراك أولياء الأمور في الاحتفاء بهن</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/IMG-20261206-WA0013_d1207550.jpg","/assets/aistudio/IMG-20261206-WA0007_338d1036.jpg","/assets/aistudio/IMG-20261206-WA0012_85fa4178.jpg"],"imageCaptions":["شاهد رقم (2): توثيق تكريم الطالبات المتفوقات في الرياضيات والعلوم (الصف الخامس) بالشهادات، ودعوة أولياء الأمور لحضور تكريم بناتهم.","شاهد: تواصل معلمة الصف السادس مع أولياء الأمور عبر الواتساب لتكريم الطالبات الحاصلات على الدرجة الكاملة في اختبار الفترة الأولى (20/20)، وحث الأسر على متابعة دخول بناتهن للاختبار الثاني وتقديم الأعذار في حال الغياب.","شاهد رقم (5): توثيق تكريم الطالبات المتميزات في مادة الدراسات الاجتماعية (وئام وربي) بالمركز الأول والمشاركة الفاعلة ضمن برنامج تحسين نتائج المتعلمين."],"links":[],"imageSize":215,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":3,"witnessType":"شهادة / صور"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">اختبار قبلي واختبار بعدي</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">سجل / نماذج</div></td>
-                    <td class="col-evidence" style="width:33%;"><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-5-r4" data-witness-type="سجل / نماذج">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">اختبار قبلي واختبار بعدي</div></td>
+                    <td class="col-evidence" style="width:38%;"><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">متابعة تفاعل الطالبات أثناء الحصص (حضور درس تطبيقي عبر منصة تيمز)</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">صورة / لقطة شاشة</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/screen_crop_2.jpg","/assets/aistudio/screen_crop_3.jpg","/assets/aistudio/w26_wa0016_teams_grid.jpg"],"imageCaptions":["الدرس التطبيقي «إحسان النبي ﷺ إلى الحيوان» (أ/ أحلام حنتول): متابعة تفاعل الطالبات ورفع الأيدي للمشاركة عبر منصة تيمز.","الدرس التطبيقي «إحسان النبي ﷺ إلى الحيوان» (أ/ أحلام حنتول): التمهيد التفاعلي وإثارة دافعية الطالبات في مقدمة الدرس.","الدرس التطبيقي «حرف الشين» (أ/ عائشة معشي): متابعة تفاعل الطالبات وضبط المشاركة برفع الأيدي (+٤٢ مشاركة) عبر تيمز."],"links":[],"imageSize":215,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":3}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-5-r5" data-witness-type="صورة / لقطة شاشة">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">متابعة تفاعل الطالبات أثناء الحصص (حضور درس تطبيقي عبر منصة تيمز)</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/screen_crop_2.jpg","/assets/aistudio/screen_crop_3.jpg","/assets/aistudio/w26_wa0016_teams_grid.jpg"],"imageCaptions":["الدرس التطبيقي «إحسان النبي ﷺ إلى الحيوان» (أ/ أحلام حنتول): متابعة تفاعل الطالبات ورفع الأيدي للمشاركة عبر منصة تيمز.","الدرس التطبيقي «إحسان النبي ﷺ إلى الحيوان» (أ/ أحلام حنتول): التمهيد التفاعلي وإثارة دافعية الطالبات في مقدمة الدرس.","الدرس التطبيقي «حرف الشين» (أ/ عائشة معشي): متابعة تفاعل الطالبات وضبط المشاركة برفع الأيدي (+٤٢ مشاركة) عبر تيمز."],"links":[],"imageSize":215,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":3,"witnessType":"صورة / لقطة شاشة"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-            </tbody>
+                       </tbody>
         </table>
     </div>
 </div>
 
 <!-- ================= صفحة 14: 6- إعداد وتنفيذ خطة التعلم ================= -->
-<div class="page has-overflow-witness" data-toc-key="std-6" data-section-title="المعيار ٦: إعداد وتنفيذ خطة التعلم">
+<div class="page has-overflow-witness" data-toc-key="std-6" data-section-title="المعيار ٦: إعداد وتنفيذ خطة التعلم" data-sync-std="std-6">
     <div class="witness-page">
         <div class="witness-title">٦- إعداد وتنفيذ خطة التعلم</div>
         <div class="witness-weight">الوزن النسبي: ١٠٪</div>
@@ -3586,31 +3474,28 @@
         </div>
         <table class="witness-table">
             <thead>
-                <tr><th style="width:50%;">الفقرة</th><th style="width:17%;">نوع الشاهد</th><th style="width:33%;">الشاهد</th></tr>
+                <tr><th class="col-witness" style="width:62%;">الفقرة</th><th class="col-evidence" style="width:38%;">الشاهد</th></tr>
             </thead>
             <tbody id="std-tbody-6">
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">خطة توزيع المنهج</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">خطة / سجل</div></td>
-                    <td class="col-evidence" style="width:33%;"><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-6-r1" data-witness-type="خطة / سجل">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">خطة توزيع المنهج</div></td>
+                    <td class="col-evidence" style="width:38%;"><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">إعداد الدروس اليومية</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">سجل / صور / باركود / فيديو</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/w26_new_rasid_report.jpg"],"imageCaptions":["تقرير راصد الرسمي عبر منصة مدرستي بتاريخ ٢٠٢٦/١١/١٦م (أ/ أسماء ياسين الخيري): توثيق إعداد ٢٥ درساً من أصل ٢٦ درساً مستهدفاً بنسبة ٩٦.٢٪ لمادة الاجتماعيات والتربية الوطنية، ودخول المعلم والتصحيح بنسبة ١٠٠٪."],"links":[{"url":"https://docs.google.com/presentation/d/1J6RL6EC7cL3nd6XkrhZcmE_-5r0mvWck/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"تحضير درس إلكتروني - مدرستي (1)","image":"/static/img/tahdiri_lesson_1.jpg","fallbackImage":"https://lh3.googleusercontent.com/d/180n3GSIiFgQnI9DOFS6gHaznHBvcgRGJ","sourceUrl":"https://drive.google.com/file/d/180n3GSIiFgQnI9DOFS6gHaznHBvcgRGJ/view?usp=drivesdk","description":"يوثّق واجهة «تحضيري» في منصة مدرستي لتحضير درسي الصف الخامس الابتدائي (الأودية والمناطق الساحلية والجزر) عن بُعد عبر التيمز."},{"url":"https://docs.google.com/presentation/d/1IHOfEw-GmV5fszZ4C9UdcyGMaiOhwxPG/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"تحضير درس إلكتروني - مدرستي (2)","image":"/static/img/tahdiri_lesson_2.jpg","fallbackImage":"https://lh3.googleusercontent.com/d/1ggG5HWb80pyS19WGBOyvWf8FfL8V1JR-","sourceUrl":"https://drive.google.com/file/d/1ggG5HWb80pyS19WGBOyvWf8FfL8V1JR-/view?usp=drivesdk","description":"يوثّق واجهة «تحضيري» في منصة مدرستي لتحضير دروس أيام الأسبوع (الإثنين والثلاثاء والخميس) للصف السادس الابتدائي (توحيد المملكة العربية السعودية) والصف الرابع الابتدائي (مفهوم الاقتصاد) عن بُعد عبر التيمز."},{"url":"https://docs.google.com/presentation/d/1aZFYA91iR0NtLagjrH6Bbvh-A8SW1qRT/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"تحضير درس إلكتروني - مدرستي (3)"},{"url":"https://docs.google.com/presentation/d/1wXcEF1c-yc7R0mqLQsrZ2hSkvSjhwpBe/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"تحضير درس إلكتروني - مدرستي (4)"},{"url":"https://docs.google.com/presentation/d/1B3qsK4laaEgFJgLzRtNnJBpMBLbEF9En/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"تحضير درس إلكتروني - مدرستي (5)"},{"url":"https://docs.google.com/presentation/d/1l6FNnO0XLG1gSBtiu4BFAjI1nidsZv2m/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"تحضير درس إلكتروني - مدرستي (6)"},{"url":"https://drive.google.com/file/d/1VS9RIaNK3aDpa9OSm4ujK5Ucg_xrLMb5/view?usp=drivesdk","hideLabel":true,"mediaType":"video"}],"imageSize":320,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":1}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-6-r2" data-witness-type="سجل / صور / باركود / فيديو">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">إعداد الدروس اليومية</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/w26_new_rasid_report.jpg"],"imageCaptions":["تقرير راصد الرسمي عبر منصة مدرستي بتاريخ ٢٠٢٦/١١/١٦م (أ/ أسماء ياسين الخيري): توثيق إعداد ٢٥ درساً من أصل ٢٦ درساً مستهدفاً بنسبة ٩٦.٢٪ لمادة الاجتماعيات والتربية الوطنية، ودخول المعلم والتصحيح بنسبة ١٠٠٪."],"links":[{"url":"https://docs.google.com/presentation/d/1J6RL6EC7cL3nd6XkrhZcmE_-5r0mvWck/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"تحضير درس إلكتروني - مدرستي (1)","image":"/static/img/tahdiri_lesson_1.jpg","fallbackImage":"https://lh3.googleusercontent.com/d/180n3GSIiFgQnI9DOFS6gHaznHBvcgRGJ","sourceUrl":"https://drive.google.com/file/d/180n3GSIiFgQnI9DOFS6gHaznHBvcgRGJ/view?usp=drivesdk","description":"يوثّق واجهة «تحضيري» في منصة مدرستي لتحضير درسي الصف الخامس الابتدائي (الأودية والمناطق الساحلية والجزر) عن بُعد عبر التيمز."},{"url":"https://docs.google.com/presentation/d/1IHOfEw-GmV5fszZ4C9UdcyGMaiOhwxPG/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"تحضير درس إلكتروني - مدرستي (2)","image":"/static/img/tahdiri_lesson_2.jpg","fallbackImage":"https://lh3.googleusercontent.com/d/1ggG5HWb80pyS19WGBOyvWf8FfL8V1JR-","sourceUrl":"https://drive.google.com/file/d/1ggG5HWb80pyS19WGBOyvWf8FfL8V1JR-/view?usp=drivesdk","description":"يوثّق واجهة «تحضيري» في منصة مدرستي لتحضير دروس أيام الأسبوع (الإثنين والثلاثاء والخميس) للصف السادس الابتدائي (توحيد المملكة العربية السعودية) والصف الرابع الابتدائي (مفهوم الاقتصاد) عن بُعد عبر التيمز."},{"url":"https://docs.google.com/presentation/d/1aZFYA91iR0NtLagjrH6Bbvh-A8SW1qRT/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"تحضير درس إلكتروني - مدرستي (3)"},{"url":"https://docs.google.com/presentation/d/1wXcEF1c-yc7R0mqLQsrZ2hSkvSjhwpBe/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"تحضير درس إلكتروني - مدرستي (4)"},{"url":"https://docs.google.com/presentation/d/1B3qsK4laaEgFJgLzRtNnJBpMBLbEF9En/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"تحضير درس إلكتروني - مدرستي (5)"},{"url":"https://docs.google.com/presentation/d/1l6FNnO0XLG1gSBtiu4BFAjI1nidsZv2m/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"تحضير درس إلكتروني - مدرستي (6)"},{"url":"https://drive.google.com/file/d/1VS9RIaNK3aDpa9OSm4ujK5Ucg_xrLMb5/view?usp=drivesdk","hideLabel":true,"mediaType":"video"}],"imageSize":320,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":1,"witnessType":"سجل / صور / باركود / فيديو"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">نماذج من الواجبات والاختبارات</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">نماذج / صور</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/w26_wa0004_ktahdiri_exam.jpg","/assets/aistudio/w26_wa0012_book_p105.jpg","/assets/aistudio/w26_wa0030_book_map_p106.jpg","/assets/aistudio/w26_wa0023_wajibatis_p106.jpg"],"imageCaptions":["نموذج اختبار الفترة الثانية الإلكتروني لمادة الاجتماعيات (الصف الرابع — ١٩ سؤالاً / ٢٣ درجة) عبر منصة التحضيري.","نموذج تطبيق وحل تدريبات الدرس في كتاب الاجتماعيات (ص ١٠٥) أثناء الحصة عن بُعد بتاريخ ١ رجب ١٤٤٨هـ.","نموذج متابعة حل نشاط الخريطة وتطبيقات الدرس (ص ١٠٦) عبر مشاركة الشاشة.","نموذج الحل الكامل لنشاط وواجب الخريطة (ص ١٠٦): تحديد المدن وسكة الحديد وميناء جدة الإسلامي."],"links":[],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-6-r3" data-witness-type="نماذج / صور">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">نماذج من الواجبات والاختبارات</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/w26_wa0004_ktahdiri_exam.jpg","/assets/aistudio/w26_wa0012_book_p105.jpg","/assets/aistudio/w26_wa0030_book_map_p106.jpg","/assets/aistudio/w26_wa0023_wajibatis_p106.jpg"],"imageCaptions":["نموذج اختبار الفترة الثانية الإلكتروني لمادة الاجتماعيات (الصف الرابع — ١٩ سؤالاً / ٢٣ درجة) عبر منصة التحضيري.","نموذج تطبيق وحل تدريبات الدرس في كتاب الاجتماعيات (ص ١٠٥) أثناء الحصة عن بُعد بتاريخ ١ رجب ١٤٤٨هـ.","نموذج متابعة حل نشاط الخريطة وتطبيقات الدرس (ص ١٠٦) عبر مشاركة الشاشة.","نموذج الحل الكامل لنشاط وواجب الخريطة (ص ١٠٦): تحديد المدن وسكة الحديد وميناء جدة الإسلامي."],"links":[],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2,"witnessType":"نماذج / صور"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-            </tbody>
+                       </tbody>
         </table>
     </div>
 </div>
 
 <!-- ================= صفحة 15: 7- توظيف تقنيات ووسائل التعلم المناسبة ================= -->
-<div class="page has-overflow-witness" data-toc-key="std-7" data-section-title="المعيار ٧: توظيف تقنيات ووسائل التعلم">
+<div class="page has-overflow-witness" data-toc-key="std-7" data-section-title="المعيار ٧: توظيف تقنيات ووسائل التعلم" data-sync-std="std-7">
     <div class="witness-page">
         <div class="witness-title">٧- توظيف تقنيات ووسائل التعلم المناسبة</div>
         <div class="witness-weight">الوزن النسبي: ١٠٪</div>
@@ -3619,35 +3504,30 @@
         </div>
         <table class="witness-table">
             <thead>
-                <tr><th style="width:50%;">الفقرة</th><th style="width:17%;">نوع الشاهد</th><th style="width:33%;">الشاهد</th></tr>
+                <tr><th class="col-witness" style="width:62%;">الفقرة</th><th class="col-evidence" style="width:38%;">الشاهد</th></tr>
             </thead>
             <tbody id="std-tbody-7">
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">صور من التقنية في التعليم</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">صور / باركود / فيديو</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261102-WA0007.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261102-WA0047.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261102-WA0049.jpg","/assets/aistudio/w26_new_ien_pollution_teams.jpg"],"imageCaptions":["توظيف التقنية في التعليم عن بُعد (١).","توظيف التقنية في التعليم عن بُعد (٢).","توظيف التقنية في التعليم عن بُعد (٣).","الربط التقني بين بوابة عين التعليمية ومنصة مايكروسوفت تيمز أثناء تدريس الوحدة الثالثة (الجغرافيا: التلوث البيئي — الصف الرابع الابتدائي، ٣٢:٠٥ دقيقة)."],"links":[{"url":"https://drive.google.com/file/d/1XbGar4YZRKVWzVZLJyoqa6o9jYSjN1Yo/view?usp=drivesdk","hideLabel":true,"mediaType":"video","description":"توثيق تفعيل الفصول واللقاءات الافتراضية عبر منصة Teams."}],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-7-r1" data-witness-type="صور / باركود / فيديو">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">صور من التقنية في التعليم</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261102-WA0007.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261102-WA0047.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261102-WA0049.jpg","/assets/aistudio/w26_new_ien_pollution_teams.jpg"],"imageCaptions":["توظيف التقنية في التعليم عن بُعد (١).","توظيف التقنية في التعليم عن بُعد (٢).","توظيف التقنية في التعليم عن بُعد (٣).","الربط التقني بين بوابة عين التعليمية ومنصة مايكروسوفت تيمز أثناء تدريس الوحدة الثالثة (الجغرافيا: التلوث البيئي — الصف الرابع الابتدائي، ٣٢:٠٥ دقيقة)."],"links":[{"url":"https://drive.google.com/file/d/1XbGar4YZRKVWzVZLJyoqa6o9jYSjN1Yo/view?usp=drivesdk","hideLabel":true,"mediaType":"video","description":"توثيق تفعيل الفصول واللقاءات الافتراضية عبر منصة Teams."}],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2,"witnessType":"صور / باركود / فيديو"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">نماذج من عروض الدروس</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">عروض / صور / باركود</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/w26_wa0013_kings_title.jpg","/assets/aistudio/w26_wa0031_kings_goals.jpg","/assets/aistudio/w26_wa0025_goods_slide.jpg","/assets/aistudio/w26_wa0027_goods_nec_slide.jpg","/assets/aistudio/w26_wa0002_think_pair.jpg","/assets/aistudio/w26_wa0029_formative.jpg","/assets/aistudio/w26_new_king_abdulaziz_slide.jpg"],"imageCaptions":["شريحة العنوان: درس ملوك المملكة العربية السعودية (الملك خالد - الملك فهد - الملك عبدالله).","شريحة الأهداف السلوكية التسعة المصممة لعرض درس ملوك المملكة العربية السعودية.","نموذج شريحة عرض درس «السلع» عبر Google Slides للصف الرابع الابتدائي.","نموذج شريحة المقارنة البصرية بين «السلع الضرورية وغير الضرورية».","نموذج شريحة تطبيق استراتيجية «فكر شارك زاوج» داخل العرض التقديمي.","نموذج شريحة «التقويم التكويني» التفاعلي في ختام العرض.","نموذج شريحة عرض تفاعلي لدرس توحيد المملكة (صفات الملك عبدالعزيز بالشجاعة والبسالة في معارك التوحيد)."],"links":[{"url":"https://docs.google.com/presentation/d/1VSU1NNNZhi-RZ3wC5pEBfSABHFFPKQ6l/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"عرض درس تفاعلي (1)"},{"url":"https://docs.google.com/presentation/d/1Q9-AoCIragV-UwhVR1Yw-kMohA767d2e/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"عرض درس تفاعلي (2)"},{"url":"https://docs.google.com/presentation/d/1nt09_P4Ny9VP0yC2dsPeQrCo40Y7MAGw/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"عرض درس تفاعلي (3)"},{"url":"https://docs.google.com/presentation/d/1AuSZvLgK6rzmyIiz1MhRakSTJLUsyrKg/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"عرض درس تفاعلي (4)"},{"url":"https://docs.google.com/presentation/d/1fUnpuCSbtwSnmDZKncSFssmhCh0AHxqx/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"عرض درس تفاعلي (5)"},{"url":"https://docs.google.com/presentation/d/1cljTfRLDamYr8ZD-XLMaiyNli0Y3ev6e/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"عرض درس تفاعلي (6)"}],"imageSize":215,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":3}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-7-r2" data-witness-type="عروض / صور / باركود">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">نماذج من عروض الدروس</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/w26_wa0013_kings_title.jpg","/assets/aistudio/w26_wa0031_kings_goals.jpg","/assets/aistudio/w26_wa0025_goods_slide.jpg","/assets/aistudio/w26_wa0027_goods_nec_slide.jpg","/assets/aistudio/w26_wa0002_think_pair.jpg","/assets/aistudio/w26_wa0029_formative.jpg","/assets/aistudio/w26_new_king_abdulaziz_slide.jpg"],"imageCaptions":["شريحة العنوان: درس ملوك المملكة العربية السعودية (الملك خالد - الملك فهد - الملك عبدالله).","شريحة الأهداف السلوكية التسعة المصممة لعرض درس ملوك المملكة العربية السعودية.","نموذج شريحة عرض درس «السلع» عبر Google Slides للصف الرابع الابتدائي.","نموذج شريحة المقارنة البصرية بين «السلع الضرورية وغير الضرورية».","نموذج شريحة تطبيق استراتيجية «فكر شارك زاوج» داخل العرض التقديمي.","نموذج شريحة «التقويم التكويني» التفاعلي في ختام العرض.","نموذج شريحة عرض تفاعلي لدرس توحيد المملكة (صفات الملك عبدالعزيز بالشجاعة والبسالة في معارك التوحيد)."],"links":[{"url":"https://docs.google.com/presentation/d/1VSU1NNNZhi-RZ3wC5pEBfSABHFFPKQ6l/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"عرض درس تفاعلي (1)"},{"url":"https://docs.google.com/presentation/d/1Q9-AoCIragV-UwhVR1Yw-kMohA767d2e/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"عرض درس تفاعلي (2)"},{"url":"https://docs.google.com/presentation/d/1nt09_P4Ny9VP0yC2dsPeQrCo40Y7MAGw/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"عرض درس تفاعلي (3)"},{"url":"https://docs.google.com/presentation/d/1AuSZvLgK6rzmyIiz1MhRakSTJLUsyrKg/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"عرض درس تفاعلي (4)"},{"url":"https://docs.google.com/presentation/d/1fUnpuCSbtwSnmDZKncSFssmhCh0AHxqx/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"عرض درس تفاعلي (5)"},{"url":"https://docs.google.com/presentation/d/1cljTfRLDamYr8ZD-XLMaiyNli0Y3ev6e/edit?usp=drivesdk&ouid=115534488526326308724&rtpof=true&sd=true","title":"عرض درس تفاعلي (6)"}],"imageSize":215,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":3,"witnessType":"عروض / صور / باركود"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">صور من الوسائل التعليمية</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">صور</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/w26_wa0030_book_map_p106.jpg","/assets/aistudio/w26_wa0012_book_p105.jpg","/assets/aistudio/w26_wa0027_goods_nec_slide.jpg","/assets/aistudio/w26_wa0007_kwl.jpg"],"imageCaptions":["الخريطة الرقمية التفاعلية لتحديد مدن المملكة وسكة الحديد والميناء.","الجدول الزمني المنظم لملوك المملكة وسنوات الحكم والمشروعات التنموية.","الوسيلة البصرية المصورة للتفريق بين السلع الضرورية وغير الضرورية.","منظم التعلم البصري (جدول التعلم KWL) لتنظيم معرفة الطالبات."],"links":[],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-7-r3" data-witness-type="صور">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">صور من الوسائل التعليمية</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/w26_wa0030_book_map_p106.jpg","/assets/aistudio/w26_wa0012_book_p105.jpg","/assets/aistudio/w26_wa0027_goods_nec_slide.jpg","/assets/aistudio/w26_wa0007_kwl.jpg"],"imageCaptions":["الخريطة الرقمية التفاعلية لتحديد مدن المملكة وسكة الحديد والميناء.","الجدول الزمني المنظم لملوك المملكة وسنوات الحكم والمشروعات التنموية.","الوسيلة البصرية المصورة للتفريق بين السلع الضرورية وغير الضرورية.","منظم التعلم البصري (جدول التعلم KWL) لتنظيم معرفة الطالبات."],"links":[],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2,"witnessType":"صور"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">نماذج من الاختبارات الإلكترونية</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">نماذج / باركود</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/IMG-20261206-WA0011_1d2f76eb.jpg","/assets/aistudio/IMG-20261206-WA0010_cb96b365.jpg","/assets/aistudio/w26_wa0004_ktahdiri_exam.jpg"],"imageCaptions":["شاهد رقم (6): توثيق التواصل مع أولياء الأمور وإرسال رابط الاختبار التحضيري الإلكتروني (فورمز) ومعالجته، ومشاركة الخطة الأسبوعية لمراجعة الوحدة الثانية (من ص 64 إلى ص 94).","شاهد رقم (7): توثيق استخدام التقنية في إرسال الروابط الإلكترونية للاختبارات عبر الواتساب وإشراك أولياء الأمور في متابعة الخطة الأسبوعية للمراجعة.","لقطة واجهة الاختبار الإلكتروني الفعلي للفترة الثانية (مادة الاجتماعيات — الصف الرابع، ١٩ سؤالاً / ٢٣ درجة) على منصة التحضيري."],"links":[{"url":"https://k.tahdiri.com/forms/exam?c=XPSG8C75G5ZM","title":"نموذج اختبار تحضيري فورمز (1)"},{"url":"https://k.tahdiri.com/forms/exam?c=Q3U78X7DKUHR","title":"نموذج اختبار تحضيري فورمز (2)"}],"imageSize":215,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":3}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-7-r4" data-witness-type="نماذج / باركود">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">نماذج من الاختبارات الإلكترونية</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/IMG-20261206-WA0011_1d2f76eb.jpg","/assets/aistudio/IMG-20261206-WA0010_cb96b365.jpg","/assets/aistudio/w26_wa0004_ktahdiri_exam.jpg"],"imageCaptions":["شاهد رقم (6): توثيق التواصل مع أولياء الأمور وإرسال رابط الاختبار التحضيري الإلكتروني (فورمز) ومعالجته، ومشاركة الخطة الأسبوعية لمراجعة الوحدة الثانية (من ص 64 إلى ص 94).","شاهد رقم (7): توثيق استخدام التقنية في إرسال الروابط الإلكترونية للاختبارات عبر الواتساب وإشراك أولياء الأمور في متابعة الخطة الأسبوعية للمراجعة.","لقطة واجهة الاختبار الإلكتروني الفعلي للفترة الثانية (مادة الاجتماعيات — الصف الرابع، ١٩ سؤالاً / ٢٣ درجة) على منصة التحضيري."],"links":[{"url":"https://k.tahdiri.com/forms/exam?c=XPSG8C75G5ZM","title":"نموذج اختبار تحضيري فورمز (1)"},{"url":"https://k.tahdiri.com/forms/exam?c=Q3U78X7DKUHR","title":"نموذج اختبار تحضيري فورمز (2)"}],"imageSize":215,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":3,"witnessType":"نماذج / باركود"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">توظيف أدوات الذكاء الاصطناعي (AI) والوسائط التفاعلية في التدريس</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">صور / تقنية</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/w26_wa0014_ai_vidnoz.jpg","/assets/aistudio/w26_wa0008_goods_chat.jpg"],"imageCaptions":["توظيف تقنيات الذكاء الاصطناعي وإنشاء شخصية أفاتار تعليمية تفاعلية عبر أداة (Vidnoz) لشرح مفاهيم الدرس.","الدمج التقني بين عروض Google Slides السحابية والمحادثة المباشرة للطالبات عبر منصة Teams."],"links":[],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-7-r5" data-witness-type="صور / تقنية">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">توظيف أدوات الذكاء الاصطناعي (AI) والوسائط التفاعلية في التدريس</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/w26_wa0014_ai_vidnoz.jpg","/assets/aistudio/w26_wa0008_goods_chat.jpg"],"imageCaptions":["توظيف تقنيات الذكاء الاصطناعي وإنشاء شخصية أفاتار تعليمية تفاعلية عبر أداة (Vidnoz) لشرح مفاهيم الدرس.","الدمج التقني بين عروض Google Slides السحابية والمحادثة المباشرة للطالبات عبر منصة Teams."],"links":[],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2,"witnessType":"صور / تقنية"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-            </tbody>
+                       </tbody>
         </table>
     </div>
 </div>
@@ -3675,7 +3555,7 @@
     </div>
 
 <!-- ================= صفحة 16: 8- تهيئة البيئة التعليمية ================= -->
-<div class="page has-overflow-witness" data-toc-key="std-8" data-section-title="المعيار ٨: تهيئة البيئة التعليمية">
+<div class="page has-overflow-witness" data-toc-key="std-8" data-section-title="المعيار ٨: تهيئة البيئة التعليمية" data-sync-std="std-8">
     <div class="witness-page">
         <div class="witness-title">٨- تهيئة البيئة التعليمية</div>
         <div class="witness-weight">الوزن النسبي: ٥٪</div>
@@ -3684,36 +3564,32 @@
         </div>
         <table class="witness-table">
             <thead>
-                <tr><th style="width:50%;">الفقرة</th><th style="width:17%;">نوع الشاهد</th><th style="width:33%;">الشاهد</th></tr>
+                <tr><th class="col-witness" style="width:62%;">الفقرة</th><th class="col-evidence" style="width:38%;">الشاهد</th></tr>
             </thead>
             <tbody id="std-tbody-8">
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">تصنيف الطلاب حسب الأنماط التعليمية</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">سجل / تقرير</div></td>
-                    <td class="col-evidence" style="width:33%;"><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-8-r1" data-witness-type="سجل / تقرير">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">تصنيف الطلاب حسب الأنماط التعليمية</div></td>
+                    <td class="col-evidence" style="width:38%;"><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">توفير متطلبات الدرس</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">صور / سجل</div></td>
-                    <td class="col-evidence" style="width:33%;"><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-8-r2" data-witness-type="صور / سجل">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">توفير متطلبات الدرس</div></td>
+                    <td class="col-evidence" style="width:38%;"><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">التفريق المادي والمعنوي بين الطلاب</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
-                    <td class="col-evidence" style="width:33%;"><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-8-r3" data-witness-type="تقرير / صور">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">التفريق المادي والمعنوي بين الطلاب</div></td>
+                    <td class="col-evidence" style="width:38%;"><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">الأسبوع التمهيدي لاستقبال الطالبات المستجدات</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">باركود / صور</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/IMG-20261102-WA0052_57c3fd3d.jpg","/assets/aistudio/IMG-20261102-WA0044_077ae798.jpg","/assets/aistudio/IMG-20261102-WA0050_9f4b5200.jpg","/assets/aistudio/IMG-20261102-WA0034_1141e692.jpg","/assets/aistudio/IMG-20261102-WA0041_e7a0bd75.jpg","/assets/aistudio/IMG-20261102-WA0053_74947852.jpg","/assets/aistudio/IMG-20261102-WA0035_acde4d3f.jpg","/assets/aistudio/IMG-20261102-WA0017_9b9c11be.jpg","/assets/aistudio/IMG-20261102-WA0014_511aadfd.jpg","/assets/aistudio/IMG-20261102-WA0026_5bf140cf.jpg","/assets/aistudio/IMG-20261102-WA0012_c013b1e2.jpg","/assets/aistudio/IMG-20261102-WA0020_e95382bb.jpg"],"links":[{"url":"https://drive.google.com/file/d/1hCzZZnEJ56Tlal1u21EVU1KgSlWkDRCx/view?usp=drivesdk","title":"شاهد الأسبوع التمهيدي"}],"imageSize":165,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":4}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-8-r4" data-witness-type="باركود / صور">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">الأسبوع التمهيدي لاستقبال الطالبات المستجدات</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/IMG-20261102-WA0052_57c3fd3d.jpg","/assets/aistudio/IMG-20261102-WA0044_077ae798.jpg","/assets/aistudio/IMG-20261102-WA0050_9f4b5200.jpg","/assets/aistudio/IMG-20261102-WA0034_1141e692.jpg","/assets/aistudio/IMG-20261102-WA0041_e7a0bd75.jpg","/assets/aistudio/IMG-20261102-WA0053_74947852.jpg","/assets/aistudio/IMG-20261102-WA0035_acde4d3f.jpg","/assets/aistudio/IMG-20261102-WA0017_9b9c11be.jpg","/assets/aistudio/IMG-20261102-WA0014_511aadfd.jpg","/assets/aistudio/IMG-20261102-WA0026_5bf140cf.jpg","/assets/aistudio/IMG-20261102-WA0012_c013b1e2.jpg","/assets/aistudio/IMG-20261102-WA0020_e95382bb.jpg"],"links":[{"url":"https://drive.google.com/file/d/1hCzZZnEJ56Tlal1u21EVU1KgSlWkDRCx/view?usp=drivesdk","title":"شاهد الأسبوع التمهيدي"}],"imageSize":165,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":4,"witnessType":"باركود / صور"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-            </tbody>
+                       </tbody>
         </table>
     </div>
 </div>
 
 <!-- ================= صفحة 17: 9- الإدارة الصفية ================= -->
-<div class="page has-overflow-witness" data-toc-key="std-9" data-section-title="المعيار ٩: الإدارة الصفية">
+<div class="page has-overflow-witness" data-toc-key="std-9" data-section-title="المعيار ٩: الإدارة الصفية" data-sync-std="std-9">
     <div class="witness-page">
         <div class="witness-title">٩- الإدارة الصفية</div>
         <div class="witness-weight">الوزن النسبي: ٥٪</div>
@@ -3722,40 +3598,34 @@
         </div>
         <table class="witness-table">
             <thead>
-                <tr><th style="width:50%;">الفقرة</th><th style="width:17%;">نوع الشاهد</th><th style="width:33%;">الشاهد</th></tr>
+                <tr><th class="col-witness" style="width:62%;">الفقرة</th><th class="col-evidence" style="width:38%;">الشاهد</th></tr>
             </thead>
             <tbody id="std-tbody-9">
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">القوانين الصفية</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">صور</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/screenshot_VID-20261111-WA0032_1795516623829.png","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/screenshot_VID-20261111-WA0032_1795516616676.png","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/screenshot_VID-20261111-WA0032_1795516615357.png"],"links":[],"imageSize":215,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":3}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-9-r1" data-witness-type="صور">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">القوانين الصفية</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/screenshot_VID-20261111-WA0032_1795516623829.png","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/screenshot_VID-20261111-WA0032_1795516616676.png","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/screenshot_VID-20261111-WA0032_1795516615357.png"],"links":[],"imageSize":215,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":3,"witnessType":"صور"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">كشف المتابعة اليومي</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">سجل / صور / باركود / فيديو</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/w26_new_teams_attendance_log.jpg"],"imageCaptions":["توثيق كشف وتقارير الحضور اليومية التلقائية عبر منصة مايكروسوفت تيمز (سجلات الحضور المتتابعة بتاريخ الأحد ٢٨ جمادى الأولى ١٤٤٨هـ: ٩:٠٢، ٩:٣٥، ٩:٤٣، ١٠:٠٤ ص)."],"links":[{"url":"https://drive.google.com/file/d/1VS9RIaNK3aDpa9OSm4ujK5Ucg_xrLMb5/view?usp=drivesdk","hideLabel":true,"mediaType":"video"}],"imageSize":320,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":1}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-9-r2" data-witness-type="سجل / صور / باركود / فيديو">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">كشف المتابعة اليومي</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/w26_new_teams_attendance_log.jpg"],"imageCaptions":["توثيق كشف وتقارير الحضور اليومية التلقائية عبر منصة مايكروسوفت تيمز (سجلات الحضور المتتابعة بتاريخ الأحد ٢٨ جمادى الأولى ١٤٤٨هـ: ٩:٠٢، ٩:٣٥، ٩:٤٣، ١٠:٠٤ ص)."],"links":[{"url":"https://drive.google.com/file/d/1VS9RIaNK3aDpa9OSm4ujK5Ucg_xrLMb5/view?usp=drivesdk","hideLabel":true,"mediaType":"video"}],"imageSize":320,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":1,"witnessType":"سجل / صور / باركود / فيديو"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">برنامج التسامح (كوكبنا يزهر بالتسامح)</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">تقرير / صور / باركود / فيديو</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261123-WA0005.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261123-WA0001.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261123-WA0002.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261123-WA0000.jpg"],"links":[{"url":"https://drive.google.com/file/d/1Sp-62re-cx8NI7y3dhUW4fs923baGDDZ/view?usp=drivesdk","hideLabel":true,"mediaType":"video"}],"hideLabels":true,"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2,"reportRef":{"targetId":"witness-report-tolerance-10","title":"تقرير تفعيل برنامج التسامح (كوكبنا يزهر بالتسامح)","badge":"شاهد مرفق أسفل الجدول"}}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-9-r3" data-witness-type="تقرير / صور / باركود / فيديو">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">برنامج التسامح (كوكبنا يزهر بالتسامح)</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261123-WA0005.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261123-WA0001.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261123-WA0002.jpg","https://raw.githubusercontent.com/anwer1230/Powerpoint/main/IMG-20261123-WA0000.jpg"],"links":[{"url":"https://drive.google.com/file/d/1Sp-62re-cx8NI7y3dhUW4fs923baGDDZ/view?usp=drivesdk","hideLabel":true,"mediaType":"video"}],"hideLabels":true,"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2,"reportRef":{"targetId":"witness-report-tolerance-10","title":"تقرير تفعيل برنامج التسامح (كوكبنا يزهر بالتسامح)","badge":"شاهد مرفق أسفل الجدول"},"witnessType":"تقرير / صور / باركود / فيديو"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">تفعيل السلوك الإيجابي (الحضور والالتزام) ومتابعة الواجبات وإعلان المسابقات</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">رسائل / صور</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/IMG-20261206-WA0009_c8929b21.jpg"],"imageCaptions":["شاهد رقم (9): توثيق تعزيز السلوك الإيجابي (الحضور والالتزام) بالكلمات التشجيعية لطالبات الصف السادس، ومتابعة أولياء الأمور لإرسال الواجبات، وإعلان مسابقة سافي والاختبار التحضيري."],"links":[],"imageSize":320,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":1}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-9-r4" data-witness-type="رسائل / صور">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">تفعيل السلوك الإيجابي (الحضور والالتزام) ومتابعة الواجبات وإعلان المسابقات</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/IMG-20261206-WA0009_c8929b21.jpg"],"imageCaptions":["شاهد رقم (9): توثيق تعزيز السلوك الإيجابي (الحضور والالتزام) بالكلمات التشجيعية لطالبات الصف السادس، ومتابعة أولياء الأمور لإرسال الواجبات، وإعلان مسابقة سافي والاختبار التحضيري."],"links":[],"imageSize":320,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":1,"witnessType":"رسائل / صور"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">الانضباط المدرسي والمتابعة: متابعة غياب الطالبات وتقديم الأعذار والتواصل مع أولياء الأمور</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">رسائل / صور</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/IMG-20261206-WA0007_338d1036.jpg"],"imageCaptions":["شاهد: تواصل معلمة الصف السادس مع أولياء الأمور عبر الواتساب لتكريم الطالبات الحاصلات على الدرجة الكاملة في اختبار الفترة الأولى، وحث الأسر على متابعة دخول بناتهن للاختبار الثاني وتقديم الأعذار في حال الغياب."],"links":[],"imageSize":320,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":1}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-9-r5" data-witness-type="رسائل / صور">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">الانضباط المدرسي والمتابعة: متابعة غياب الطالبات وتقديم الأعذار والتواصل مع أولياء الأمور</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/IMG-20261206-WA0007_338d1036.jpg"],"imageCaptions":["شاهد: تواصل معلمة الصف السادس مع أولياء الأمور عبر الواتساب لتكريم الطالبات الحاصلات على الدرجة الكاملة في اختبار الفترة الأولى، وحث الأسر على متابعة دخول بناتهن للاختبار الثاني وتقديم الأعذار في حال الغياب."],"links":[],"imageSize":320,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":1,"witnessType":"رسائل / صور"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">الإدارة الصفية الافتراضية وضبط التفاعل ورصد الحضور عبر منصة تيمز</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">صور / لقطات شاشة</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/w26_wa0026_absent_list.jpg","/assets/aistudio/w26_wa0028_goods_teams.jpg","/assets/aistudio/w26_wa0008_goods_chat.jpg","/assets/aistudio/w26_wa0021_sheen_hands.jpg"],"imageCaptions":["رصد الحضور والغياب ومتابعة الطالبات غير المستجيبات في قائمة المشاركين (تمت دعوة الآخرين ١٣ — لا توجد استجابة).","إدارة الحصة الافتراضية في تيمز (المنظم: أ/ أسماء ياسين الخيري — ٢٧ طالبة) أثناء عرض درس السلع.","إدارة المحادثة الصفية المباشرة وضبط إجابات ومشاركات الطالبات (٢٩ طالبة) عبر منصة تيمز.","ضبط المداخلات الصفية وتنظيم قائمة الأيدي المرفوعة المرقمة (١–١٣) عبر منصة تيمز."],"links":[],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-9-r6" data-witness-type="صور / لقطات شاشة">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">الإدارة الصفية الافتراضية وضبط التفاعل ورصد الحضور عبر منصة تيمز</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/w26_wa0026_absent_list.jpg","/assets/aistudio/w26_wa0028_goods_teams.jpg","/assets/aistudio/w26_wa0008_goods_chat.jpg","/assets/aistudio/w26_wa0021_sheen_hands.jpg"],"imageCaptions":["رصد الحضور والغياب ومتابعة الطالبات غير المستجيبات في قائمة المشاركين (تمت دعوة الآخرين ١٣ — لا توجد استجابة).","إدارة الحصة الافتراضية في تيمز (المنظم: أ/ أسماء ياسين الخيري — ٢٧ طالبة) أثناء عرض درس السلع.","إدارة المحادثة الصفية المباشرة وضبط إجابات ومشاركات الطالبات (٢٩ طالبة) عبر منصة تيمز.","ضبط المداخلات الصفية وتنظيم قائمة الأيدي المرفوعة المرقمة (١–١٣) عبر منصة تيمز."],"links":[],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2,"witnessType":"صور / لقطات شاشة"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-            </tbody>
+                       </tbody>
         </table>
     </div>
 </div>
@@ -3838,7 +3708,7 @@
 </div>
 
 <!-- ================= صفحة 18: 10- تحليل نتائج المتعلمين وتشخيص مستوياتهم ================= -->
-<div class="page has-overflow-witness" data-toc-key="std-10" data-section-title="المعيار ١٠: تحليل نتائج المتعلمين">
+<div class="page has-overflow-witness" data-toc-key="std-10" data-section-title="المعيار ١٠: تحليل نتائج المتعلمين" data-sync-std="std-10">
     <div class="witness-page">
         <div class="witness-title">١٠- تحليل نتائج المتعلمين وتشخيص مستوياتهم</div>
         <div class="witness-weight">الوزن النسبي: ١٠٪</div>
@@ -3847,36 +3717,32 @@
         </div>
         <table class="witness-table">
             <thead>
-                <tr><th style="width:50%;">الفقرة</th><th style="width:17%;">نوع الشاهد</th><th style="width:33%;">الشاهد</th></tr>
+                <tr><th class="col-witness" style="width:62%;">الفقرة</th><th class="col-evidence" style="width:38%;">الشاهد</th></tr>
             </thead>
             <tbody id="std-tbody-10">
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">تحليل نتائج الاختبارات</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">تقرير / سجل</div></td>
-                    <td class="col-evidence" style="width:33%;"><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-10-r1" data-witness-type="تقرير / سجل">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">تحليل نتائج الاختبارات</div></td>
+                    <td class="col-evidence" style="width:38%;"><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">تحليل نتائج اختبار التحضيري (مادة الاجتماعيات — الفترة الثانية 1448هـ)</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/Screenshot_20261208-145010-204_2e9b4dd8.png","/assets/aistudio/Screenshot_20261208-144941-315_5fe115a3.png","/assets/aistudio/Screenshot_20261208-144956-931_b3bfbbb2.png"],"imageCaptions":["تحليل نتائج اختبار التحضيري لمادة الاجتماعيات — الصف الرابع الابتدائي (الفترة الثانية 1448هـ): عدد الطالبات (40)، نسبة النجاح (92.50%)، ومستوى ممتاز (32 طالبة بنسبة 80%).","تحليل نتائج اختبار التحضيري لمادة الاجتماعيات — الصف الخامس الابتدائي (الفترة الثانية 1448هـ): عدد الطالبات (31)، نسبة النجاح (93.55%)، ومستوى ممتاز (17 طالبة بنسبة 55%).","تحليل نتائج اختبار التحضيري لمادة الاجتماعيات — الصف السادس الابتدائي (الفترة الثانية 1448هـ): عدد الطالبات (37)، نسبة النجاح (100.00%)، ومستوى ممتاز (28 طالبة بنسبة 76%)."],"links":[],"imageSize":215,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":3}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-10-r2" data-witness-type="تقرير / صور">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">تحليل نتائج اختبار التحضيري (مادة الاجتماعيات — الفترة الثانية 1448هـ)</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/Screenshot_20261208-145010-204_2e9b4dd8.png","/assets/aistudio/Screenshot_20261208-144941-315_5fe115a3.png","/assets/aistudio/Screenshot_20261208-144956-931_b3bfbbb2.png"],"imageCaptions":["تحليل نتائج اختبار التحضيري لمادة الاجتماعيات — الصف الرابع الابتدائي (الفترة الثانية 1448هـ): عدد الطالبات (40)، نسبة النجاح (92.50%)، ومستوى ممتاز (32 طالبة بنسبة 80%).","تحليل نتائج اختبار التحضيري لمادة الاجتماعيات — الصف الخامس الابتدائي (الفترة الثانية 1448هـ): عدد الطالبات (31)، نسبة النجاح (93.55%)، ومستوى ممتاز (17 طالبة بنسبة 55%).","تحليل نتائج اختبار التحضيري لمادة الاجتماعيات — الصف السادس الابتدائي (الفترة الثانية 1448هـ): عدد الطالبات (37)، نسبة النجاح (100.00%)، ومستوى ممتاز (28 طالبة بنسبة 76%)."],"links":[],"imageSize":215,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":3,"witnessType":"تقرير / صور"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">معالجة الفاقد التعليمي</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">خطة / تقرير</div></td>
-                    <td class="col-evidence" style="width:33%;"><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-10-r3" data-witness-type="خطة / تقرير">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">معالجة الفاقد التعليمي</div></td>
+                    <td class="col-evidence" style="width:38%;"><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">تشخيص مستويات الطلاب</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">سجل / تقرير / صور</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/w26_wa0007_kwl.jpg","/assets/aistudio/w26_wa0029_formative.jpg"],"imageCaptions":["توظيف منظم جدول التعلم (KWL) لتشخيص المعرفة القبلية لدى الطالبات وتحديد احتياجات التعلم في بداية الحصة.","تطبيق التقويم التكويني الفوري لقياس استيعاب الطالبات وتشخيص مستويات الفهم أثناء الدرس."],"links":[],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-10-r4" data-witness-type="سجل / تقرير / صور">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">تشخيص مستويات الطلاب</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/w26_wa0007_kwl.jpg","/assets/aistudio/w26_wa0029_formative.jpg"],"imageCaptions":["توظيف منظم جدول التعلم (KWL) لتشخيص المعرفة القبلية لدى الطالبات وتحديد احتياجات التعلم في بداية الحصة.","تطبيق التقويم التكويني الفوري لقياس استيعاب الطالبات وتشخيص مستويات الفهم أثناء الدرس."],"links":[],"imageSize":255,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":2,"witnessType":"سجل / تقرير / صور"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-            </tbody>
+                       </tbody>
         </table>
     </div>
 </div>
 
 <!-- ================= صفحة 19: 11- تنوع أساليب التقويم ================= -->
-<div class="page has-overflow-witness" data-toc-key="std-11" data-section-title="المعيار ١١: تنوع أساليب التقويم">
+<div class="page has-overflow-witness" data-toc-key="std-11" data-section-title="المعيار ١١: تنوع أساليب التقويم" data-sync-std="std-11">
     <div class="witness-page">
         <div class="witness-title">١١- تنوع أساليب التقويم</div>
         <div class="witness-weight">الوزن النسبي: ١٠٪</div>
@@ -3885,35 +3751,30 @@
         </div>
         <table class="witness-table">
             <thead>
-                <tr><th style="width:50%;">الفقرة</th><th style="width:17%;">نوع الشاهد</th><th style="width:33%;">الشاهد</th></tr>
+                <tr><th class="col-witness" style="width:62%;">الفقرة</th><th class="col-evidence" style="width:38%;">الشاهد</th></tr>
             </thead>
             <tbody id="std-tbody-11">
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">نماذج من الاختبارات الورقية</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">نماذج</div></td>
-                    <td class="col-evidence" style="width:33%;"><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-11-r1" data-witness-type="نماذج">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">نماذج من الاختبارات الورقية</div></td>
+                    <td class="col-evidence" style="width:38%;"><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">نماذج من الاختبارات الإلكترونية</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">نماذج / صور / باركود</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/w26_wa0004_ktahdiri_exam.jpg"],"imageCaptions":["نموذج الاختبار الإلكتروني للفترة الثانية في مادة الاجتماعيات (الصف الرابع — ١٩ سؤالاً / ٢٣ درجة) عبر منصة التحضيري."],"links":[{"url":"https://k.tahdiri.com/forms/exam?c=XPSG8C75G5ZM","title":"نموذج اختبار تحضيري فورمز (1)"},{"url":"https://k.tahdiri.com/forms/exam?c=Q3U78X7DKUHR","title":"نموذج اختبار تحضيري فورمز (2)"}],"imageSize":280,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":1}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-11-r2" data-witness-type="نماذج / صور / باركود">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">نماذج من الاختبارات الإلكترونية</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/w26_wa0004_ktahdiri_exam.jpg"],"imageCaptions":["نموذج الاختبار الإلكتروني للفترة الثانية في مادة الاجتماعيات (الصف الرابع — ١٩ سؤالاً / ٢٣ درجة) عبر منصة التحضيري."],"links":[{"url":"https://k.tahdiri.com/forms/exam?c=XPSG8C75G5ZM","title":"نموذج اختبار تحضيري فورمز (1)"},{"url":"https://k.tahdiri.com/forms/exam?c=Q3U78X7DKUHR","title":"نموذج اختبار تحضيري فورمز (2)"}],"imageSize":280,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":1,"witnessType":"نماذج / صور / باركود"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">ملفات إنجاز الطالب</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">سجل / صور</div></td>
-                    <td class="col-evidence" style="width:33%;"><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-11-r3" data-witness-type="سجل / صور">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">ملفات إنجاز الطالب</div></td>
+                    <td class="col-evidence" style="width:38%;"><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">المهام الأدائية والمشاريع</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">نماذج / صور</div></td>
-                    <td class="col-evidence" style="width:33%;"><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-11-r4" data-witness-type="نماذج / صور">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">المهام الأدائية والمشاريع</div></td>
+                    <td class="col-evidence" style="width:38%;"><div class="witness-evidence-cell"></div></td>
                 </tr>
-                <tr>
-                    <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">أدوات التقويم البديل والتقويم الختامي/البنائي المضمنة في تقارير الاستراتيجيات (بطاقة الخروج 3-2-1، استراتيجية 1-2-3، والدقيقة الواحدة)</div></td>
-                    <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">تقرير / صور / باركود</div></td>
-                    <td class="col-evidence" style="width:33%;" data-witness='{"images":["/assets/aistudio/w26_wa0029_formative.jpg","/assets/aistudio/w26_wa0007_kwl.jpg","/assets/aistudio/w26_new_exit_card_123.jpg"],"imageCaptions":["نموذج التقويم التكويني البنائي الفوري داخل الدرس الافتراضي حول ملوك المملكة العربية السعودية.","نموذج تقويم التعلم القبلي والختامي باستخدام جدول التعلم (ماذا أعرف؟ ماذا تعلمت؟).","نموذج أداة التقويم الختامي البديل (بطاقة الخروج — استراتيجية ١-٢-٣) لقياس استيعاب الطالبات وتحديد النقاط الغامضة في ختام الدرس."],"links":[{"url":"https://drive.google.com/file/d/1XMJzbdVL71c4CzqX0PtuUrkPsSatdjUz/view?usp=drivesdk","title":"شواهد استراتيجيات التعلم النشط والتقويم البديل"}],"imageSize":215,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":3,"reportRef":{"targetId":"witness-report-alt-assessment-ref","title":"توثيق أدوات التقويم البديل والبنائي (بطاقة الخروج 3-2-1، استراتيجية 1-2-3، الدقيقة الواحدة)","badge":"شاهد مرفق أسفل الجدول"}}'><div class="witness-evidence-cell"></div></td>
+                <tr data-sync-row="std-11-r5" data-witness-type="تقرير / صور / باركود">
+                    <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">أدوات التقويم البديل والتقويم الختامي/البنائي المضمنة في تقارير الاستراتيجيات (بطاقة الخروج 3-2-1، استراتيجية 1-2-3، والدقيقة الواحدة)</div></td>
+                    <td class="col-evidence" style="width:38%;" data-witness='{"images":["/assets/aistudio/w26_wa0029_formative.jpg","/assets/aistudio/w26_wa0007_kwl.jpg","/assets/aistudio/w26_new_exit_card_123.jpg"],"imageCaptions":["نموذج التقويم التكويني البنائي الفوري داخل الدرس الافتراضي حول ملوك المملكة العربية السعودية.","نموذج تقويم التعلم القبلي والختامي باستخدام جدول التعلم (ماذا أعرف؟ ماذا تعلمت؟).","نموذج أداة التقويم الختامي البديل (بطاقة الخروج — استراتيجية ١-٢-٣) لقياس استيعاب الطالبات وتحديد النقاط الغامضة في ختام الدرس."],"links":[{"url":"https://drive.google.com/file/d/1XMJzbdVL71c4CzqX0PtuUrkPsSatdjUz/view?usp=drivesdk","title":"شواهد استراتيجيات التعلم النشط والتقويم البديل"}],"imageSize":215,"imageSizeMode":"px","imageFit":"contain","placement":"full-row","columns":3,"reportRef":{"targetId":"witness-report-alt-assessment-ref","title":"توثيق أدوات التقويم البديل والبنائي (بطاقة الخروج 3-2-1، استراتيجية 1-2-3، الدقيقة الواحدة)","badge":"شاهد مرفق أسفل الجدول"},"witnessType":"تقرير / صور / باركود"}'><div class="witness-evidence-cell"></div></td>
                 </tr>
-            </tbody>
+                       </tbody>
         </table>
     </div>
 </div>
@@ -4035,39 +3896,26 @@ function toggleWitnessRowCheck(cb) {
     if (typeof publishPerformanceSyncSnapshot === 'function') publishPerformanceSyncSnapshot();
 }
 function addRow(btn) {
+    const page = btn.closest('.page');
+    const stdKey = page ? (page.dataset.syncStd || page.dataset.tocKey || 'std') : 'std';
     const table = btn.closest('.witness-page').querySelector('table');
     const tbody = table.querySelector('tbody');
-    const hasCheckCol = Boolean(table.querySelector('thead th.col-witness-check'));
-    const hasTypeCol = table.querySelectorAll('thead th').length >= 3;
     const tr = document.createElement('tr');
     tr.dataset.isNewRow = '1';
-    if (hasCheckCol) {
-        tr.innerHTML = `
-        <td class="col-witness" style="width:45%;"><div class="cell-content" contenteditable="true"></div></td>
-        <td class="col-witness-check" style="width:9%;"><label class="witness-check-pill" title="تحديد / إلغاء العلامة"><input type="checkbox" onchange="toggleWitnessRowCheck(this)"><span class="witness-check-icon">✓</span></label></td>
-        <td class="col-witness-type" style="width:16%;"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
-        <td class="col-evidence" style="width:30%;"><div class="witness-evidence-cell"></div></td>
+    tr.dataset.syncRow = `${stdKey}-r-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    tr.dataset.witnessType = '';
+    tr.innerHTML = `
+        <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true"></div></td>
+        <td class="col-evidence" style="width:38%;"><div class="witness-evidence-cell"></div></td>
     `;
-    } else {
-        tr.innerHTML = hasTypeCol
-            ? `
-        <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true"></div></td>
-        <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
-        <td class="col-evidence" style="width:33%;"><div class="witness-evidence-cell"></div></td>
-    `
-            : `
-        <td class="col-witness" style="width:65%;"><div class="cell-content" contenteditable="true"></div></td>
-        <td class="col-evidence" style="width:35%;"><div class="witness-evidence-cell"></div></td>
-    `;
-    }
     tbody.appendChild(tr);
     markUserEdited();
     const firstInput = tr.querySelector('.col-witness .cell-content');
     if (firstInput) firstInput.focus();
     initWitnessCells();
     syncAcademicChromeAndToc();
-    if (typeof saveDataSilent === 'function') saveDataSilent();
-    if (typeof publishPerformanceSyncSnapshot === 'function') publishPerformanceSyncSnapshot();
+    if (typeof saveDataSilent === 'function') saveDataSilent({ syncRemote: true });
+    else if (typeof publishPerformanceSyncSnapshot === 'function') publishPerformanceSyncSnapshot({ syncRemote: true });
 }
 function deleteWitnessRow(btn) {
     const tr = btn ? btn.closest('tr') : null;
@@ -4081,8 +3929,8 @@ function deleteWitnessRow(btn) {
         markUserEdited();
         syncAcademicChromeAndToc();
         updateAllPagesOverflowFlags();
-        if (typeof saveDataSilent === 'function') saveDataSilent();
-        if (typeof publishPerformanceSyncSnapshot === 'function') publishPerformanceSyncSnapshot();
+        if (typeof saveDataSilent === 'function') saveDataSilent({ syncRemote: true });
+        else if (typeof publishPerformanceSyncSnapshot === 'function') publishPerformanceSyncSnapshot({ syncRemote: true });
         setStatus('🗑️ تم حذف النقطة ومزامنة ملف الأداء الوظيفي');
     });
 }
@@ -4092,9 +3940,11 @@ function addCriterionPage() {
     const existingCount = wrap.querySelectorAll(':scope > .page:not(.auto-cont-page) .witness-table').length;
     const nextNum = existingCount + 1;
     const stdKey = 'std-custom-' + Date.now();
+    const rowKey = `${stdKey}-r1`;
     const page = document.createElement('div');
     page.className = 'page has-overflow-witness';
     page.dataset.tocKey = stdKey;
+    page.dataset.syncStd = stdKey;
     page.dataset.sectionTitle = `المعيار ${toArabicDigits(nextNum)}: معيار تقييم جديد`;
     page.innerHTML = `
         <div class="witness-page">
@@ -4105,13 +3955,12 @@ function addCriterionPage() {
             </div>
             <table class="witness-table">
                 <thead>
-                    <tr><th style="width:50%;">الفقرة</th><th style="width:17%;">نوع الشاهد</th><th style="width:33%;">الشاهد</th></tr>
+                    <tr><th class="col-witness" style="width:62%;">الفقرة</th><th class="col-evidence" style="width:38%;">الشاهد</th></tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td class="col-witness" style="width:50%;"><div class="cell-content" contenteditable="true">فقرة شاهد جديدة</div></td>
-                        <td class="col-witness-type" style="width:17%;"><div class="cell-content" contenteditable="true">تقرير / صور</div></td>
-                        <td class="col-evidence" style="width:33%;"><div class="witness-evidence-cell"></div></td>
+                    <tr data-sync-row="${rowKey}" data-witness-type="" data-is-new-row="1">
+                        <td class="col-witness" style="width:62%;"><div class="cell-content" contenteditable="true">فقرة شاهد جديدة</div></td>
+                        <td class="col-evidence" style="width:38%;"><div class="witness-evidence-cell"></div></td>
                     </tr>
                 </tbody>
             </table>
@@ -4122,8 +3971,8 @@ function addCriterionPage() {
     markUserEdited();
     initWitnessCells();
     syncAcademicChromeAndToc();
-    if (typeof saveDataSilent === 'function') saveDataSilent();
-    if (typeof publishPerformanceSyncSnapshot === 'function') publishPerformanceSyncSnapshot();
+    if (typeof saveDataSilent === 'function') saveDataSilent({ syncRemote: true });
+    else if (typeof publishPerformanceSyncSnapshot === 'function') publishPerformanceSyncSnapshot({ syncRemote: true });
     page.scrollIntoView({ behavior: 'smooth', block: 'start' });
     setStatus('➕ تمت إضافة معيار جديد ومزامنته مع ملف الأداء');
 }
@@ -4136,8 +3985,8 @@ function deleteCriterionPage(btn) {
         page.remove();
         markUserEdited();
         syncAcademicChromeAndToc();
-        if (typeof saveDataSilent === 'function') saveDataSilent();
-        if (typeof publishPerformanceSyncSnapshot === 'function') publishPerformanceSyncSnapshot();
+        if (typeof saveDataSilent === 'function') saveDataSilent({ syncRemote: true });
+        else if (typeof publishPerformanceSyncSnapshot === 'function') publishPerformanceSyncSnapshot({ syncRemote: true });
         setStatus('🗑️ تم حذف المعيار ومزامنة ملف الأداء الوظيفي');
     });
 }
@@ -4172,6 +4021,7 @@ function normalizeWitnessData(rawData) {
         imageFit: d.imageFit === 'cover' ? 'cover' : 'contain',
         placement: ['opposite', 'below', 'full-row'].includes(d.placement) ? d.placement : 'opposite',
         columns: [1, 2, 3, 4].includes(Number(d.columns)) ? Number(d.columns) : 'auto',
+        witnessType: typeof d.witnessType === 'string' ? d.witnessType.trim() : '',
         reportRef: (d.reportRef && typeof d.reportRef === 'object' && d.reportRef.title) ? {
             targetId: String(d.reportRef.targetId || ''),
             title: String(d.reportRef.title || ''),
@@ -4266,6 +4116,11 @@ function openWitnessModal(evidenceCell) {
     document.getElementById('linkTitleInput').value = '';
 
     const data = getWitnessData(evidenceCell);
+    const parentRow = evidenceCell ? evidenceCell.closest('tr') : null;
+    const wtInput = document.getElementById('witnessTypeInput');
+    if (wtInput) {
+        wtInput.value = data.witnessType || (parentRow ? (parentRow.dataset.witnessType || '') : '');
+    }
     currentImages = data.images.slice();
     currentImageCaptions = Array.isArray(data.imageCaptions) ? data.imageCaptions.slice() : [];
     currentLinks = data.links.slice();
@@ -4622,6 +4477,20 @@ function removeLink(idx) {
     renderLinkList();
 }
 
+function inferWitnessTypeFromData(data) {
+    if (!data) return '';
+    const hasImgs = data.images && data.images.length > 0;
+    const hasLnks = data.links && data.links.length > 0;
+    const hasVid = hasLnks && data.links.some(l => l && (l.mediaType === 'video' || l.videoBadge));
+    const hasRep = Boolean(data.reportRef && data.reportRef.title);
+    const parts = [];
+    if (hasRep) parts.push('تقرير');
+    if (hasImgs) parts.push('صور');
+    if (hasLnks && !hasVid) parts.push('باركود');
+    if (hasVid) parts.push('باركود / فيديو');
+    return parts.join(' / ');
+}
+
 function saveWitness() {
     if (!currentWitnessCell) return;
     const pendingUrl = document.getElementById('linkInput')?.value.trim();
@@ -4629,45 +4498,35 @@ function saveWitness() {
         addLink();
     }
     const existing = getWitnessData(currentWitnessCell);
-    const data = normalizeWitnessData({
+    const parentRow = currentWitnessCell.closest('tr');
+    const rawTypeInput = (document.getElementById('witnessTypeInput')?.value || '').trim();
+    const draftData = normalizeWitnessData({
         images: currentImages,
         imageCaptions: currentImageCaptions,
         links: currentLinks,
         hideLabels: Boolean(existing.hideLabels),
         ...currentWitnessSettings,
+        witnessType: rawTypeInput || existing.witnessType || (parentRow ? (parentRow.dataset.witnessType || '') : ''),
         reportRef: existing.reportRef || null
     });
-    currentWitnessCell.dataset.witness = JSON.stringify(data);
-    const parentRow = currentWitnessCell.closest('tr');
-    if (parentRow) {
-        const typeEl = parentRow.querySelector('td.col-witness-type .cell-content');
-        const hasImgs = data.images && data.images.length > 0;
-        const hasLnks = data.links && data.links.length > 0;
-        const hasVid = hasLnks && data.links.some(l => l && (l.mediaType === 'video' || l.videoBadge));
-        const hasRep = Boolean(data.reportRef && data.reportRef.title);
-        if (typeEl && (parentRow.dataset.isNewRow === '1' || !typeEl.textContent.trim())) {
-            const parts = [];
-            if (hasRep) parts.push('تقرير');
-            if (hasImgs) parts.push('صور');
-            if (hasLnks) parts.push('باركود');
-            if (hasVid) parts.push('فيديو');
-            if (parts.length) typeEl.textContent = parts.join(' / ');
-        }
-        const cb = parentRow.querySelector('.col-witness-check input[type="checkbox"]');
-        if (cb) {
-            const shouldCheck = hasImgs || hasLnks || hasRep;
-            cb.checked = shouldCheck;
-            if (shouldCheck) cb.setAttribute('checked', 'checked');
-            else cb.removeAttribute('checked');
-            cb.closest('.witness-check-pill')?.classList.toggle('is-checked', shouldCheck);
-        }
+    const hasAny = Boolean(
+        (draftData.images && draftData.images.length) ||
+        (draftData.links && draftData.links.length) ||
+        (draftData.reportRef && draftData.reportRef.title)
+    );
+    if (hasAny && (!draftData.witnessType || (parentRow && parentRow.dataset.isNewRow === '1' && !rawTypeInput))) {
+        draftData.witnessType = inferWitnessTypeFromData(draftData) || 'شاهد موثق';
     }
+    if (parentRow) {
+        parentRow.dataset.witnessType = draftData.witnessType || '';
+    }
+    currentWitnessCell.dataset.witness = JSON.stringify(draftData);
     renderWitnessCell(currentWitnessCell);
     markUserEdited();
     closeWitnessModal();
-    if (typeof saveDataSilent === 'function') saveDataSilent();
-    if (typeof publishPerformanceSyncSnapshot === 'function') publishPerformanceSyncSnapshot();
-    setStatus('✅ تم حفظ الشواهد وإعدادات العرض');
+    if (typeof saveDataSilent === 'function') saveDataSilent({ syncRemote: true, immediateGithub: true });
+    else if (typeof publishPerformanceSyncSnapshot === 'function') publishPerformanceSyncSnapshot({ syncRemote: true, immediateGithub: true });
+    setStatus('✅ تم حفظ الشواهد ومزامنتها مع ملف الأداء');
 }
 
 function escapeWitnessHtml(str) {
@@ -4870,21 +4729,10 @@ function removeImageFromWitness(btn, idx) {
         data.imageCaptions.splice(idx, 1);
     }
     cell.dataset.witness = JSON.stringify(data);
-    const parentRow = cell.closest('tr');
-    if (parentRow) {
-        const cb = parentRow.querySelector('.col-witness-check input[type="checkbox"]');
-        if (cb) {
-            const hasAny = (data.images && data.images.length > 0) || (data.links && data.links.length > 0) || Boolean(data.reportRef && data.reportRef.title);
-            cb.checked = hasAny;
-            if (hasAny) cb.setAttribute('checked', 'checked');
-            else cb.removeAttribute('checked');
-            cb.closest('.witness-check-pill')?.classList.toggle('is-checked', hasAny);
-        }
-    }
     renderWitnessCell(cell);
     markUserEdited();
-    if (typeof saveDataSilent === 'function') saveDataSilent();
-    if (typeof publishPerformanceSyncSnapshot === 'function') publishPerformanceSyncSnapshot();
+    if (typeof saveDataSilent === 'function') saveDataSilent({ syncRemote: true });
+    else if (typeof publishPerformanceSyncSnapshot === 'function') publishPerformanceSyncSnapshot({ syncRemote: true });
 }
 
 function updatePageOverflowFlag(el) {
@@ -5109,7 +4957,7 @@ function addNewPage() {
 }
 
 /* ============ الحفظ والاسترجاع ============ */
-const DEFAULT_CONTENT_VERSION = '2026-12-15-v30';
+const DEFAULT_CONTENT_VERSION = '2026-12-15-v31';
 const HIDE_EMPTY_WITNESS_KEY = 'perf_hide_empty_on_print_v1';
 let hasUserEdited = false;
 let pendingConfirmCb = null;
@@ -5529,25 +5377,41 @@ function closeAppConfirm(confirmed) {
     if (confirmed && typeof cb === 'function') cb();
 }
 
-function getState() {
-    const pagesHTML = withUnpaginatedDom(() => {
+function getCleanPagesHTML() {
+    return withUnpaginatedDom(() => {
         const wrap = document.getElementById('pagesWrap');
         if (!wrap) return '';
         const clone = wrap.cloneNode(true);
-        clone.querySelectorAll('.page-running-header, .page-running-footer, .empty-std-notice-row, .preview-page-badge, .auto-cont-page').forEach(n => n.remove());
+        clone.querySelectorAll(
+            '.page-running-header, .page-running-footer, .empty-std-notice-row, .preview-page-badge, .auto-cont-page, .witness-subrow, .witness-below-container, .del-crit-btn'
+        ).forEach(n => n.remove());
+        clone.querySelectorAll('td.col-evidence .witness-evidence-cell').forEach(ev => {
+            ev.innerHTML = '';
+        });
+        clone.querySelectorAll('.qr-container').forEach(qr => {
+            qr.innerHTML = '';
+            delete qr.dataset.renderedUrl;
+        });
         return clone.innerHTML;
     });
+}
+
+function getState(customTs) {
+    const nowIso = customTs || new Date().toISOString();
     return {
         version: DEFAULT_CONTENT_VERSION,
-        pagesHTML,
+        pagesHTML: getCleanPagesHTML(),
         activeCanvaTemplate: activeCanvaTemplate || null,
-        timestamp: new Date().toISOString()
+        updatedAt: nowIso,
+        timestamp: nowIso
     };
 }
 
-/* ============ نظام التكامل التلقائي مع ملف الأداء الوظيفي ============ */
+/* ============ نظام التكامل التلقائي والمزدوج (المتصفح + الخادم/GitHub) ============ */
 const PERF_SYNC_STORAGE_KEY = 'edu_performance_sync_v1';
 const PERF_SYNC_CHANNEL_NAME = 'edu_perf_sync_v1';
+const PERF_WITNESS_STATE_API = '/api/edu/performance_witnesses/state';
+const PERF_WITNESS_SAVE_API = '/api/edu/performance_witnesses/save';
 let perfSyncBroadcastChannel = null;
 try {
     if (typeof BroadcastChannel !== 'undefined') {
@@ -5555,7 +5419,14 @@ try {
     }
 } catch (e) {}
 
-function buildPerformanceSyncSnapshot() {
+function parseTsMs(objOrStr) {
+    if (!objOrStr) return 0;
+    const raw = typeof objOrStr === 'string' ? objOrStr : (objOrStr.updatedAt || objOrStr.timestamp || '');
+    const t = Date.parse(raw);
+    return Number.isFinite(t) ? t : 0;
+}
+
+function buildPerformanceSyncSnapshot(customTs) {
     return withUnpaginatedDom(() => {
         const standards = [];
         const pages = Array.from(document.querySelectorAll('#pagesWrap > .page:not(.auto-cont-page)'));
@@ -5565,10 +5436,13 @@ function buildPerformanceSyncSnapshot() {
             const table = witnessPage ? witnessPage.querySelector('table.witness-table') : null;
             if (!witnessPage || !table) return;
             stdCounter++;
-            if (!page.dataset.tocKey) {
-                page.dataset.tocKey = 'std-' + stdCounter;
+            if (!page.dataset.syncStd) {
+                page.dataset.syncStd = page.dataset.tocKey || ('std-' + stdCounter);
             }
-            const stdKey = page.dataset.tocKey;
+            if (!page.dataset.tocKey) {
+                page.dataset.tocKey = page.dataset.syncStd;
+            }
+            const stdKey = page.dataset.syncStd;
             const titleEl = witnessPage.querySelector(':scope > .witness-title');
             let title = '';
             if (titleEl) {
@@ -5583,10 +5457,14 @@ function buildPerformanceSyncSnapshot() {
             const rows = Array.from(table.querySelectorAll('tbody > tr:not(.witness-subrow):not(.empty-std-notice-row)'));
             rows.forEach((tr, rIdx) => {
                 const nameEl = tr.querySelector('td.col-witness .cell-content') || tr.querySelector('td.col-witness');
-                const typeEl = tr.querySelector('td.col-witness-type .cell-content') || tr.querySelector('td.col-witness-type');
                 const evCell = tr.querySelector('td.col-evidence');
                 const name = nameEl ? nameEl.textContent.replace(/\s+/g, ' ').trim() : '';
                 if (!name) return;
+
+                if (!tr.dataset.syncRow) {
+                    tr.dataset.syncRow = `${stdKey}-r${rIdx + 1}`;
+                }
+                const rowKey = tr.dataset.syncRow;
 
                 const d = getWitnessData(evCell);
                 const hasImages = Boolean(d.images && d.images.length > 0);
@@ -5595,19 +5473,18 @@ function buildPerformanceSyncSnapshot() {
                 const hasDirectImg = Boolean(evCell && evCell.querySelector('.witness-thumb img, .witness-qr-item, .witness-report-ref'));
                 const hasWitness = hasImages || hasLinks || hasReportRef || hasDirectImg;
 
-                let witnessType = typeEl ? typeEl.textContent.replace(/\s+/g, ' ').trim() : '';
-                if (!witnessType && hasWitness) {
-                    const parts = [];
-                    if (hasReportRef) parts.push('تقرير');
-                    if (hasImages) parts.push('صور');
-                    if (hasLinks) parts.push('باركود');
-                    witnessType = parts.join(' / ') || 'شاهد موثق';
+                let witnessType = '';
+                if (hasWitness) {
+                    witnessType = (d.witnessType || tr.dataset.witnessType || '').trim();
+                    if (!witnessType) {
+                        witnessType = inferWitnessTypeFromData(d) || 'شاهد موثق';
+                    }
                 }
 
                 items.push({
-                    rowKey: `${stdKey}-r${rIdx + 1}`,
+                    rowKey,
                     name,
-                    witnessType: witnessType || 'تقرير / صور',
+                    witnessType: hasWitness ? witnessType : '',
                     hasWitness
                 });
             });
@@ -5621,21 +5498,61 @@ function buildPerformanceSyncSnapshot() {
             });
         });
 
+        const nowIso = customTs || new Date().toISOString();
         return {
-            version: 1,
+            version: 2,
+            schemaVersion: DEFAULT_CONTENT_VERSION,
             source: 'performance_witnesses',
-            updatedAt: new Date().toISOString(),
+            updatedAt: nowIso,
             standards
         };
     });
 }
 
-function publishPerformanceSyncSnapshot() {
+let remoteSaveDebounceTimer = null;
+async function pushWitnessStateToServer(stateObj, snapshotObj, opts = {}) {
     try {
-        const snapshot = buildPerformanceSyncSnapshot();
+        const resp = await fetch(PERF_WITNESS_SAVE_API, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({
+                state: stateObj,
+                snapshot: snapshotObj,
+                immediateGithub: Boolean(opts.immediateGithub)
+            })
+        });
+        if (!resp.ok) return null;
+        return await resp.json();
+    } catch (e) {
+        return null;
+    }
+}
+
+function scheduleRemoteWitnessPush(stateObj, snapshotObj, opts = {}) {
+    if (remoteSaveDebounceTimer) clearTimeout(remoteSaveDebounceTimer);
+    if (opts.immediateGithub) {
+        return pushWitnessStateToServer(stateObj, snapshotObj, opts);
+    }
+    remoteSaveDebounceTimer = setTimeout(() => {
+        pushWitnessStateToServer(stateObj, snapshotObj, { immediateGithub: false });
+    }, 850);
+    return null;
+}
+
+function publishPerformanceSyncSnapshot(opts = {}) {
+    try {
+        const nowIso = opts.updatedAt || new Date().toISOString();
+        const snapshot = buildPerformanceSyncSnapshot(nowIso);
         localStorage.setItem(PERF_SYNC_STORAGE_KEY, JSON.stringify(snapshot));
         if (perfSyncBroadcastChannel) {
             perfSyncBroadcastChannel.postMessage({ type: 'perfWitnessSyncUpdated', snapshot });
+        }
+        if (opts.syncRemote) {
+            const st = opts.state || getState(nowIso);
+            scheduleRemoteWitnessPush(st, snapshot, { immediateGithub: Boolean(opts.immediateGithub) });
         }
         return snapshot;
     } catch (e) {
@@ -5644,55 +5561,112 @@ function publishPerformanceSyncSnapshot() {
 }
 window.publishPerformanceSyncSnapshot = publishPerformanceSyncSnapshot;
 
-function saveDataSilent() {
+function saveDataSilent(opts = {}) {
+    const nowIso = new Date().toISOString();
+    const state = getState(nowIso);
     try {
-        localStorage.setItem('perf_form_v5', JSON.stringify(getState()));
+        localStorage.setItem('perf_form_v5', JSON.stringify(state));
         hasUserEdited = false;
     } catch (e) {}
-    publishPerformanceSyncSnapshot();
+    publishPerformanceSyncSnapshot({
+        updatedAt: nowIso,
+        state,
+        syncRemote: opts.syncRemote !== false,
+        immediateGithub: Boolean(opts.immediateGithub)
+    });
 }
 
-function saveData() {
+async function saveData() {
+    const nowIso = new Date().toISOString();
+    const state = getState(nowIso);
+    let localOk = false;
     try {
-        localStorage.setItem('perf_form_v5', JSON.stringify(getState()));
+        localStorage.setItem('perf_form_v5', JSON.stringify(state));
         hasUserEdited = false;
-        publishPerformanceSyncSnapshot();
-        setStatus('✅ تم الحفظ ومزامنة ملف الأداء - ' + new Date().toLocaleTimeString('ar-SA'));
-    } catch(e) {
-        setStatus('❌ فشل الحفظ: ' + e.message);
+        localOk = true;
+    } catch (e) {}
+    const snapshot = publishPerformanceSyncSnapshot({ updatedAt: nowIso, syncRemote: false });
+    setStatus('⏳ جاري الحفظ والمزامنة مع الخادم وGitHub...');
+    const res = await pushWitnessStateToServer(state, snapshot, { immediateGithub: true });
+    if (res && res.success) {
+        if (res.githubPushed) {
+            setStatus('✅ تم الحفظ ومزامنة ملف الأداء وGitHub بشكل ثابت - ' + new Date().toLocaleTimeString('ar-SA'));
+        } else if (res.savedLocal) {
+            setStatus('✅ تم الحفظ في المتصفح والخادم ومزامنة ملف الأداء - ' + new Date().toLocaleTimeString('ar-SA'));
+        }
+    } else if (localOk) {
+        setStatus('✅ تم الحفظ في المتصفح ومزامنة ملف الأداء (تعذر الاتصال بالخادم حالياً)');
+    } else {
+        setStatus('❌ تعذر الحفظ');
     }
 }
 
-function loadData() {
-    const raw = localStorage.getItem('perf_form_v5');
-    if (!raw) { setStatus('لا توجد بيانات محفوظة'); return; }
+function applySavedWitnessState(state, statusMsg) {
+    if (!state || !state.pagesHTML) return false;
+    restoreUnpaginatedDocument();
+    document.getElementById('pagesWrap').innerHTML = state.pagesHTML;
+    initWitnessCells();
+    if (state.activeCanvaTemplate) {
+        applyCanvaTemplateToContent(state.activeCanvaTemplate, false);
+    }
+    if (isPrintPreview) {
+        paginateOverflowingPagesForA4();
+        renderPreviewBadges();
+        applyPreviewZoom();
+    } else {
+        syncAcademicChromeAndToc();
+    }
+    publishPerformanceSyncSnapshot({ updatedAt: state.updatedAt || state.timestamp, syncRemote: false });
+    hasUserEdited = false;
+    if (statusMsg) setStatus(statusMsg);
+    return true;
+}
+
+async function loadData() {
+    let localState = null;
     try {
-        const state = JSON.parse(raw);
-        restoreUnpaginatedDocument();
-        if (state.pagesHTML) {
-            document.getElementById('pagesWrap').innerHTML = state.pagesHTML;
+        const raw = localStorage.getItem('perf_form_v5');
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.version === DEFAULT_CONTENT_VERSION && parsed.pagesHTML) {
+                localState = parsed;
+            }
         }
-        initWitnessCells();
-        if (state.activeCanvaTemplate) {
-            applyCanvaTemplateToContent(state.activeCanvaTemplate, false);
+    } catch (e) {}
+
+    let remoteState = null;
+    try {
+        const resp = await fetch(PERF_WITNESS_STATE_API + '?fresh=1', { cache: 'no-store' });
+        if (resp.ok) {
+            const payload = await resp.json();
+            if (payload && payload.success && payload.state && payload.state.version === DEFAULT_CONTENT_VERSION && payload.state.pagesHTML) {
+                remoteState = payload.state;
+            }
         }
-        if (isPrintPreview) {
-            paginateOverflowingPagesForA4();
-            renderPreviewBadges();
-            applyPreviewZoom();
-        } else {
-            syncAcademicChromeAndToc();
+    } catch (e) {}
+
+    const localTs = parseTsMs(localState);
+    const remoteTs = parseTsMs(remoteState);
+
+    if (!localState && !remoteState) {
+        setStatus('لا توجد بيانات محفوظة بعد — يتم عرض النسخة الأساسية');
+        return;
+    }
+
+    if (remoteTs > localTs && remoteState) {
+        applySavedWitnessState(remoteState, '✅ تم استرجاع أحدث نسخة (من GitHub / الخادم)');
+        try { localStorage.setItem('perf_form_v5', JSON.stringify(remoteState)); } catch (e) {}
+    } else if (localState) {
+        applySavedWitnessState(localState, '✅ تم استرجاع أحدث نسخة (من المتصفح)');
+        if (localTs > remoteTs) {
+            const snap = buildPerformanceSyncSnapshot(localState.updatedAt || localState.timestamp);
+            scheduleRemoteWitnessPush(localState, snap, { immediateGithub: false });
         }
-        publishPerformanceSyncSnapshot();
-        hasUserEdited = false;
-        setStatus('✅ تم استرجاع البيانات ومزامنتها');
-    } catch(e) {
-        setStatus('❌ خطأ: ' + e.message);
     }
 }
 
 function resetAll() {
-    showAppConfirm('إعادة تعيين السجل', 'هل أنت متأكد من حذف كل التعديلات والعودة للنموذج الأصلي الثابت؟', () => {
+    showAppConfirm('إعادة تعيين السجل', 'هل أنت متأكد من حذف كل التعديلات من المتصفح والعودة للنموذج الأصلي الثابت؟', () => {
         localStorage.removeItem('perf_form_v5');
         localStorage.removeItem(PERF_SYNC_STORAGE_KEY);
         localStorage.removeItem(CANVA_ACTIVE_STORAGE_KEY);
@@ -6981,26 +6955,22 @@ function setStatus(msg) {
     }, 5000);
 }
 
-/* ============ حفظ تلقائي عند وجود تعديل فعلي كل 30 ثانية ============ */
+/* ============ حفظ تلقائي في المتصفح + الخادم/GitHub عند وجود تعديل فعلي كل 20 ثانية ============ */
 setInterval(() => {
     if (!hasUserEdited) return;
-    try {
-        localStorage.setItem('perf_form_v5', JSON.stringify(getState()));
-        hasUserEdited = false;
-        publishPerformanceSyncSnapshot();
-    } catch(e) {}
-}, 30000);
+    saveDataSilent({ syncRemote: true, immediateGithub: false });
+}, 20000);
 
 let syncDebounceTimer = null;
 function scheduleWitnessSyncPublish() {
     if (syncDebounceTimer) clearTimeout(syncDebounceTimer);
     syncDebounceTimer = setTimeout(() => {
         syncAcademicChromeAndToc();
-        publishPerformanceSyncSnapshot();
-    }, 280);
+        saveDataSilent({ syncRemote: true, immediateGithub: false });
+    }, 600);
 }
 
-window.addEventListener('load', () => {
+window.addEventListener('load', async () => {
     syncHideEmptyWitnessesUI();
     setTimeout(() => notifyParentToolState({ preview: false, hideEmptyOnPrint: hideEmptyWitnessesOnPrint }), 60);
     const isStandalone = window.self === window.top || new URLSearchParams(window.location.search).get('standalone') === '1';
@@ -7026,28 +6996,56 @@ window.addEventListener('load', () => {
             if (ev.target && ev.target.closest && ev.target.closest('.witness-page')) {
                 if (syncDebounceTimer) clearTimeout(syncDebounceTimer);
                 syncAcademicChromeAndToc();
-                publishPerformanceSyncSnapshot();
+                saveDataSilent({ syncRemote: true, immediateGithub: false });
             }
         });
     }
 
     initWitnessCells();
     syncAcademicChromeAndToc();
-    publishPerformanceSyncSnapshot();
     try {
         const activeSaved = JSON.parse(localStorage.getItem(CANVA_ACTIVE_STORAGE_KEY) || 'null');
         if (activeSaved) applyCanvaTemplateToContent(activeSaved, false);
     } catch (e) {}
-    const raw = localStorage.getItem('perf_form_v5');
-    if (raw) {
-        try {
+
+    // مقارنة الأحدث تلقائياً بين المتصفح وGitHub/الخادم
+    let localState = null;
+    try {
+        const raw = localStorage.getItem('perf_form_v5');
+        if (raw) {
             const parsed = JSON.parse(raw);
-            if (parsed && parsed.version === DEFAULT_CONTENT_VERSION) {
-                showAppConfirm('يوجد حفظ سابق', 'يوجد تعديلات محفوظة مسبقاً في المتصفح. هل تريد استرجاعها؟', () => {
-                    loadData();
-                });
+            if (parsed && parsed.version === DEFAULT_CONTENT_VERSION && parsed.pagesHTML) {
+                localState = parsed;
             }
-        } catch (e) {}
+        }
+    } catch (e) {}
+
+    let remoteState = null;
+    try {
+        const resp = await fetch(PERF_WITNESS_STATE_API + '?fresh=1', { cache: 'no-store' });
+        if (resp.ok) {
+            const payload = await resp.json();
+            if (payload && payload.success && payload.state && payload.state.version === DEFAULT_CONTENT_VERSION && payload.state.pagesHTML) {
+                remoteState = payload.state;
+            }
+        }
+    } catch (e) {}
+
+    const localTs = parseTsMs(localState);
+    const remoteTs = parseTsMs(remoteState);
+
+    if (remoteState && remoteTs > localTs) {
+        applySavedWitnessState(remoteState, '🔄 تم تحميل أحدث نسخة محفوظة من GitHub / الخادم');
+        try { localStorage.setItem('perf_form_v5', JSON.stringify(remoteState)); } catch (e) {}
+    } else if (localState) {
+        applySavedWitnessState(localState, '🔄 تم تحميل أحدث نسخة محفوظة من المتصفح');
+        if (localTs > remoteTs) {
+            const snap = buildPerformanceSyncSnapshot(localState.updatedAt || localState.timestamp);
+            scheduleRemoteWitnessPush(localState, snap, { immediateGithub: false });
+        }
+    } else {
+        // أول تحميل للنسخة الجديدة — نشر اللقطة الابتدائية لمزامنة ملف الأداء
+        publishPerformanceSyncSnapshot({ syncRemote: false });
     }
 });
 </script>

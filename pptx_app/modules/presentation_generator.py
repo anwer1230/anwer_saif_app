@@ -157,6 +157,8 @@ class PresentationGenerator:
                 self._add_table_slide(prs, slide_data, theme)
             elif stype == "chart":
                 self._add_chart_slide(prs, slide_data, theme)
+            elif stype == "code" and slide_data.get("code_snippet"):
+                self._add_code_slide(prs, slide_data, theme)
             elif stype == "conclusion":
                 self._add_conclusion_slide(prs, slide_data, theme)
             else:
@@ -561,6 +563,95 @@ class PresentationGenerator:
             run.font.size = Pt(self.body_font_size)
             run.font.color.rgb = RGBColor(235, 240, 255)
             _set_run_font(run, fn)
+
+    def _add_code_slide(self, prs, data, theme):
+        slide = prs.slides.add_slide(prs.slide_layouts[6])
+        bg = slide.background.fill
+        bg.solid()
+        bg.fore_color.rgb = _rgb(theme["bg"])
+        header = slide.shapes.add_shape(1, Inches(0), Inches(0), Inches(13.33), Inches(1.2))
+        header.fill.solid()
+        header.fill.fore_color.rgb = _rgb(theme["primary"])
+        header.line.fill.background()
+        _add_text_box(
+            slide, 0.4, 0.15, 12.2, 0.9,
+            data.get("title", "مثال برمجي"), 26, bold=True,
+            color=theme["text_light"], align=PP_ALIGN.RIGHT, font_name=self.font_name,
+        )
+
+        lang_label = str(data.get("code_language") or "CODE").upper()
+        bullets = [str(b) for b in (data.get("bullets") or []) if str(b).strip()][:5]
+        has_bullets = bool(bullets)
+
+        code_left = 0.5
+        code_width = 7.7 if has_bullets else 12.3
+        code_top = 1.5
+        code_height = 5.45
+
+        card = slide.shapes.add_shape(5, Inches(code_left), Inches(code_top), Inches(code_width), Inches(code_height))
+        card.fill.solid()
+        card.fill.fore_color.rgb = RGBColor(15, 23, 42)
+        card.line.color.rgb = RGBColor(51, 65, 85)
+        card.line.width = Pt(1.5)
+
+        badge = slide.shapes.add_shape(5, Inches(code_left + 0.25), Inches(code_top + 0.18), Inches(1.55), Inches(0.36))
+        badge.fill.solid()
+        badge.fill.fore_color.rgb = _rgb(theme["accent"])
+        badge.line.fill.background()
+        btf = badge.text_frame
+        btf.word_wrap = False
+        bp = btf.paragraphs[0]
+        bp.alignment = PP_ALIGN.CENTER
+        brun = bp.add_run()
+        brun.text = lang_label[:12]
+        brun.font.size = Pt(11)
+        brun.font.bold = True
+        brun.font.color.rgb = RGBColor(15, 23, 42)
+        _set_run_font(brun, "Consolas")
+
+        code_box = slide.shapes.add_textbox(
+            Inches(code_left + 0.25), Inches(code_top + 0.65),
+            Inches(code_width - 0.5), Inches(code_height - 0.85),
+        )
+        ctf = code_box.text_frame
+        ctf.word_wrap = True
+        raw_lines = str(data.get("code_snippet") or "").replace("\r\n", "\n").split("\n")[:22]
+        font_pt = 12 if len(raw_lines) <= 14 else (10.5 if len(raw_lines) <= 18 else 9.5)
+        for idx, line in enumerate(raw_lines):
+            p = ctf.paragraphs[0] if idx == 0 else ctf.add_paragraph()
+            p.alignment = PP_ALIGN.LEFT
+            pPr = p._p.get_or_add_pPr()
+            pPr.set("rtl", "0")
+            p.space_after = Pt(2)
+            r = p.add_run()
+            r.text = f"{idx + 1:>2} | {line}" if line.strip() else f"{idx + 1:>2} |"
+            r.font.size = Pt(font_pt)
+            r.font.color.rgb = RGBColor(226, 232, 240)
+            _set_run_font(r, "Consolas")
+
+        if has_bullets:
+            panel = slide.shapes.add_shape(5, Inches(8.45), Inches(1.5), Inches(4.4), Inches(5.45))
+            panel.fill.solid()
+            panel.fill.fore_color.rgb = _rgb(theme["card_bg"])
+            panel.line.color.rgb = _rgb(theme["accent"])
+            panel.line.width = Pt(1)
+            _add_text_box(
+                slide, 8.65, 1.68, 4.0, 0.55, "شرح الكود", 20, bold=True,
+                color=theme["primary"], align=PP_ALIGN.RIGHT, font_name=self.font_name,
+            )
+            bbox = slide.shapes.add_textbox(Inches(8.65), Inches(2.28), Inches(4.0), Inches(4.45))
+            bt = bbox.text_frame
+            bt.word_wrap = True
+            for i, btxt in enumerate(bullets):
+                p = bt.paragraphs[0] if i == 0 else bt.add_paragraph()
+                p.alignment = PP_ALIGN.RIGHT
+                _set_rtl(p)
+                p.space_before = Pt(8)
+                run = p.add_run()
+                run.text = f"• {btxt}"
+                run.font.size = Pt(max(14, self.body_font_size - 4))
+                run.font.color.rgb = _rgb(theme["text_dark"])
+                _set_run_font(run, self.font_name)
 
     def _add_bottom_strip(self, slide, theme):
         rect = slide.shapes.add_shape(1, Inches(0), Inches(6.8), Inches(13.33), Inches(0.7))

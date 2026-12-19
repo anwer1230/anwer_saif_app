@@ -355,10 +355,12 @@ export async function synthesizeTtsAudioToWav({
 
   const safeVoice = VALID_TTS_VOICES.has(voiceName) ? voiceName : "Kore";
   const models = ["gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts"];
+  const skippedModels = new Set();
   let lastError = "";
 
-  for (const key of keys.slice(0, 5)) {
+  for (const key of keys) {
     for (const model of models) {
+      if (skippedModels.has(model)) continue;
       try {
         const part = { text };
         if (styleInstruction) {
@@ -386,7 +388,11 @@ export async function synthesizeTtsAudioToWav({
         });
 
         if (!resp.ok) {
-          lastError = `HTTP ${resp.status}`;
+          lastError = `HTTP ${resp.status} (${model})`;
+          if (resp.status === 404) {
+            skippedModels.add(model);
+            continue;
+          }
           if (resp.status === 403 || resp.status === 429) break;
           continue;
         }

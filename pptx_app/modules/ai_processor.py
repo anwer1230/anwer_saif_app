@@ -11,59 +11,19 @@ from pptx_app.modules.templates import CANVA_TEMPLATES
 GROQ_MODEL = "llama-3.3-70b-versatile"
 
 
-def _call_gemini(prompt: str, system_instruction: str = "", model: str = "gemini-3.1-flash-lite-preview") -> Optional[str]:
-    """استدعاء Gemini سريع مع تدوير تلقائي على المفاتيح الدائمة وسقف زمني مضمون."""
-    import time
-    import requests
-    try:
-        import config as _cfg
-        keys = _cfg.get_all_gemini_keys()
-    except Exception:
-        keys = []
-    if not keys:
-        return None
-
-    models = [model, "gemini-flash-lite-latest", "gemini-3-flash-preview"]
-    ordered_models = []
-    for m in models:
-        if m and m not in ordered_models:
-            ordered_models.append(m)
-
-    payload: Dict[str, Any] = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.25, "maxOutputTokens": 4096},
-    }
-    if system_instruction:
-        payload["systemInstruction"] = {"parts": [{"text": system_instruction}]}
-
-    deadline = time.time() + 18.0
-    for key in keys[:5]:
-        if time.time() >= deadline:
-            break
-        for curr_model in ordered_models:
-            rem = deadline - time.time()
-            if rem <= 1.0:
-                break
-            try:
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/{curr_model}:generateContent"
-                resp = requests.post(
-                    url,
-                    headers={"Content-Type": "application/json", "X-goog-api-key": key},
-                    json=payload,
-                    timeout=min(10.0, rem),
-                )
-                if resp.status_code == 200:
-                    data = resp.json()
-                    cands = data.get("candidates") or []
-                    if cands and cands[0].get("content", {}).get("parts"):
-                        txt = cands[0]["content"]["parts"][0].get("text", "")
-                        if txt:
-                            return str(txt).strip()
-                elif resp.status_code in (429, 403, 500, 502, 503, 504):
-                    break  # جرّب المفتاح التالي فوراً
-            except Exception:
-                continue
-    return None
+def _call_gemini(prompt: str, system_instruction: str = "", model: str = "gemini-helium") -> Optional[str]:
+    """استدعاء Gemini الموحد عبر ai_router مع تدوير كافة المفاتيح الدائمة وGroq احتياطي."""
+    from pptx_app.modules.ai_router import call_studio_ai
+    text, _used = call_studio_ai(
+        prompt,
+        system_instruction=system_instruction,
+        model=model,
+        max_tokens=4096,
+        temperature=0.25,
+        timeout_total=28.0,
+        allow_groq=False,
+    )
+    return text
 
 
 class AIProcessor:
@@ -76,18 +36,19 @@ class AIProcessor:
 
     def _init_providers(self):
         try:
-            import config as _cfg
-            keys = _cfg.get_all_gemini_keys()
+            from pptx_app.modules.ai_router import get_gemini_keys, get_groq_key
+            keys = get_gemini_keys()
             self.gemini_keys_count = len(keys)
             self.gemini_available = len(keys) > 0
+            groq_key = get_groq_key()
         except Exception:
             self.gemini_available = False
+            groq_key = os.environ.get("GROQ_API_KEY", "").strip()
 
         try:
             from groq import Groq
-            api_key = os.environ.get("GROQ_API_KEY", "").strip()
-            if api_key:
-                self.client = Groq(api_key=api_key)
+            if groq_key:
+                self.client = Groq(api_key=groq_key)
                 self.groq_available = True
         except Exception:
             self.groq_available = False
@@ -144,23 +105,26 @@ class AIProcessor:
         if include_charts:
             extras += '\n- أضف شريحة رسم بياني بنوع "chart" مع مفاتيح "chart_type" (bar/pie/line) و"chart_labels" و"chart_values" (أرقام)'
 
-        return f"""حلّل النص التالي وأنشئ هيكل عرض تقديمي {label} احترافي مكوّن من {num_slides} شرائح بالضبط.{extras}
+        return f"""حلّل النص أو الكود التالي وأنشئ هيكل عرض تقديمي {label} احترافي مكوّن من {num_slides} شرائح بالضبط.{extras}
 
-النص:
-{text[:5000]}
+النص أو الكود:
+{text[:7000]}
 
 القواعد:
 - الشريحة الأولى: نوع "title" مع عنوان رئيسي وعنوان فرعي
 - الشريحة الأخيرة: نوع "conclusion" مع 3-4 نقاط خلاصة وتوصيات
 - الشرائح الوسطى: نوع "bullets" مع 3-5 نقاط واضحة ومكثفة لكل شريحة
-- كل المحتوى باللغة العربية الفصحى السليمة
+- إذا احتوى المدخل على كود برمجي (Python/JS/HTML/SQL/JSON...) أنشئ شريحة أو أكثر من نوع "code" مع حقلي "code_snippet" و"code_language" وشرح عربي موجز في "bullets" (دون كسر الكود)
+- كل العناوين والشرح باللغة العربية الفصحى السليمة
 - أرجع مصفوفة JSON صالحة فقط بدون أي شرح خارجها:
 [
   {{
     "title": "عنوان الشريحة",
     "subtitle": "عنوان فرعي",
     "bullets": ["نقطة 1", "نقطة 2", "نقطة 3"],
-    "slide_type": "title|bullets|table|chart|conclusion",
+    "slide_type": "title|bullets|code|table|chart|conclusion",
+    "code_language": "python",
+    "code_snippet": "def hello():\\n    return 'hi'",
     "table_data": [["العمود 1", "العمود 2"], ["قيمة 1", "قيمة 2"]],
     "chart_type": "bar",
     "chart_labels": ["عنصر 1", "عنصر 2"],

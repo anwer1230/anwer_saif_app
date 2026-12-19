@@ -6669,12 +6669,21 @@
                       </div>
                     </div>
 
-                    <!-- أدوات التحسين بالذكاء الاصطناعي Gemini -->
+                    <!-- أدوات التحسين والتوليد بالذكاء الاصطناعي (Gemini Pool + Groq) -->
                     <div class="d-flex flex-wrap align-items-center gap-1 mb-2 p-2 rounded bg-light border">
-                      <span class="small fw-bold text-dark me-1"><i class="fas fa-wand-magic-sparkles text-warning me-1"></i>ذكاء Gemini:</span>
+                      <span class="small fw-bold text-dark me-1"><i class="fas fa-wand-magic-sparkles text-warning me-1"></i>ذكاء AI:</span>
                       <button type="button" class="btn btn-sm btn-outline-dark py-0 px-2" onclick="studioAiHtmlAction('optimize')">تنظيف وتثبيت CSS</button>
                       <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" onclick="studioAiHtmlAction('academic')">تنسيق أكاديمي فاخر</button>
                       <button type="button" class="btn btn-sm btn-outline-success py-0 px-2" onclick="studioAiHtmlAction('add_toc_cover')">إضافة غلاف وفهرس</button>
+                      <button type="button" id="studioAiToWordBtn" class="btn btn-sm btn-primary py-0 px-2" onclick="studioAiGenerateWord()">
+                        <i class="fas fa-file-word me-1"></i>توليد Word من وصف/كود
+                      </button>
+                      <button type="button" id="studioAiToExcelBtn" class="btn btn-sm btn-success py-0 px-2" onclick="studioAiGenerateExcel()">
+                        <i class="fas fa-table me-1"></i>توليد Excel بالمعادلات والرسوم
+                      </button>
+                      <button type="button" id="studioCodeToPdfBtn" class="btn btn-sm btn-dark py-0 px-2" onclick="studioConvertHtmlToPdf('code')">
+                        <i class="fas fa-file-code me-1"></i>كود ◄ PDF
+                      </button>
                       <div class="input-group input-group-sm ms-auto" style="max-width:300px;">
                         <input type="text" id="studioHtmlCustomPrompt" class="form-control" placeholder="أمر AI مخصص (مثال: أنشئ جدول مقارنة)" dir="rtl">
                         <button type="button" class="btn btn-warning fw-bold" onclick="studioAiHtmlCustom()">تنفيذ</button>
@@ -6683,7 +6692,7 @@
 
                     <textarea id="pptxHtmlCode" class="form-control font-monospace mb-2" rows="7" dir="ltr"
                       style="font-size:0.8rem"
-                      placeholder="<html>...</html> — الصق كود HTML أو اضغط 'نموذج تجريبي' لتجربته فوراً"></textarea>
+                      placeholder="<html>...</html> أو الصق أي كود برمجي / نص / وصف لتوليد PDF أو Word أو Excel بالمعادلات أو PowerPoint"></textarea>
 
                     <!-- إعدادات التصدير لـ Word/Excel/PPTX -->
                     <div class="row g-2 mb-3 align-items-end">
@@ -6718,11 +6727,18 @@
                           <input type="checkbox" id="studioHtmlSmartDraw" class="form-check-input" checked>
                           <label for="studioHtmlSmartDraw" class="form-check-label small fw-bold">رسم ذكي</label>
                         </div>
+                        <div class="form-check form-check-sm">
+                          <input type="checkbox" id="studioHtmlAiSplit" class="form-check-input">
+                          <label for="studioHtmlAiSplit" class="form-check-label small fw-bold">تقسيم AI للشرائح</label>
+                        </div>
                       </div>
                     </div>
 
-                    <!-- أزرار التصدير الأربعة -->
+                    <!-- أزرار التصدير الخمسة -->
                     <div class="d-flex flex-wrap gap-2">
+                      <button type="button" id="studioHtmlToPdfBtn" class="btn btn-dark fw-bold flex-grow-1" onclick="studioConvertHtmlToPdf('auto')">
+                        <i class="fas fa-file-pdf me-1"></i>تصدير PDF (.pdf)
+                      </button>
                       <button type="button" id="studioHtmlToWordBtn" class="btn btn-primary fw-bold flex-grow-1" onclick="studioConvertHtmlToWord()">
                         <i class="fas fa-file-word me-1"></i>تصدير مستند Word (.docx)
                       </button>
@@ -6778,13 +6794,18 @@
                       </div>
                     </div>
 
-                    <!-- توليد HTML متحرك بالذكاء الاصطناعي -->
+                    <!-- توليد HTML متحرك / مشاهد نصية / شرح كود بالذكاء الاصطناعي -->
                     <div class="input-group input-group-sm mb-2">
                       <span class="input-group-text bg-warning-subtle fw-bold"><i class="fas fa-wand-magic-sparkles text-warning me-1"></i>إنشاء بالذكاء AI:</span>
+                      <select id="studioVideoAiMode" class="form-select" style="max-width:210px;" dir="rtl">
+                        <option value="free">تصميم حر (Motion)</option>
+                        <option value="text_scenes" selected>مشاهد نصية متعددة</option>
+                        <option value="code_walkthrough">شرح كود برمجي</option>
+                      </select>
                       <input type="text" id="studioVideoAiPrompt" class="form-control" dir="rtl"
-                        placeholder="اكتب فكرة الفيديو ليصمم Gemini صفحة HTML متحركة بوحدات vw/vh (مثال: مقدمة عرض أكاديمي عن الذكاء الاصطناعي)...">
+                        placeholder="اكتب فكرة الفيديو أو نصاً أو الصق كوداً برمجياً في المربع أدناه ثم اضغط توليد...">
                       <button type="button" id="studioVideoAiBtn" class="btn btn-warning fw-bold" onclick="studioVideoAiGenerate()">
-                        توليد HTML متحرك
+                        توليد المشاهد والصوت
                       </button>
                     </div>
 
@@ -7825,6 +7846,9 @@
             font_name: document.getElementById('pptxFontName').value,
             body_font_size: parseInt(document.getElementById('pptxFontSize').value, 10) || 22,
             fetch_links: true,
+            ai_split: !!(document.getElementById('studioHtmlAiSplit') && document.getElementById('studioHtmlAiSplit').checked),
+            num_slides: parseInt(document.getElementById('pptxNumSlides').value, 10) || 7,
+            ptype: document.getElementById('pptxPtype').value,
             cover_data: coverData,
             template_images: slideImgs,
           } : {
@@ -8219,6 +8243,111 @@
         }
       }
 
+      async function studioConvertHtmlToPdf(modeArg = 'auto') {
+        pptxClearMessages();
+        const content = (document.getElementById('pptxHtmlCode').value || '').trim();
+        if (!content) {
+          pptxShowError('الرجاء لصق كود HTML أو نص أو كود برمجي أولاً قبل التصدير إلى PDF.');
+          return;
+        }
+        const looksHtml = /<(?:html|body|div|table|h1|h2|section|p)\b/i.test(content);
+        const mode = modeArg === 'auto' ? (looksHtml ? 'html' : 'text') : modeArg;
+        const btn = document.getElementById(mode === 'code' ? 'studioCodeToPdfBtn' : 'studioHtmlToPdfBtn');
+        const orig = btn ? btn.innerHTML : '';
+        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>جاري تصدير PDF...'; }
+        studioPipelineStart(`تصدير ${mode === 'code' ? 'الكود' : 'المستند'} إلى PDF (.pdf)...`, 1);
+        try {
+          const filename = (document.getElementById('studioHtmlFilename').value || 'document').trim() || 'document';
+          const res = await fetch('/api/studio/html_to_pdf', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ content, filename, mode, use_ai: mode !== 'html' })
+          });
+          const d = await res.json();
+          if (!res.ok || d.error) throw new Error(d.error || 'فشل تصدير ملف PDF');
+          pptxRenderResultAndSlides(d);
+          pptxShowToast(`✅ تم تصدير ملف PDF (${d.engine || 'PDF'}) بنجاح!`, false);
+        } catch(e) {
+          studioRenderPipeline({ status: 'error', operation: 'تعذّر تصدير PDF' });
+          pptxShowError(e.message);
+        } finally {
+          if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+        }
+      }
+
+      async function studioAiGenerateWord() {
+        pptxClearMessages();
+        const codeEl = document.getElementById('pptxHtmlCode');
+        const content = (codeEl.value || document.getElementById('studioHtmlCustomPrompt')?.value || '').trim();
+        if (!content) {
+          pptxShowError('يرجى كتابة وصف المستند أو لصق الكود البرمجي في المحرر أو خانة الأمر أولاً.');
+          return;
+        }
+        const btn = document.getElementById('studioAiToWordBtn');
+        const orig = btn ? btn.innerHTML : '';
+        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>جاري توليد Word...'; }
+        studioPipelineStart('توليد مستند Word كامل بالذكاء AI...', 1);
+        try {
+          const payload = {
+            prompt: content,
+            filename: (document.getElementById('studioHtmlFilename').value || 'مستند_ذكي').trim() || 'مستند_ذكي',
+            font_family: document.getElementById('studioHtmlWordFont').value || 'Cairo',
+            font_size: parseFloat(document.getElementById('studioHtmlWordSize').value || '12') || 12,
+            margin: parseFloat(document.getElementById('studioHtmlWordMargin').value || '1.0') || 1.0,
+            rtl: document.getElementById('studioHtmlWordRtl').checked,
+            smart_draw: document.getElementById('studioHtmlSmartDraw').checked,
+          };
+          const res = await fetch('/api/studio/ai_to_word', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const d = await res.json();
+          if (!res.ok || d.error) throw new Error(d.error || 'تعذر توليد مستند Word');
+          if (d.generated_html && codeEl) {
+            codeEl.value = d.generated_html;
+            pptxPreviewHtml();
+          }
+          pptxRenderResultAndSlides(d);
+          pptxShowToast('✅ تم توليد وتصدير مستند Word بالذكاء AI بنجاح!', false);
+        } catch(e) {
+          studioRenderPipeline({ status: 'error', operation: 'تعذّر توليد Word الذكي' });
+          pptxShowError(e.message);
+        } finally {
+          if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+        }
+      }
+
+      async function studioAiGenerateExcel() {
+        pptxClearMessages();
+        const content = (document.getElementById('pptxHtmlCode').value || document.getElementById('studioHtmlCustomPrompt')?.value || '').trim();
+        if (!content) {
+          pptxShowError('يرجى كتابة وصف الجدول أو البيانات أو الكود في المحرر أو خانة الأمر أولاً.');
+          return;
+        }
+        const btn = document.getElementById('studioAiToExcelBtn');
+        const orig = btn ? btn.innerHTML : '';
+        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>جاري توليد Excel...'; }
+        studioPipelineStart('توليد Excel بالمعادلات والرسوم بالذكاء AI...', 2);
+        try {
+          const filename = (document.getElementById('studioHtmlFilename').value || 'مصنف_ذكي').trim() || 'مصنف_ذكي';
+          const res = await fetch('/api/studio/ai_to_excel', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt: content, filename })
+          });
+          const d = await res.json();
+          if (!res.ok || d.error) throw new Error(d.error || 'تعذر توليد مصنف Excel الذكي');
+          pptxRenderResultAndSlides(d);
+          pptxShowToast(`✅ تم توليد ملف Excel (${d.sheets_count || 1} ورقات) بالمعادلات والرسوم!`, false);
+        } catch(e) {
+          studioRenderPipeline({ status: 'error', operation: 'تعذّر توليد Excel الذكي' });
+          pptxShowError(e.message);
+        } finally {
+          if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+        }
+      }
+
       async function studioConvertHtmlToPptx() {
         return pptxGenerate();
       }
@@ -8494,33 +8623,42 @@
       async function studioVideoAiGenerate() {
         pptxClearMessages();
         const promptEl = document.getElementById('studioVideoAiPrompt');
-        const prompt = (promptEl ? promptEl.value : '').trim();
+        const modeEl = document.getElementById('studioVideoAiMode');
+        const mode = (modeEl ? modeEl.value : 'text_scenes') || 'text_scenes';
+        const promptText = (promptEl ? promptEl.value : '').trim();
+        const existingBox = (document.getElementById('studioVideoHtmlCode')?.value || '').trim();
         const notes = (document.getElementById('studioVideoAiNotes')?.value || '').trim();
-        if (!prompt && !notes) {
-          pptxShowError('اكتب فكرة الفيديو أو ملاحظات الذكاء الاصطناعي المطلوب توليدها.');
+        const effectiveInput = promptText || (mode === 'code_walkthrough' ? existingBox : '') || notes;
+        if (!effectiveInput) {
+          pptxShowError('اكتب فكرة الفيديو أو نصاً أو الصق كوداً برمجياً المطلوب تحويله إلى فيديو.');
           return;
         }
         const btn = document.getElementById('studioVideoAiBtn');
         const orig = btn ? btn.innerHTML : '';
-        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>جاري التصميم...'; }
-        studioPipelineStart('تصميم HTML متحرك بالذكاء AI...', 1);
+        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>جاري بناء المشاهد...'; }
+        studioPipelineStart(mode === 'code_walkthrough' ? 'تحويل الكود إلى مشاهد فيديو بالذكاء AI...' : 'تصميم مشاهد الفيديو بالذكاء AI...', 1);
         try {
           const width = parseInt(document.getElementById('studioVideoWidth').value, 10) || 1080;
           const height = parseInt(document.getElementById('studioVideoHeight').value, 10) || 1080;
-          const duration = parseFloat(document.getElementById('studioVideoDuration').value) || 10;
+          const duration = parseFloat(document.getElementById('studioVideoDuration').value) || 15;
           const res = await fetch('/api/studio/html_to_video/ai_generate', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt, notes, width, height, duration })
+            body: JSON.stringify({ prompt: effectiveInput, mode, notes, width, height, duration })
           });
           const d = await res.json();
-          if (!res.ok || !d.html) throw new Error(d.error || 'تعذر توليد كود HTML متحرك');
+          if (!res.ok || !d.html) throw new Error(d.error || 'تعذر توليد مشاهد الفيديو');
           document.getElementById('studioVideoHtmlCode').value = d.html;
+          const scriptEl = document.getElementById('studioVideoVoiceScript');
+          if (scriptEl && d.narration_script) {
+            scriptEl.value = d.narration_script;
+          }
           _studioVideoPregeneratedAudioId = '';
           studioDetectHtmlDurationHint(false);
           studioVideoPreviewInline();
-          studioRenderPipeline({ status: 'done', operation: 'تم تصميم HTML المتحرك بالذكاء بنجاح' });
-          pptxShowToast('✅ تم توليد تصميم HTML المتحرك — جاهز للتحويل إلى فيديو!', false);
+          const scenesTxt = d.scenes_count ? ` (${d.scenes_count} مشاهد)` : '';
+          studioRenderPipeline({ status: 'done', operation: `تم تصميم مشاهد الفيديو${scenesTxt} بالذكاء بنجاح` });
+          pptxShowToast(`✅ تم توليد الفيديو${scenesTxt}${d.narration_script ? ' وتعبئة التعليق الصوتي تلقائياً' : ''}!`, false);
         } catch(e) {
           studioRenderPipeline({ status: 'error', operation: 'تعذّر توليد التصميم المتحرك' });
           pptxShowError(e.message);

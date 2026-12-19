@@ -653,8 +653,31 @@ def convert_html_to_word_unified(
     return out_filename, metrics
 
 
+def _coerce_excel_value(val: Any) -> Any:
+    """تحويل النصوص الرقمية الصريحة إلى أرقام فعلية مع الحفاظ على المعادلات (التي تبدأ بـ =)."""
+    if val is None or isinstance(val, (int, float, bool)):
+        return val
+    s = str(val).strip()
+    if not s:
+        return ""
+    if s.startswith("="):
+        return s
+    cleaned = s.replace(",", "").replace(" ", "")
+    if re.fullmatch(r"-?\d+", cleaned):
+        try:
+            return int(cleaned)
+        except Exception:
+            return s
+    if re.fullmatch(r"-?\d+\.\d+", cleaned):
+        try:
+            return float(cleaned)
+        except Exception:
+            return s
+    return s
+
+
 def convert_html_to_excel_unified(html_content: str, filename: str = "document") -> Tuple[str, int, Dict[str, Any]]:
-    """تحويل HTML -> Excel (.xlsx) مع استخراج الجداول والنصوص وقياس السرعة."""
+    """تحويل HTML -> Excel (.xlsx) مع دعم الأرقام الحقيقية والمعادلات وRTL وتجميد الرأس وتنسيق الجداول."""
     from bs4 import BeautifulSoup
     import openpyxl
     from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
@@ -671,25 +694,37 @@ def convert_html_to_excel_unified(html_content: str, filename: str = "document")
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.title = "المحتوى"
+    try:
+        ws.sheet_view.rightToLeft = True
+    except Exception:
+        pass
     current_row = 1
     tables_count = 0
+    col_widths: Dict[int, int] = {}
 
-    header_font = Font(bold=True, size=12, color="FFFFFF")
-    header_fill = PatternFill("solid", fgColor="1a7a3c")
+    header_font = Font(name="Cairo", bold=True, size=11, color="FFFFFF")
+    header_fill = PatternFill("solid", fgColor="1E3A8A")
+    alt_fill = PatternFill("solid", fgColor="F8FAFC")
+    body_font = Font(name="Cairo", size=11, color="0F172A")
     center_align = Alignment(horizontal="center", vertical="center", wrap_text=True)
-    wrap_align = Alignment(wrap_text=True, vertical="top")
+    wrap_align = Alignment(wrap_text=True, vertical="center", horizontal="right")
     thin_border = Border(
-        left=Side(style="thin"), right=Side(style="thin"),
-        top=Side(style="thin"), bottom=Side(style="thin"),
+        left=Side(style="thin", color="CBD5E1"), right=Side(style="thin", color="CBD5E1"),
+        top=Side(style="thin", color="CBD5E1"), bottom=Side(style="thin", color="CBD5E1"),
     )
+
+    def track_width(col_idx: int, value: Any) -> None:
+        ln = len(str(value or ""))
+        col_widths[col_idx] = min(48, max(col_widths.get(col_idx, 12), ln + 4))
 
     def write_text_row(text, bold=False, size=11):
         nonlocal current_row
         if not text.strip():
             return
         cell = ws.cell(row=current_row, column=1, value=text.strip())
-        cell.font = Font(bold=bold, size=size)
+        cell.font = Font(name="Cairo", bold=bold, size=size, color="0F172A")
         cell.alignment = wrap_align
+        track_width(1, text.strip())
         current_row += 1
 
     def write_table(table_el):
@@ -698,23 +733,34 @@ def convert_html_to_excel_unified(html_content: str, filename: str = "document")
         if not rows:
             return
         tables_count += 1
+        header_row_num = current_row
         max_col = 0
         for ri, tr in enumerate(rows):
             cells = tr.find_all(["th", "td"])
             col = 1
+            is_data_alt = (ri > 0 and ri % 2 == 0)
             for cell_el in cells:
                 while ws.cell(row=current_row, column=col).value is not None:
                     col += 1
-                text = cell_el.get_text(separator=" ", strip=True)
+                raw_text = cell_el.get_text(separator=" ", strip=True)
                 is_th = cell_el.name == "th" or ri == 0
-                c = ws.cell(row=current_row, column=col, value=text)
+                val = raw_text if is_th else _coerce_excel_value(raw_text)
+                c = ws.cell(row=current_row, column=col, value=val)
                 c.border = thin_border
-                c.alignment = center_align if is_th else wrap_align
                 if is_th:
                     c.font = header_font
                     c.fill = header_fill
+                    c.alignment = center_align
                 else:
-                    c.font = Font(size=11)
+                    c.font = body_font
+                    if is_data_alt:
+                        c.fill = alt_fill
+                    c.alignment = center_align if isinstance(val, (int, float)) else wrap_align
+                    if isinstance(val, float):
+                        c.number_format = "#,##0.00"
+                    elif isinstance(val, int):
+                        c.number_format = "#,##0"
+                track_width(col, val)
                 colspan = int(cell_el.get("colspan", 1) or 1)
                 rowspan = int(cell_el.get("rowspan", 1) or 1)
                 if colspan > 1 or rowspan > 1:
@@ -725,8 +771,13 @@ def convert_html_to_excel_unified(html_content: str, filename: str = "document")
                 col += colspan
                 max_col = max(max_col, col - 1)
             current_row += 1
+        if tables_count == 1 and header_row_num >= 1:
+            try:
+                ws.freeze_panes = ws.cell(row=header_row_num + 1, column=1)
+            except Exception:
+                pass
         for c_idx in range(1, max_col + 1):
-            ws.column_dimensions[get_column_letter(c_idx)].width = 22
+            ws.column_dimensions[get_column_letter(c_idx)].width = max(16, col_widths.get(c_idx, 20))
         current_row += 1
 
     for node in body.children:
@@ -762,9 +813,9 @@ def convert_html_to_excel_unified(html_content: str, filename: str = "document")
     metrics = build_pipeline_metrics(
         operation="تحويل HTML إلى Excel (.xlsx)",
         stage_timings=[
-            ("extract", "1. قراءة الجداول", max(5, extract_ms)),
-            ("ai", "2. تنظيم الخلايا", 12),
-            ("charts", "3. ضبط الدمج والحدود", 15),
+            ("extract", "1. قراءة الجداول والأرقام", max(5, extract_ms)),
+            ("ai", "2. تحويل القيم والمعادلات", 12),
+            ("charts", "3. ضبط RTL والتنسيق", 15),
             ("render", "4. تصدير Excel", max(10, render_ms)),
         ],
         word_count=len(plain.split()),
@@ -804,80 +855,16 @@ def _call_studio_gemini_text(
     max_tokens: int = 8192,
     timeout_total: float = 35.0,
 ) -> Tuple[Optional[str], str]:
-    """استدعاء موثوق لنماذج Gemini النصية مع تدوير المفاتيح وتعدد النماذج."""
-    import requests
-    try:
-        import config as _cfg
-        keys = _cfg.get_all_gemini_keys()
-    except Exception:
-        keys = []
-
-    if keys:
-        models = [
-            "gemini-3.1-flash-lite",
-            "gemini-4-hydrogen",
-            "gemini-flash-lite-latest",
-            "gemini-3-flash-preview",
-        ]
-        payload: Dict[str, Any] = {
-            "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0.3, "maxOutputTokens": max_tokens},
-        }
-        if system_instruction:
-            payload["systemInstruction"] = {"parts": [{"text": system_instruction}]}
-
-        deadline = time.time() + timeout_total
-        for key in keys[:5]:
-            if time.time() >= deadline:
-                break
-            for model in models:
-                rem = deadline - time.time()
-                if rem <= 1.5:
-                    break
-                try:
-                    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-                    resp = requests.post(
-                        url,
-                        headers={"Content-Type": "application/json", "X-goog-api-key": key},
-                        json=payload,
-                        timeout=min(15.0, rem),
-                    )
-                    if resp.status_code == 200:
-                        data = resp.json()
-                        cands = data.get("candidates") or []
-                        if cands and cands[0].get("content", {}).get("parts"):
-                            parts = cands[0]["content"]["parts"]
-                            txt = "".join(str(p.get("text", "")) for p in parts).strip()
-                            if txt:
-                                return txt, model
-                    elif resp.status_code in (403, 429):
-                        break
-                except Exception:
-                    continue
-
-    # بديل Groq إذا توفر المفتاح
-    try:
-        groq_key = os.environ.get("GROQ_API_KEY", "").strip()
-        if groq_key:
-            from groq import Groq
-            client = Groq(api_key=groq_key)
-            msgs = []
-            if system_instruction:
-                msgs.append({"role": "system", "content": system_instruction})
-            msgs.append({"role": "user", "content": prompt})
-            resp = client.chat.completions.create(
-                model="llama-3.3-70b-versatile",
-                messages=msgs,
-                temperature=0.3,
-                max_tokens=min(max_tokens, 8000),
-            )
-            txt = (resp.choices[0].message.content or "").strip()
-            if txt:
-                return txt, "Groq Llama-3.3"
-    except Exception:
-        pass
-
-    return None, ""
+    """استدعاء موثوق وموحد لنماذج Gemini وGroq عبر ai_router مع تدوير جميع المفاتيح."""
+    from pptx_app.modules.ai_router import call_studio_ai
+    return call_studio_ai(
+        prompt,
+        system_instruction=system_instruction,
+        max_tokens=max_tokens,
+        temperature=0.3,
+        timeout_total=timeout_total,
+        allow_groq=True,
+    )
 
 
 def _strip_html_fences(raw: str) -> str:
@@ -1156,91 +1143,14 @@ def synthesize_gemini_tts_wav(
     voice_name: str = "Kore",
     style_instruction: str = "",
 ) -> Path:
-    """توليد تعليق صوتي حقيقي بصيغة WAV عبر Gemini TTS (gemini-3.8-flash-lite-tts)."""
-    import base64
-    import wave
-    import requests
-
-    spoken_text = (text or "").strip()
-    if not spoken_text:
-        raise ValueError("النص الصوتي فارغ.")
-    voice = voice_name if voice_name in _VALID_GEMINI_VOICES else "Kore"
-
-    try:
-        import config as _cfg
-        keys = _cfg.get_all_gemini_keys()
-    except Exception:
-        keys = []
-    if not keys:
-        raise RuntimeError("لا تتوفر مفاتيح Gemini لتوليد الصوت.")
-
-    prompt_text = f"{style_instruction}: {spoken_text}" if style_instruction else spoken_text
-    tts_models = ["gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts"]
-
-    last_err = ""
-    for key in keys[:5]:
-        for model in tts_models:
-            try:
-                part_obj: Dict[str, Any] = {"text": spoken_text}
-                if style_instruction:
-                    part_obj["speechMetadata"] = {"style": style_instruction}
-                payload = {
-                    "contents": [{"role": "user", "parts": [part_obj]}],
-                    "generationConfig": {
-                        "responseModalities": ["AUDIO"],
-                        "speechConfig": {
-                            "voiceConfig": {
-                                "prebuiltVoiceConfig": {"voiceName": voice}
-                            }
-                        },
-                    },
-                }
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-                resp = requests.post(
-                    url,
-                    headers={"Content-Type": "application/json", "X-goog-api-key": key},
-                    json=payload,
-                    timeout=35,
-                )
-                # في حال عدم دعم speechMetadata في بعض البيئات نعيد المحاولة بدونه
-                if resp.status_code == 400 and style_instruction:
-                    payload["contents"][0]["parts"] = [{"text": prompt_text}]
-                    resp = requests.post(
-                        url,
-                        headers={"Content-Type": "application/json", "X-goog-api-key": key},
-                        json=payload,
-                        timeout=35,
-                    )
-                if resp.status_code == 200:
-                    data = resp.json()
-                    parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
-                    inline = parts[0].get("inlineData", {}) if parts else {}
-                    b64 = inline.get("data", "")
-                    mime = (inline.get("mimeType") or "").lower()
-                    if b64:
-                        raw_bytes = base64.b64decode(b64)
-                        output_wav_path.parent.mkdir(parents=True, exist_ok=True)
-                        if raw_bytes[:4] == b"RIFF" and ("wav" in mime or not mime):
-                            output_wav_path.write_bytes(raw_bytes)
-                        else:
-                            rate_m = re.search(r"rate=(\d+)", mime)
-                            sample_rate = int(rate_m.group(1)) if rate_m else 24000
-                            with wave.open(str(output_wav_path), "wb") as wf:
-                                wf.setnchannels(1)
-                                wf.setsampwidth(2)
-                                wf.setframerate(sample_rate)
-                                wf.writeframes(raw_bytes)
-                        if output_wav_path.exists() and output_wav_path.stat().st_size > 44:
-                            return output_wav_path
-                else:
-                    last_err = f"HTTP {resp.status_code}: {resp.text[:160]}"
-                    if resp.status_code in (403, 429):
-                        break
-            except Exception as exc:
-                last_err = str(exc)
-                continue
-
-    raise RuntimeError(f"تعذر توليد التعليق الصوتي عبر Gemini TTS: {last_err or 'استنفاد المحاولات'}")
+    """توليد تعليق صوتي حقيقي بصيغة WAV عبر Gemini TTS الموحد (جميع المفاتيح النشطة)."""
+    from pptx_app.modules.ai_router import call_studio_tts_wav
+    return call_studio_tts_wav(
+        text=text,
+        output_wav_path=output_wav_path,
+        voice_name=voice_name,
+        style_instruction=style_instruction,
+    )
 
 
 def synthesize_ambient_music_wav(output_wav_path: Path, duration: float = 10.0, mood: str = "calm") -> Path:
@@ -1878,4 +1788,918 @@ def get_html_to_video_job_status(job_id: str) -> Optional[Dict[str, Any]]:
     with _VIDEO_JOBS_LOCK:
         job = _VIDEO_JOBS.get(job_id)
         return dict(job) if job else None
+
+
+# ═════════════════════════════════════════════════════════════════════════════
+#  قدرات الاستوديو الموحدة الجديدة:
+#  1. فحص جاهزية المحركات (AI + Node + FFmpeg + Chromium)
+#  2. تحويل HTML / كود / نص إلى PDF احترافي (Chromium Headless + ReportLab RTL)
+#  3. توليد مستند Word (.docx) كامل من وصف أو كود عبر AI
+#  4. توليد مصنف Excel (.xlsx) متعدد الأوراق بالمعادلات والرسوم البيانية عبر AI
+#  5. تحويل نص أو كود برمجي إلى فيديو متعدد المشاهد (Storyboard + Narration)
+# ═════════════════════════════════════════════════════════════════════════════
+
+
+def _find_chromium_binary() -> Optional[str]:
+    for env_key in ("PRODUCER_HEADLESS_SHELL_PATH", "CHROME_PATH", "PUPPETEER_EXECUTABLE_PATH"):
+        p = os.environ.get(env_key, "").strip()
+        if p and Path(p).exists():
+            return p
+    for sys_bin in ("/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome"):
+        if Path(sys_bin).exists():
+            return sys_bin
+    for base in (
+        Path.home() / ".cache" / "hyperframes" / "chrome" / "chrome-headless-shell",
+        Path.home() / ".cache" / "puppeteer" / "chrome-headless-shell",
+        Path.home() / ".cache" / "puppeteer" / "chrome",
+        Path("/root/.cache/puppeteer/chrome-headless-shell"),
+        Path("/root/.cache/puppeteer/chrome"),
+    ):
+        if base.exists():
+            for match in base.rglob("chrome-headless-shell"):
+                if match.is_file():
+                    return str(match)
+            for match in base.rglob("chrome"):
+                if match.is_file() and match.parent.name.startswith("chrome-linux"):
+                    return str(match)
+    return None
+
+
+def check_studio_capabilities() -> Dict[str, Any]:
+    """فحص آمن لجاهزية محركات الذكاء الاصطناعي والوسائط دون كشف أي أسرار."""
+    import shutil
+    from pptx_app.modules.ai_router import get_studio_ai_status
+
+    ai_status = get_studio_ai_status()
+    node_bin = shutil.which("node")
+    ffmpeg_bin = shutil.which("ffmpeg")
+    ffprobe_bin = shutil.which("ffprobe")
+    chrome_bin = _find_chromium_binary()
+    producer_ok = (HTML_VIDEO_MODULE_DIR / "node_modules" / "@hyperframes" / "producer").exists()
+    pdf_js_ok = (HTML_VIDEO_MODULE_DIR / "html-to-pdf.js").exists()
+
+    return {
+        "ai": ai_status,
+        "engines": {
+            "node": bool(node_bin),
+            "ffmpeg": bool(ffmpeg_bin),
+            "ffprobe": bool(ffprobe_bin),
+            "chromium": bool(chrome_bin),
+            "hyperframes_producer": producer_ok,
+            "html_to_pdf_js": pdf_js_ok,
+            "pdf_chromium_ready": bool(node_bin and chrome_bin and pdf_js_ok),
+            "video_ready": bool(node_bin and ffmpeg_bin and producer_ok),
+        },
+    }
+
+
+def _find_arabic_ttf_font() -> Optional[str]:
+    candidates = [
+        "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/freefont/FreeSans.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+    ]
+    for path in candidates:
+        if Path(path).exists():
+            return path
+    return None
+
+
+def _reshape_arabic_for_pdf(text: str) -> str:
+    if not text:
+        return ""
+    if not re.search(r"[\u0600-\u06FF]", text):
+        return text
+    try:
+        import arabic_reshaper
+        from bidi.algorithm import get_display
+        return get_display(arabic_reshaper.reshape(text))
+    except Exception:
+        return text
+
+
+def _wrap_print_html_shell(content_html: str, title: str = "مستند احترافي", landscape: bool = False) -> str:
+    raw = (content_html or "").strip()
+    page_rule = "@page { size: A4 landscape; margin: 14mm; }" if landscape else "@page { size: A4 portrait; margin: 14mm; }"
+    print_css = f"""<style id="studio-pdf-print-css">
+      {page_rule}
+      * {{ box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }}
+      body {{
+        font-family: "Noto Sans Arabic", "Noto Naskh Arabic", "Cairo", "DejaVu Sans", Arial, sans-serif;
+        color: #0f172a; line-height: 1.7; font-size: 13px; margin: 0; padding: 0;
+      }}
+      table {{ width: 100%; border-collapse: collapse; margin: 12px 0; page-break-inside: auto; }}
+      tr {{ page-break-inside: avoid; page-break-after: auto; }}
+      th, td {{ border: 1px solid #cbd5e1; padding: 8px 10px; }}
+      th {{ background: #1e293b; color: #ffffff; }}
+      pre, code {{ font-family: "DejaVu Sans Mono", "Consolas", monospace; direction: ltr; text-align: left; }}
+      pre {{ background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 8px; white-space: pre-wrap; word-break: break-word; font-size: 11.5px; line-height: 1.5; page-break-inside: avoid; }}
+      h1, h2, h3 {{ page-break-after: avoid; }}
+      img {{ max-width: 100%; height: auto; }}
+    </style>"""
+    if "<html" in raw.lower():
+        if "</head>" in raw.lower():
+            return re.sub(r"</head>", f"{print_css}</head>", raw, count=1, flags=re.IGNORECASE)
+        return f"{print_css}\n{raw}"
+    safe_title = title.replace("<", "&lt;").replace(">", "&gt;")
+    return f"""<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>{safe_title}</title>
+  {print_css}
+</head>
+<body>
+{raw}
+</body>
+</html>"""
+
+
+def _render_pdf_fallback_reportlab(html_or_text: str, out_pdf_path: Path, title: str = "مستند PDF") -> str:
+    """بديل احتياطي خفيف عبر ReportLab + arabic-reshaper عند عدم توفر Chromium."""
+    from bs4 import BeautifulSoup
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    from reportlab.platypus import Paragraph, Preformatted, SimpleDocTemplate, Spacer
+
+    font_name = "Helvetica"
+    ttf_path = _find_arabic_ttf_font()
+    if ttf_path:
+        try:
+            pdfmetrics.registerFont(TTFont("StudioArabic", ttf_path))
+            font_name = "StudioArabic"
+        except Exception:
+            font_name = "Helvetica"
+
+    soup = BeautifulSoup(html_or_text or "", "html.parser")
+    for bad in soup.find_all(["script", "style", "noscript"]):
+        bad.decompose()
+
+    doc = SimpleDocTemplate(
+        str(out_pdf_path),
+        pagesize=A4,
+        rightMargin=36,
+        leftMargin=36,
+        topMargin=36,
+        bottomMargin=36,
+        title=title,
+    )
+    styles = getSampleStyleSheet()
+    rtl_style = ParagraphStyle(
+        "StudioRTL",
+        parent=styles["Normal"],
+        fontName=font_name,
+        fontSize=11,
+        leading=17,
+        alignment=TA_RIGHT,
+        textColor=colors.HexColor("#0f172a"),
+    )
+    heading_style = ParagraphStyle(
+        "StudioHeading",
+        parent=styles["Heading2"],
+        fontName=font_name,
+        fontSize=15,
+        leading=22,
+        alignment=TA_RIGHT,
+        textColor=colors.HexColor("#1e3a8a"),
+        spaceAfter=6,
+    )
+    code_style = ParagraphStyle(
+        "StudioCode",
+        parent=styles["Code"],
+        fontName="Courier",
+        fontSize=9,
+        leading=12,
+        alignment=TA_LEFT,
+        textColor=colors.HexColor("#e2e8f0"),
+        backColor=colors.HexColor("#0f172a"),
+        borderPadding=8,
+        spaceBefore=6,
+        spaceAfter=8,
+    )
+
+    def _esc_xml(s: str) -> str:
+        return (s or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+    story = []
+    if title:
+        story.append(Paragraph(_esc_xml(_reshape_arabic_for_pdf(title)), heading_style))
+        story.append(Spacer(1, 8))
+
+    body = soup.find("body") or soup
+    found_block = False
+    for el in body.find_all(["h1", "h2", "h3", "p", "li", "pre"]):
+        if el.name == "pre":
+            found_block = True
+            story.append(Preformatted((el.get_text() or "").rstrip()[:6000], code_style))
+        else:
+            txt = el.get_text(" ", strip=True)
+            if not txt:
+                continue
+            found_block = True
+            st = heading_style if el.name in ("h1", "h2", "h3") else rtl_style
+            prefix = "• " if el.name == "li" else ""
+            story.append(Paragraph(_esc_xml(_reshape_arabic_for_pdf(prefix + txt)), st))
+            story.append(Spacer(1, 4))
+
+    if not found_block:
+        plain = body.get_text("\n", strip=True) or str(html_or_text or "")
+        for line in plain.split("\n")[:400]:
+            if line.strip():
+                story.append(Paragraph(_esc_xml(_reshape_arabic_for_pdf(line.strip())), rtl_style))
+                story.append(Spacer(1, 2))
+
+    doc.build(story)
+    return "ReportLab RTL Fallback"
+
+
+def convert_html_or_code_to_pdf(
+    content: str,
+    *,
+    filename: str = "document",
+    mode: str = "html",
+    use_ai: bool = False,
+    landscape: bool = False,
+    custom_instruction: str = "",
+) -> Tuple[str, str, Dict[str, Any]]:
+    """
+    تحويل HTML أو كود برمجي أو نص/وصف إلى ملف PDF احترافي داعم للعربية RTL والأكواد.
+    - mode: "html" | "code" | "text"
+    """
+    import subprocess
+    import uuid
+    from pptx_app.modules.ai_router import call_studio_ai
+
+    raw_input = (content or "").strip()
+    if not raw_input:
+        raise ValueError("يرجى إدخال كود HTML أو نص أو كود برمجي قبل التصدير إلى PDF.")
+
+    t0 = time.perf_counter()
+    provider_used = "Direct HTML"
+    html_for_pdf = raw_input
+    t_ai0 = time.perf_counter()
+
+    if mode in ("code", "text") or use_ai:
+        sys_inst = (
+            "أنت مهندس تصميم مستندات PDF احترافية تدعم العربية RTL والأكواد البرمجية LTR. "
+            "أخرج كود HTML5 كاملاً نظيفاً جاهزاً للطباعة على ورق A4 بدون أي شرح أو علامات markdown."
+        )
+        extra = f"\nتعليمات إضافية: {custom_instruction.strip()}" if custom_instruction.strip() else ""
+        if mode == "code":
+            ai_prompt = (
+                "حوّل الكود البرمجي التالي إلى مستند توثيق PDF أنيق وجاهز للطباعة:\n"
+                "- ترويسة أنيقة بعنوان المستند ولغة البرمجة.\n"
+                "- ملخص عربي موجز لوظيفة الكود وأبرز مكوناته في بطاقة معلومات.\n"
+                "- جدول يشرح الدوال أو الأجزاء الرئيسية بالعربية.\n"
+                "- عرض الكود كاملاً دون أي حذف أو تغيير داخل <pre dir=\"ltr\"><code>...</code></pre> بخلفية داكنة #0f172a.\n"
+                f"{extra}\n\nالكود:\n{raw_input[:24000]}"
+            )
+        else:
+            ai_prompt = (
+                "حوّل النص/المحتوى التالي إلى مستند PDF عربي احترافي منسق وجاهز للطباعة A4:\n"
+                "- ترويسة عنوان فاخرة.\n"
+                "- تقسيم واضح إلى أقسام بعناوين منظمة وجداول أو بطاقات ملخص.\n"
+                "- الحفاظ على كافة البيانات والحقائق دون حذف.\n"
+                f"{extra}\n\nالمحتوى:\n{raw_input[:24000]}"
+            )
+        ai_html, model_used = call_studio_ai(
+            ai_prompt,
+            system_instruction=sys_inst,
+            prefer_code=(mode == "code"),
+            max_tokens=8192,
+            temperature=0.2,
+            timeout_total=42.0,
+        )
+        if ai_html:
+            cleaned = _strip_html_fences(ai_html)
+            if any(tag in cleaned.lower() for tag in ("<html", "<body", "<div", "<h1", "<pre", "<table")):
+                html_for_pdf = cleaned
+                provider_used = model_used or "Gemini AI"
+        elif mode == "code":
+            escaped = raw_input.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            html_for_pdf = (
+                f'<div style="background:#0f172a;color:#fff;padding:18px 22px;border-radius:10px;margin-bottom:14px;">'
+                f'<h1 style="margin:0;font-size:20px;">توثيق الكود البرمجي: {filename}</h1></div>'
+                f'<pre dir="ltr"><code>{escaped}</code></pre>'
+            )
+            provider_used = "Local Code Formatter"
+        elif "<" not in raw_input:
+            escaped = raw_input.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\n", "<br/>")
+            html_for_pdf = f"<div dir='rtl' style='font-size:14px;line-height:1.9;'>{escaped}</div>"
+            provider_used = "Local Text Wrapper"
+
+    ai_ms = round((time.perf_counter() - t_ai0) * 1000)
+    full_html = _wrap_print_html_shell(html_for_pdf, title=filename, landscape=landscape)
+
+    safe_name = safe_filename(filename, "document")
+    out_filename = f"{safe_name}.pdf"
+    out_pdf_path = OUTPUTS_DIR / out_filename
+    temp_html = HTML_VIDEO_MODULE_DIR / "temp" / f"pdf_{uuid.uuid4().hex[:10]}.html"
+    temp_html.parent.mkdir(parents=True, exist_ok=True)
+    temp_html.write_text(full_html, encoding="utf-8")
+
+    t_render0 = time.perf_counter()
+    engine_used = "Chromium Headless PDF"
+    pdf_js = HTML_VIDEO_MODULE_DIR / "html-to-pdf.js"
+    try:
+        chromium_done = False
+        if pdf_js.exists() and _find_chromium_binary():
+            try:
+                proc = subprocess.run(
+                    ["node", str(pdf_js), "--input", str(temp_html), "--output", str(out_pdf_path), "--budget-ms", "4500"],
+                    capture_output=True,
+                    text=True,
+                    timeout=75,
+                )
+                if proc.returncode == 0 and out_pdf_path.exists() and out_pdf_path.stat().st_size > 100:
+                    chromium_done = True
+            except Exception as exc:
+                logger.debug(f"Chromium PDF render failed, falling back to ReportLab: {exc}")
+
+        if not chromium_done:
+            engine_used = _render_pdf_fallback_reportlab(full_html, out_pdf_path, title=filename)
+    finally:
+        temp_html.unlink(missing_ok=True)
+
+    render_ms = round((time.perf_counter() - t_render0) * 1000)
+    if not out_pdf_path.exists() or out_pdf_path.stat().st_size == 0:
+        raise RuntimeError("تعذر توليد ملف PDF. يرجى التحقق من المحتوى والمحاولة مرة أخرى.")
+
+    plain_words = len(re.sub(r"<[^>]+>", " ", html_for_pdf).split())
+    metrics = build_pipeline_metrics(
+        operation=f"تصدير PDF احترافي ({engine_used})",
+        stage_timings=[
+            ("extract", "1. تحليل الإدخال", max(5, round((time.perf_counter() - t0) * 1000) - ai_ms - render_ms)),
+            ("ai", "2. تنسيق ذكي AI", max(5, ai_ms)),
+            ("charts", "3. تجهيز طباعة A4 RTL", 12),
+            ("render", f"4. تصيير ({engine_used})", max(15, render_ms)),
+        ],
+        word_count=plain_words,
+        items_count=1,
+        provider=provider_used,
+    )
+    return out_filename, engine_used, metrics
+
+
+def ai_code_or_prompt_to_word(
+    prompt_or_code: str,
+    *,
+    filename: str = "مستند_ذكي",
+    font_family: str = "Cairo",
+    font_size: float = 12.0,
+    margin_inches: float = 1.0,
+    rtl_doc: bool = True,
+    smart_draw: bool = True,
+) -> Tuple[str, str, Dict[str, Any]]:
+    """توليد مستند Word (.docx) كامل ومنسّق انطلاقاً من وصف نصي أو كود برمجي عبر AI."""
+    from pptx_app.modules.ai_router import call_studio_ai
+
+    raw = (prompt_or_code or "").strip()
+    if not raw:
+        raise ValueError("يرجى كتابة وصف المستند أو لصق الكود البرمجي أولاً.")
+
+    sys_inst = (
+        "أنت خبير هندسة مستندات Word (OpenXML) ومطوّر ويب محترف. "
+        "حوّل طلب أو كود المستخدم إلى كود HTML نظيف باستخدام أنماط style مضمنة (Inline CSS) "
+        "ليُحوّل بدقة تامة إلى ملف .docx مع دعم العربية RTL. "
+        "استخدم <pre><code> للأكواد البرمجية و<table> للجداول المنظمة و<h1>/<h2> للعناوين. "
+        "أرجع كود HTML فقط بدون أي شرح أو علامات markdown."
+    )
+    prompt = (
+        "أنشئ مستند Word احترافياً وشاملاً بناءً على المدخل التالي:\n"
+        "- أضف رأساً أنيقاً (Banner) بعنوان المستند.\n"
+        "- إذا كان المدخل كوداً برمجياً: أضف شرحاً عربياً وافياً للأهداف والدوال وجدول توثيق، واعرض الكود داخل <pre><code>.\n"
+        "- إذا كان المدخل طلباً أو تقريراً: اكتب محتوى أكاديمياً ومهنياً منظماً مع جداول وملاحظات وتوصيات.\n\n"
+        f"المدخل:\n{raw[:20000]}"
+    )
+    ai_html, model_used = call_studio_ai(
+        prompt,
+        system_instruction=sys_inst,
+        max_tokens=8192,
+        temperature=0.25,
+        timeout_total=45.0,
+    )
+    if not ai_html:
+        raise RuntimeError("تعذر توليد المحتوى عبر الذكاء الاصطناعي حالياً؛ يرجى المحاولة بعد لحظات.")
+
+    cleaned_html = _strip_html_fences(ai_html)
+    out_filename, metrics = convert_html_to_word_unified(
+        html_content=cleaned_html,
+        filename=filename,
+        font_family=font_family,
+        font_size=font_size,
+        margin_inches=margin_inches,
+        rtl_doc=rtl_doc,
+        smart_draw=smart_draw,
+        ai_provider_label=model_used or "Gemini AI",
+    )
+    return out_filename, cleaned_html, metrics
+
+
+def ai_text_or_code_to_excel(
+    content: str,
+    *,
+    filename: str = "مصنف_ذكي",
+) -> Tuple[str, int, str, Dict[str, Any]]:
+    """
+    توليد مصنف Excel (.xlsx) حقيقي بالذكاء الاصطناعي من (وصف نصي / كود / JSON / CSV / HTML)
+    مع أوراق عمل متعددة، أرقام حقيقية، معادلات حية (=SUM / =AVERAGE / =B2*C2)، ورسوم بيانية مدمجة!
+    """
+    import openpyxl
+    from openpyxl.chart import BarChart, LineChart, PieChart, Reference
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+    from openpyxl.utils import get_column_letter
+    from pptx_app.modules.ai_router import call_studio_ai_json
+
+    raw = (content or "").strip()
+    if not raw:
+        raise ValueError("يرجى إدخال وصف الجدول أو البيانات أو الكود أو HTML أولاً.")
+
+    t0 = time.perf_counter()
+    sys_inst = (
+        "أنت محلل بيانات وخبير Microsoft Excel. مهمتك تحويل طلب أو بيانات أو كود المستخدم "
+        "إلى هيكل مصنف Excel JSON صالح فقط مع معادلات Excel حقيقية (=SUM, =AVERAGE, =B2*C2...) "
+        "وأرقام رقمية صريحة (ليست نصوصاً) ورسوم بيانية مناسبة."
+    )
+    prompt = f"""حوّل المدخل التالي إلى ملف Excel احترافي متعدد الأوراق إذا لزم.
+أرجع كائن JSON صالح فقط بهذه البنية:
+{{
+  "workbook_title": "عنوان المصنف",
+  "sheets": [
+    {{
+      "name": "اسم الورقة بدون رموز وبحد 28 حرفاً",
+      "rtl": true,
+      "headers": ["العمود 1", "العمود 2", "العمود 3", "الإجمالي"],
+      "rows": [
+        ["بند أ", 2, 150, "=B2*C2"],
+        ["بند ب", 5, 200, "=B3*C3"]
+      ],
+      "summary_row": ["الإجمالي الكلي", "=SUM(B2:B3)", "", "=SUM(D2:D3)"],
+      "chart": {{
+        "type": "bar",
+        "title": "عنوان الرسم البياني",
+        "cat_col": 1,
+        "val_col": 4
+      }}
+    }}
+  ]
+}}
+قواعد صارمة:
+- استخدم أرقاماً فعلية (number) في الخلايا الرقمية ومعادلات Excel بالإنجليزية تبدأ بـ = وتُشير لصفوف البيانات الصحيحة (الصف الأول للترويسة = 1، أول صف بيانات = 2).
+- إذا لم تتوفر بيانات رقمية واضحة للرسم البياني، اجعل "chart": null.
+- إذا كان المدخل كوداً أو وصفاً فارغاً من الأرقام، أنشئ جدولاً عملياً منظماً ومفيداً يطابق طلب المستخدم (مثلاً: جدول ميزانية، خطة مشروع، درجات طلاب، توثيق دوال الكود).
+
+المدخل:
+{raw[:18000]}"""
+
+    parsed, model_used = call_studio_ai_json(
+        prompt,
+        system_instruction=sys_inst,
+        max_tokens=8192,
+        temperature=0.2,
+        timeout_total=45.0,
+    )
+    ai_ms = round((time.perf_counter() - t0) * 1000)
+
+    if not isinstance(parsed, dict) or not parsed.get("sheets"):
+        raise RuntimeError("تعذر توليد هيكل Excel عبر الذكاء الاصطناعي حالياً؛ جرّب توضيح المطلوب أكثر أو استخدم تحويل HTML إلى Excel.")
+
+    t_render0 = time.perf_counter()
+    wb = openpyxl.Workbook()
+    default_ws = wb.active
+    wb.remove(default_ws)
+
+    header_font = Font(name="Cairo", bold=True, size=11, color="FFFFFF")
+    header_fill = PatternFill("solid", fgColor="1E3A8A")
+    alt_fill = PatternFill("solid", fgColor="F1F5F9")
+    summary_fill = PatternFill("solid", fgColor="DBEAFE")
+    summary_font = Font(name="Cairo", bold=True, size=11, color="1E3A8A")
+    body_font = Font(name="Cairo", size=11, color="0F172A")
+    center_align = Alignment(horizontal="center", vertical="center", wrap_text=True)
+    rtl_align = Alignment(horizontal="right", vertical="center", wrap_text=True)
+    thin_border = Border(
+        left=Side(style="thin", color="CBD5E1"), right=Side(style="thin", color="CBD5E1"),
+        top=Side(style="thin", color="CBD5E1"), bottom=Side(style="thin", color="CBD5E1"),
+    )
+
+    used_names = set()
+    sheets_created = 0
+    for idx, sh in enumerate(parsed.get("sheets") or [], start=1):
+        if not isinstance(sh, dict):
+            continue
+        raw_name = re.sub(r'[\\/*?:\[\]]', "_", str(sh.get("name") or f"ورقة_{idx}")).strip()[:28] or f"ورقة_{idx}"
+        sname = raw_name
+        suffix = 2
+        while sname in used_names:
+            sname = f"{raw_name[:25]}_{suffix}"
+            suffix += 1
+        used_names.add(sname)
+
+        ws = wb.create_sheet(title=sname)
+        sheets_created += 1
+        if sh.get("rtl", True):
+            try:
+                ws.sheet_view.rightToLeft = True
+            except Exception:
+                pass
+
+        headers = list(sh.get("headers") or [])
+        rows = list(sh.get("rows") or [])
+        summary_row = sh.get("summary_row") or []
+        max_cols = max([len(headers), len(summary_row)] + [len(r) for r in rows if isinstance(r, list)] + [1])
+
+        col_widths: Dict[int, int] = {}
+        def _upd_w(ci: int, val: Any):
+            col_widths[ci] = min(46, max(col_widths.get(ci, 14), len(str(val or "")) + 5))
+
+        row_cursor = 1
+        if headers:
+            for ci in range(1, max_cols + 1):
+                hv = headers[ci - 1] if ci - 1 < len(headers) else ""
+                cell = ws.cell(row=row_cursor, column=ci, value=hv)
+                cell.font = header_font
+                cell.fill = header_fill
+                cell.alignment = center_align
+                cell.border = thin_border
+                _upd_w(ci, hv)
+            try:
+                ws.freeze_panes = "A2"
+            except Exception:
+                pass
+            row_cursor += 1
+
+        data_start_row = row_cursor
+        for ri, r_vals in enumerate(rows):
+            if not isinstance(r_vals, list):
+                continue
+            for ci in range(1, max_cols + 1):
+                raw_v = r_vals[ci - 1] if ci - 1 < len(r_vals) else ""
+                val = _coerce_excel_value(raw_v)
+                cell = ws.cell(row=row_cursor, column=ci, value=val)
+                cell.font = body_font
+                cell.border = thin_border
+                if ri % 2 == 1:
+                    cell.fill = alt_fill
+                if isinstance(val, float):
+                    cell.number_format = "#,##0.00"
+                    cell.alignment = center_align
+                elif isinstance(val, int):
+                    cell.number_format = "#,##0"
+                    cell.alignment = center_align
+                elif isinstance(val, str) and val.startswith("="):
+                    cell.number_format = "#,##0.##"
+                    cell.alignment = center_align
+                else:
+                    cell.alignment = rtl_align
+                _upd_w(ci, val)
+            row_cursor += 1
+        data_end_row = max(data_start_row, row_cursor - 1)
+
+        if isinstance(summary_row, list) and any(str(x or "").strip() for x in summary_row):
+            for ci in range(1, max_cols + 1):
+                raw_v = summary_row[ci - 1] if ci - 1 < len(summary_row) else ""
+                val = _coerce_excel_value(raw_v)
+                cell = ws.cell(row=row_cursor, column=ci, value=val)
+                cell.font = summary_font
+                cell.fill = summary_fill
+                cell.border = thin_border
+                cell.alignment = center_align
+                if isinstance(val, (int, float)) or (isinstance(val, str) and val.startswith("=")):
+                    cell.number_format = "#,##0.##"
+                _upd_w(ci, val)
+            row_cursor += 1
+
+        for ci in range(1, max_cols + 1):
+            ws.column_dimensions[get_column_letter(ci)].width = max(14, col_widths.get(ci, 16))
+
+        chart_cfg = sh.get("chart")
+        if isinstance(chart_cfg, dict) and data_end_row >= data_start_row and max_cols >= 2:
+            try:
+                ctype = str(chart_cfg.get("type") or "bar").lower()
+                cat_col = max(1, min(max_cols, int(chart_cfg.get("cat_col") or 1)))
+                val_col = max(1, min(max_cols, int(chart_cfg.get("val_col") or max_cols)))
+                if val_col != cat_col:
+                    chart = PieChart() if ctype == "pie" else (LineChart() if ctype == "line" else BarChart())
+                    chart.title = str(chart_cfg.get("title") or f"تحليل {sname}")
+                    data_ref = Reference(ws, min_col=val_col, min_row=max(1, data_start_row - 1), max_row=data_end_row)
+                    cats_ref = Reference(ws, min_col=cat_col, min_row=data_start_row, max_row=data_end_row)
+                    chart.add_data(data_ref, titles_from_data=bool(headers))
+                    chart.set_categories(cats_ref)
+                    chart.height = 10
+                    chart.width = 18
+                    anchor_col = get_column_letter(min(max_cols + 2, 12))
+                    ws.add_chart(chart, f"{anchor_col}2")
+            except Exception as exc:
+                logger.debug(f"Excel chart build skipped: {exc}")
+
+    if sheets_created == 0:
+        raise RuntimeError("لم يتم إنشاء أي ورقة عمل صالحة من رد الذكاء الاصطناعي.")
+
+    safe_name = safe_filename(filename or parsed.get("workbook_title") or "مصنف_ذكي", "مصنف_ذكي")
+    out_filename = f"{safe_name}.xlsx"
+    wb.save(str(OUTPUTS_DIR / out_filename))
+    render_ms = round((time.perf_counter() - t_render0) * 1000)
+
+    metrics = build_pipeline_metrics(
+        operation=f"توليد Excel ذكي بالمعادلات والرسوم ({sheets_created} ورقات)",
+        stage_timings=[
+            ("extract", "1. تحليل البيانات/الكود", 15),
+            ("ai", f"2. بناء هيكل Excel ({model_used})", max(20, ai_ms)),
+            ("charts", "3. حقن المعادلات والرسوم", max(10, render_ms // 2)),
+            ("render", "4. تصدير XLSX", max(10, render_ms // 2)),
+        ],
+        word_count=len(raw.split()),
+        items_count=sheets_created,
+        provider=model_used or "Gemini AI + OpenPyXL",
+    )
+    return out_filename, sheets_created, (model_used or "Gemini AI"), metrics
+
+
+def ai_generate_storyboard_video_html(
+    content: str,
+    *,
+    mode: str = "text_scenes",
+    width: int = 1080,
+    height: int = 1080,
+    duration: float = 15.0,
+    notes: str = "",
+) -> Dict[str, Any]:
+    """
+    تحويل أي نص أو كود برمجي إلى فيديو فعلي متعدد المشاهد (HTML متحرك + CSS timeline + تعليق صوتي متزامن).
+    - mode: "free" | "text_scenes" | "code_walkthrough"
+    """
+    import html as _html_esc
+    from pptx_app.modules.ai_router import call_studio_ai_json
+
+    clean_mode = mode if mode in ("free", "text_scenes", "code_walkthrough") else "text_scenes"
+    safe_dur = max(4.0, min(300.0, float(duration or 15.0)))
+    if clean_mode == "free":
+        html_out = ai_generate_animated_html(content, width=width, height=height, duration=safe_dur, notes=notes)
+        return {"html": html_out, "narration_script": "", "scenes_count": 1, "mode": "free", "model": "Gemini Motion AI"}
+
+    topic = (content or "").strip() or (notes or "").strip()
+    if not topic:
+        raise ValueError("يرجى إدخال نص أو كود برمجي لتوليد مشاهد الفيديو.")
+
+    target_scenes = max(3, min(7, int(round(safe_dur / 4.5))))
+    total_words = max(14, min(220, int(round(max(3.0, safe_dur - 1.0) * 2.1))))
+    notes_ctx = f"\nملاحظات إضافية: {notes[:600]}" if (notes or "").strip() and notes.strip() != topic else ""
+
+    if clean_mode == "code_walkthrough":
+        sys_inst = (
+            "أنت مخرج فيديوهات تعليمية برمجية محترف. "
+            "قسّم الكود البرمجي إلى مشاهد متتابعة زمنياً مع لقطة كود مختصرة لكل مشهد وشرح عربي سلس "
+            "ونص تعليق صوتي جاهز للنطق متوافق مع مدة الفيديو."
+        )
+        prompt = f"""حوّل الكود التالي إلى مخطط فيديو (Storyboard) مكوّن من {target_scenes} مشاهد متسلسلة لمدة إجمالية {safe_dur:.1f} ثانية.
+أرجع JSON صالح فقط بهذه البنية:
+{{
+  "video_title": "عنوان الفيديو",
+  "accent_color": "#38bdf8",
+  "bg_start": "#0f172a",
+  "bg_end": "#1e3a8a",
+  "narration_script": "نص تعليق صوتي عربي كامل وسلس يكفي للقراءة في {safe_dur:.1f} ثانية (حوالي {total_words} كلمة) بدون أي أقواس أو رموز.",
+  "scenes": [
+    {{
+      "badge": "المشهد 1",
+      "title": "عنوان واضح وموجز",
+      "code_language": "python",
+      "code_snippet": "مقطع الكود (3 إلى 8 أسطر واضحة)",
+      "caption": "شرح عربي مختصر وواضح يظهر بجانب أو أسفل الكود"
+    }}
+  ]
+}}{notes_ctx}
+
+الكود أو الموضوع:
+{topic[:14000]}"""
+    else:
+        sys_inst = (
+            "أنت مخرج Motion Graphics وكاتب سيناريو تعليق صوتي عربي محترف. "
+            "حوّل النص إلى مشاهد متتابعة زمنياً مشوقة ومكثفة مع تعليق صوتي متزامن مع مدة الفيديو."
+        )
+        prompt = f"""حوّل النص/الفكرة التالية إلى مخطط فيديو (Storyboard) مكوّن من {target_scenes} مشاهد متسلسلة لمدة إجمالية {safe_dur:.1f} ثانية.
+أرجع JSON صالح فقط بهذه البنية:
+{{
+  "video_title": "عنوان الفيديو",
+  "accent_color": "#38bdf8",
+  "bg_start": "#0b132b",
+  "bg_end": "#1d4e89",
+  "narration_script": "نص تعليق صوتي عربي متقن يكفي للنطق خلال {safe_dur:.1f} ثانية (حوالي {total_words} كلمة) بدون رموز تنسيق.",
+  "scenes": [
+    {{
+      "badge": "01 / الفكرة",
+      "title": "عنوان المشهد",
+      "caption": "جملة مركّزة وقوية تبرز الفكرة الرئيسية للمشهد",
+      "stat_or_highlight": "رقم أو كلمة مفتاحية قصيرة (اختياري)"
+    }}
+  ]
+}}{notes_ctx}
+
+النص:
+{topic[:14000]}"""
+
+    parsed, model_used = call_studio_ai_json(
+        prompt,
+        system_instruction=sys_inst,
+        prefer_code=(clean_mode == "code_walkthrough"),
+        max_tokens=4096,
+        temperature=0.3,
+        timeout_total=42.0,
+    )
+
+    scenes: List[Dict[str, Any]] = []
+    narration_script = ""
+    video_title = "عرض مرئي ذكي"
+    accent = "#38bdf8"
+    bg_start = "#0f172a"
+    bg_end = "#1e3a8a"
+
+    if isinstance(parsed, dict) and isinstance(parsed.get("scenes"), list) and parsed["scenes"]:
+        scenes = [s for s in parsed["scenes"] if isinstance(s, dict)][:8]
+        narration_script = str(parsed.get("narration_script") or "").strip()
+        video_title = str(parsed.get("video_title") or video_title).strip()
+        if re.fullmatch(r"#[0-9a-fA-F]{3,6}", str(parsed.get("accent_color") or "")):
+            accent = str(parsed["accent_color"])
+        if re.fullmatch(r"#[0-9a-fA-F]{3,6}", str(parsed.get("bg_start") or "")):
+            bg_start = str(parsed["bg_start"])
+        if re.fullmatch(r"#[0-9a-fA-F]{3,6}", str(parsed.get("bg_end") or "")):
+            bg_end = str(parsed["bg_end"])
+    else:
+        # بديل محلي ذكي يبني مشاهد فعلية من النص أو أسطر الكود حتى لو تعذر AI
+        if clean_mode == "code_walkthrough":
+            lines = topic.splitlines() or [topic]
+            chunk = max(4, (len(lines) + target_scenes - 1) // target_scenes)
+            for i in range(0, len(lines), chunk):
+                part = "\n".join(lines[i:i + chunk]).strip()
+                if part:
+                    scenes.append({
+                        "badge": f"الجزء {len(scenes) + 1}",
+                        "title": f"شرح المقطع البرمجي رقم {len(scenes) + 1}",
+                        "code_language": "code",
+                        "code_snippet": part[:450],
+                        "caption": "استعراض تفصيلي لبنية هذا الجزء وتنفيذه خطوة بخطوة.",
+                    })
+                if len(scenes) >= target_scenes:
+                    break
+        else:
+            paras = [p.strip() for p in re.split(r"[\n.!؟]+", topic) if p.strip()]
+            for idx, p in enumerate(paras[:target_scenes], start=1):
+                scenes.append({
+                    "badge": f"المشهد {idx}",
+                    "title": p[:48] + ("…" if len(p) > 48 else ""),
+                    "caption": p[:180],
+                    "stat_or_highlight": f"{idx:02d}",
+                })
+        if not scenes:
+            scenes = [{"badge": "01", "title": topic[:50], "caption": topic[:180], "stat_or_highlight": "AI"}]
+        narration_script = " ".join(topic.split()[:total_words])
+        model_used = "Local Storyboard Engine"
+
+    n = len(scenes)
+    scene_dur = round(safe_dur / n, 3)
+    scenes_html_parts: List[str] = []
+    keyframes_parts: List[str] = []
+
+    for i, sc in enumerate(scenes):
+        start_pct = round((i / n) * 100, 2)
+        in_pct = round(start_pct + min(4.0, (100 / n) * 0.16), 2)
+        out_start_pct = round(((i + 1) / n) * 100 - min(4.0, (100 / n) * 0.14), 2)
+        end_pct = round(((i + 1) / n) * 100, 2)
+        anim_name = f"sceneShow{i}"
+        keyframes_parts.append(
+            f"@keyframes {anim_name} {{"
+            f" 0% {{ opacity: 0; transform: translateY(4vh) scale(0.97); }}"
+            f" {start_pct}% {{ opacity: 0; transform: translateY(4vh) scale(0.97); }}"
+            f" {in_pct}% {{ opacity: 1; transform: translateY(0) scale(1); }}"
+            f" {out_start_pct}% {{ opacity: 1; transform: translateY(0) scale(1); }}"
+            f" {min(100.0, end_pct)}% {{ opacity: {'1' if i == n - 1 else '0'}; transform: translateY({'0' if i == n - 1 else '-3vh'}) scale(1); }}"
+            f" 100% {{ opacity: {'1' if i == n - 1 else '0'}; }}"
+            f" }}"
+        )
+
+        badge = _html_esc.escape(str(sc.get("badge") or f"المشهد {i + 1}"))
+        stitle = _html_esc.escape(str(sc.get("title") or video_title))
+        caption = _html_esc.escape(str(sc.get("caption") or ""))
+        stat = _html_esc.escape(str(sc.get("stat_or_highlight") or ""))
+        code_snip = str(sc.get("code_snippet") or "").strip()
+        code_lang = _html_esc.escape(str(sc.get("code_language") or "CODE").upper())
+
+        if clean_mode == "code_walkthrough" and code_snip:
+            escaped_code = _html_esc.escape(code_snip)
+            body_html = f"""
+      <div class="code-card" dir="ltr">
+        <div class="code-bar"><span></span><span></span><span></span><b>{code_lang}</b></div>
+        <pre>{escaped_code}</pre>
+      </div>
+      <div class="caption-card">{caption}</div>"""
+        else:
+            stat_html = f'<div class="stat-pill">{stat}</div>' if stat else ""
+            body_html = f"""
+      {stat_html}
+      <p class="scene-cap">{caption}</p>"""
+
+        scenes_html_parts.append(
+            f"""  <section class="scene" data-start="{round(i * scene_dur, 2)}" data-duration="{scene_dur}" style="animation: {anim_name} {safe_dur}s linear both;">
+    <div class="scene-badge">{badge}</div>
+    <h1 class="scene-title">{stitle}</h1>
+    {body_html}
+  </section>"""
+        )
+
+    full_html = f"""<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>{_html_esc.escape(video_title)}</title>
+  <style>
+    * {{ box-sizing: border-box; }}
+    html, body {{
+      margin: 0; padding: 0; width: 100vw; height: 100vh; overflow: hidden;
+      background: radial-gradient(circle at 18% 18%, {bg_end} 0%, {bg_start} 62%, #030712 100%);
+      font-family: "Noto Sans Arabic", "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+      color: #f8fafc;
+    }}
+    .bg-glow {{
+      position: absolute; inset: -15%;
+      background: radial-gradient(circle at 80% 25%, {accent}33 0%, transparent 45%),
+                  radial-gradient(circle at 20% 80%, #6366f128 0%, transparent 42%);
+      animation: drift {safe_dur}s ease-in-out infinite alternate;
+    }}
+    .scene {{
+      position: absolute; inset: 0;
+      padding: 6vh 6vw 8vh 6vw;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center; gap: 2.2vh;
+      opacity: 0;
+    }}
+    .scene-badge {{
+      display: inline-block; padding: 0.9vh 2.6vw; border-radius: 999px;
+      background: {accent}26; border: 0.2vmin solid {accent}; color: {accent};
+      font-size: 2.1vmin; font-weight: 700; letter-spacing: 0.04em;
+    }}
+    .scene-title {{
+      margin: 0; font-size: 4.9vmin; line-height: 1.3; font-weight: 800; max-width: 88vw;
+      text-shadow: 0 0.6vh 2.4vh rgba(0,0,0,0.45);
+    }}
+    .scene-cap {{
+      margin: 0; font-size: 3vmin; line-height: 1.55; max-width: 80vw; color: #dbeafe;
+      background: rgba(255,255,255,0.06); border: 0.18vmin solid rgba(255,255,255,0.16);
+      padding: 2.4vh 3.4vw; border-radius: 2.2vmin;
+    }}
+    .stat-pill {{
+      font-size: 6vmin; font-weight: 900; color: {accent};
+      text-shadow: 0 0 2.5vmin {accent}66;
+    }}
+    .code-card {{
+      width: 86vw; max-width: 90%; background: #020617; border: 0.2vmin solid #334155;
+      border-radius: 2vmin; overflow: hidden; box-shadow: 0 2vh 5vh rgba(0,0,0,0.55); text-align: left;
+    }}
+    .code-bar {{
+      display: flex; align-items: center; gap: 1vmin; padding: 1.2vh 2vw; background: #0f172a; border-bottom: 1px solid #1e293b;
+    }}
+    .code-bar span {{ width: 1.4vmin; height: 1.4vmin; border-radius: 50%; background: #ef4444; display: inline-block; }}
+    .code-bar span:nth-child(2) {{ background: #f59e0b; }}
+    .code-bar span:nth-child(3) {{ background: #10b981; }}
+    .code-bar b {{ margin-left: auto; color: {accent}; font-size: 1.8vmin; font-family: "DejaVu Sans Mono", Consolas, monospace; }}
+    .code-card pre {{
+      margin: 0; padding: 2.2vh 2.5vw; font-size: 2.3vmin; line-height: 1.45;
+      color: #e2e8f0; white-space: pre-wrap; word-break: break-word;
+      font-family: "DejaVu Sans Mono", "Consolas", monospace;
+    }}
+    .caption-card {{
+      width: 86vw; background: rgba(15, 23, 42, 0.72); border-right: 0.6vmin solid {accent};
+      padding: 1.8vh 2.6vw; border-radius: 1.4vmin; font-size: 2.5vmin; line-height: 1.5; color: #f1f5f9;
+    }}
+    .progress-track {{
+      position: absolute; bottom: 0; left: 0; right: 0; height: 0.9vh; background: rgba(255,255,255,0.12);
+    }}
+    .progress-bar {{
+      height: 100%; width: 0%; background: linear-gradient(90deg, {accent}, #6366f1);
+      animation: fillTimeline {safe_dur}s linear forwards;
+    }}
+    @keyframes drift {{ from {{ transform: scale(1) translate(0,0); }} to {{ transform: scale(1.08) translate(-2%, 2%); }} }}
+    @keyframes fillTimeline {{ from {{ width: 0%; }} to {{ width: 100%; }} }}
+    {"".join(keyframes_parts)}
+  </style>
+</head>
+<body data-composition-id="studio-root" data-start="0" data-duration="{safe_dur}" data-width="{width}" data-height="{height}">
+  <div class="bg-glow"></div>
+{chr(10).join(scenes_html_parts)}
+  <div class="progress-track"><div class="progress-bar"></div></div>
+</body>
+</html>"""
+
+    return {
+        "html": full_html,
+        "narration_script": narration_script,
+        "scenes_count": n,
+        "mode": clean_mode,
+        "model": model_used or "Gemini AI",
+    }
 

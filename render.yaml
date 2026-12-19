@@ -1,21 +1,24 @@
 services:
   - type: web
     name: anwer-saif-app
-    runtime: python
+    runtime: docker
     region: frankfurt
     plan: free
     branch: main
     autoDeploy: true
-    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
-    startCommand: python main.py
+    dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     envVars:
       - key: RENDER
         value: "true"
       - key: PORT
         value: "10000"
-      - key: PYTHON_VERSION
-        value: "3.11.9"
+      - key: CHROME_PATH
+        value: "/usr/bin/chromium"
+      - key: PRODUCER_HEADLESS_SHELL_PATH
+        value: "/usr/bin/chromium"
+      - key: PUPPETEER_SKIP_CHROMIUM_DOWNLOAD
+        value: "true"
       - key: GITHUB_REPO_OWNER
         value: "anwer1230"
       - key: GITHUB_REPO_NAME
@@ -24,3 +27,4 @@ services:
         value: "anwer1230/anwer_saif_app"
       - key: GITHUB_BRANCH
         value: "main"
+

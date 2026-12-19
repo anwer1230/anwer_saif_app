@@ -14762,6 +14762,7 @@ def tools_word_download(filename):
     if not safe_name or not os.path.exists(file_path) or os.path.getsize(file_path) == 0:
         return jsonify({"error": f"الملف غير موجود أو فارغ: {safe_name}"}), 404
     mime_map = {
+        ".pdf": "application/pdf",
         ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
@@ -14876,27 +14877,128 @@ def api_studio_html_to_video_example():
         return jsonify({"success": False, "error": str(e)}), 500
 
 
-@app.route("/api/studio/html_to_video/ai_generate", methods=["POST"])
-def api_studio_html_to_video_ai_generate():
-    """توليد كود HTML متحرك متجاوب مع وحدات vw/vh عبر Gemini AI مع تطبيق أي ملاحظات إضافية."""
+@app.route("/api/studio/capabilities", methods=["GET"])
+def api_studio_capabilities():
+    """فحص آمن لجاهزية محركات الذكاء الاصطناعي والوسائط دون كشف أي مفاتيح."""
+    try:
+        from pptx_app.modules.document_studio import check_studio_capabilities
+        return jsonify({"success": True, **check_studio_capabilities()})
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route("/api/studio/html_to_pdf", methods=["POST"])
+def api_studio_html_to_pdf():
+    """تحويل HTML أو كود برمجي أو نص إلى ملف PDF احترافي داعم للعربية RTL والأكواد."""
     try:
         data = request.get_json(silent=True) or {}
-        prompt_text = (data.get("prompt") or "").strip()
+        content = (data.get("content") or data.get("html") or data.get("code") or "").strip()
+        if not content:
+            return jsonify({"error": "يرجى إدخال كود HTML أو نص أو كود برمجي أولاً"}), 400
+        mode = (data.get("mode") or "html").strip().lower()
+        if mode not in ("html", "code", "text"):
+            mode = "html"
+        from pptx_app.modules.document_studio import convert_html_or_code_to_pdf
+        out_filename, engine_used, metrics = convert_html_or_code_to_pdf(
+            content=content,
+            filename=(data.get("filename") or "document").strip(),
+            mode=mode,
+            use_ai=bool(data.get("use_ai", False)),
+            landscape=bool(data.get("landscape", False)),
+            custom_instruction=(data.get("custom_instruction") or "").strip(),
+        )
+        return jsonify({
+            "success": True,
+            "filename": out_filename,
+            "download_url": f"/api/studio/download/{out_filename}",
+            "engine": engine_used,
+            "pipeline_metrics": metrics,
+        })
+    except Exception as e:
+        logger.error(f"Studio html_to_pdf error: {e}", exc_info=True)
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route("/api/studio/ai_to_word", methods=["POST"])
+def api_studio_ai_to_word():
+    """توليد مستند Word (.docx) كامل ومنسّق انطلاقاً من وصف نصي أو كود برمجي عبر AI."""
+    try:
+        data = request.get_json(silent=True) or {}
+        prompt_or_code = (data.get("prompt") or data.get("content") or data.get("html") or "").strip()
+        if not prompt_or_code:
+            return jsonify({"error": "يرجى إدخال وصف المستند أو لصق الكود البرمجي أولاً"}), 400
+        from pptx_app.modules.document_studio import ai_code_or_prompt_to_word
+        out_filename, generated_html, metrics = ai_code_or_prompt_to_word(
+            prompt_or_code=prompt_or_code,
+            filename=(data.get("filename") or "مستند_ذكي").strip(),
+            font_family=(data.get("font_family") or "Cairo").strip(),
+            font_size=float(data.get("font_size", 12) or 12),
+            margin_inches=float(data.get("margin", 1.0) or 1.0),
+            rtl_doc=bool(data.get("rtl", True)),
+            smart_draw=bool(data.get("smart_draw", True)),
+        )
+        return jsonify({
+            "success": True,
+            "filename": out_filename,
+            "download_url": f"/api/studio/download/{out_filename}",
+            "generated_html": generated_html,
+            "pipeline_metrics": metrics,
+        })
+    except Exception as e:
+        logger.error(f"Studio ai_to_word error: {e}", exc_info=True)
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route("/api/studio/ai_to_excel", methods=["POST"])
+def api_studio_ai_to_excel():
+    """توليد مصنف Excel (.xlsx) بالذكاء الاصطناعي مع معادلات حية ورسوم بيانية وأوراق متعددة."""
+    try:
+        data = request.get_json(silent=True) or {}
+        content = (data.get("prompt") or data.get("content") or data.get("html") or "").strip()
+        if not content:
+            return jsonify({"error": "يرجى إدخال وصف الجدول أو البيانات أو الكود أولاً"}), 400
+        from pptx_app.modules.document_studio import ai_text_or_code_to_excel
+        out_filename, sheets_count, model_used, metrics = ai_text_or_code_to_excel(
+            content=content,
+            filename=(data.get("filename") or "مصنف_ذكي").strip(),
+        )
+        return jsonify({
+            "success": True,
+            "filename": out_filename,
+            "download_url": f"/api/studio/download/{out_filename}",
+            "sheets_count": sheets_count,
+            "model": model_used,
+            "pipeline_metrics": metrics,
+        })
+    except Exception as e:
+        logger.error(f"Studio ai_to_excel error: {e}", exc_info=True)
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route("/api/studio/html_to_video/ai_generate", methods=["POST"])
+@app.route("/api/studio/video/from_code_or_text", methods=["POST"])
+def api_studio_html_to_video_ai_generate():
+    """توليد كود HTML متحرك متجاوب (تصميم حر أو مشاهد نصية أو شرح كود برمجي) مع نص تعليق صوتي متزامن."""
+    try:
+        data = request.get_json(silent=True) or {}
+        prompt_text = (data.get("prompt") or data.get("content") or data.get("code") or "").strip()
         notes_text = (data.get("notes") or "").strip()
+        mode = (data.get("mode") or "free").strip().lower()
         width = int(data.get("width", 1080) or 1080)
         height = int(data.get("height", 1080) or 1080)
         duration = float(data.get("duration", 10) or 10)
         if not prompt_text and not notes_text:
-            return jsonify({"error": "يرجى إدخال وصف الفيديو أو ملاحظات للذكاء الاصطناعي أولاً"}), 400
-        from pptx_app.modules.document_studio import ai_generate_animated_html
-        html = ai_generate_animated_html(
+            return jsonify({"error": "يرجى إدخال وصف الفيديو أو النص أو الكود أولاً"}), 400
+        from pptx_app.modules.document_studio import ai_generate_storyboard_video_html
+        res = ai_generate_storyboard_video_html(
             prompt_text,
+            mode=mode,
             width=width,
             height=height,
             duration=duration,
             notes=notes_text,
         )
-        return jsonify({"success": True, "html": html})
+        return jsonify({"success": True, **res})
     except Exception as e:
         logger.error(f"AI animated HTML generation error: {e}", exc_info=True)
         return jsonify({"error": str(e)}), 500
@@ -15706,6 +15808,7 @@ def tools_pptx_from_html():
         font_name = data.get('font_name', 'Traditional Arabic')
         body_font_size = int(data.get('body_font_size', 22) or 22)
         fetch_links = bool(data.get('fetch_links', True))
+        ai_split = bool(data.get('ai_split', False))
         cover_data = data.get('cover_data', None)
 
         if not html_code.strip():
@@ -15714,51 +15817,75 @@ def tools_pptx_from_html():
         from pptx_app.modules.document_studio import build_pipeline_metrics
         t_links0 = time.perf_counter()
         html_to_parse = html_code
-        if fetch_links:
-            from bs4 import BeautifulSoup as _BS2
-            soup2 = _BS2(html_code, 'lxml')
-            extra_parts = []
-            seen2 = set()
-            for a in soup2.find_all('a', href=True):
-                href = a['href'].strip()
-                if not href.startswith('http') or href in seen2:
-                    continue
-                seen2.add(href)
-                try:
-                    r2 = requests.get(href, timeout=6, headers={'User-Agent': 'Mozilla/5.0'}, allow_redirects=True)
-                    if r2.status_code == 200:
-                        ps = _BS2(r2.text[:80000], 'lxml')
-                        pt = ps.find('title')
-                        pg_title = pt.get_text(strip=True) if pt else href
-                        paras = [p.get_text(strip=True) for p in ps.find_all('p') if len(p.get_text(strip=True)) > 30]
-                        if paras:
-                            bullets = ''.join(f'<li>{p}</li>' for p in paras[:5])
-                            extra_parts.append(f'<section><h2>{pg_title}</h2><ul>{bullets}</ul></section>')
-                except Exception:
-                    pass
-                if len(extra_parts) >= 5:
-                    break
-            if extra_parts:
-                insert = '\n'.join(extra_parts)
-                body_end = html_to_parse.rfind('</body>')
-                if body_end != -1:
-                    html_to_parse = html_to_parse[:body_end] + insert + html_to_parse[body_end:]
-                else:
-                    html_to_parse += insert
-        links_ms = round((time.perf_counter() - t_links0) * 1000)
-
-        t_render0 = time.perf_counter()
         custom_design = _pptx_dimp.get_design_by_id(theme_color) if _pptx_dimp else None
-        out_path, slides_data = _convert_html_to_pptx(
-            html=html_to_parse,
-            override_title=title,
-            theme_color=theme_color,
-            font_name=font_name,
-            body_font_size=body_font_size,
-            cover_data=cover_data,
-            custom_theme=custom_design,
-        )
-        render_ms = round((time.perf_counter() - t_render0) * 1000)
+
+        if ai_split and _pptx_ai is not None:
+            # تقسيم وتحويل ذكي لأي كود برمجي أو HTML غير مهيكل إلى شرائح PowerPoint (مع دعم شرائح code)
+            slides_data = _pptx_ai.text_to_presentation_structure(
+                text=html_to_parse,
+                num_slides=max(5, min(14, int(data.get('num_slides', 7) or 7))),
+                presentation_type=data.get('ptype', 'educational'),
+                title_override=title,
+                include_tables=True,
+                include_charts=True,
+            )
+            links_ms = round((time.perf_counter() - t_links0) * 1000)
+            t_render0 = time.perf_counter()
+            out_path = _pptx_gen.create_presentation(
+                slides_data=slides_data,
+                theme_color=theme_color,
+                cover_data=cover_data,
+                font_name=font_name,
+                body_font_size=body_font_size,
+                custom_theme=custom_design,
+                filename_prefix=title or "عرض_ذكي",
+            )
+            render_ms = round((time.perf_counter() - t_render0) * 1000)
+        else:
+            if fetch_links:
+                from bs4 import BeautifulSoup as _BS2
+                soup2 = _BS2(html_code, 'lxml')
+                extra_parts = []
+                seen2 = set()
+                for a in soup2.find_all('a', href=True):
+                    href = a['href'].strip()
+                    if not href.startswith('http') or href in seen2:
+                        continue
+                    seen2.add(href)
+                    try:
+                        r2 = requests.get(href, timeout=6, headers={'User-Agent': 'Mozilla/5.0'}, allow_redirects=True)
+                        if r2.status_code == 200:
+                            ps = _BS2(r2.text[:80000], 'lxml')
+                            pt = ps.find('title')
+                            pg_title = pt.get_text(strip=True) if pt else href
+                            paras = [p.get_text(strip=True) for p in ps.find_all('p') if len(p.get_text(strip=True)) > 30]
+                            if paras:
+                                bullets = ''.join(f'<li>{p}</li>' for p in paras[:5])
+                                extra_parts.append(f'<section><h2>{pg_title}</h2><ul>{bullets}</ul></section>')
+                    except Exception:
+                        pass
+                    if len(extra_parts) >= 5:
+                        break
+                if extra_parts:
+                    insert = '\n'.join(extra_parts)
+                    body_end = html_to_parse.rfind('</body>')
+                    if body_end != -1:
+                        html_to_parse = html_to_parse[:body_end] + insert + html_to_parse[body_end:]
+                    else:
+                        html_to_parse += insert
+            links_ms = round((time.perf_counter() - t_links0) * 1000)
+
+            t_render0 = time.perf_counter()
+            out_path, slides_data = _convert_html_to_pptx(
+                html=html_to_parse,
+                override_title=title,
+                theme_color=theme_color,
+                font_name=font_name,
+                body_font_size=body_font_size,
+                cover_data=cover_data,
+                custom_theme=custom_design,
+            )
+            render_ms = round((time.perf_counter() - t_render0) * 1000)
         filename = os.path.basename(out_path)
         plain_words = len(re.sub(r'<[^>]+>', ' ', html_to_parse).split())
         metrics = build_pipeline_metrics(

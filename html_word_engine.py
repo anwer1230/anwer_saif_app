@@ -374,8 +374,48 @@ def render_node(node, doc, default_font: str = "Cairo", default_size: float = 12
             run.font.color.rgb = RGBColor(*title_colors.get(level, (30, 41, 59)))
         return
 
+    # كتل الكود البرمجي pre / pre>code
+    if tag == 'pre':
+        code_el = node.find('code')
+        code_text = (code_el or node).get_text()
+        bg_col = parse_css_color(style.get('background-color') or style.get('background')) or (15, 23, 42)
+        bg_hex = color_to_hex(bg_col)
+        is_dark = sum(bg_col) < 380
+        fg_rgb = parse_css_color(style.get('color')) or ((226, 232, 240) if is_dark else (15, 23, 42))
+        border_hex = "334155" if is_dark else "CBD5E1"
+
+        code_tbl = doc.add_table(rows=1, cols=1)
+        code_tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+        try:
+            tblPr = code_tbl._tbl.tblPr
+            for old_bidi in list(tblPr.findall(f'{{{tblPr.nsmap["w"]}}}bidiVisual')):
+                tblPr.remove(old_bidi)
+        except Exception:
+            pass
+        code_cell = code_tbl.cell(0, 0)
+        apply_cell_shading(code_cell, bg_hex)
+        apply_cell_borders(code_cell, border_color=border_hex, border_size=6)
+        apply_cell_margins(code_cell, top=120, bottom=120, left=160, right=160)
+        p_code = code_cell.paragraphs[0]
+        p_code.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        apply_paragraph_rtl(p_code, False)
+        p_code.paragraph_format.space_before = Pt(0)
+        p_code.paragraph_format.space_after = Pt(0)
+        p_code.paragraph_format.line_spacing = 1.15
+        code_lines = code_text.replace('\r\n', '\n').replace('\r', '\n').split('\n')
+        for idx, line in enumerate(code_lines):
+            if idx > 0:
+                p_code.add_run('\n')
+            r = p_code.add_run(line if line else ' ')
+            r.font.name = 'Consolas'
+            r.font.size = Pt(max(8.5, default_size - 2.5))
+            r.font.color.rgb = RGBColor(*fg_rgb)
+        spacer = doc.add_paragraph()
+        spacer.paragraph_format.space_after = Pt(4)
+        return
+
     # الفقرات والنصوص p, blockquote
-    if tag in ('p', 'blockquote', 'pre'):
+    if tag in ('p', 'blockquote'):
         p = doc.add_paragraph()
         align_str = style.get('text-align', '').lower()
         if align_str == 'center':
@@ -707,57 +747,22 @@ def convert_html_to_docx(
 # ══════════════════════════════════════════════════════
 
 def call_gemini_api(prompt: str, system_instruction: str = "") -> Optional[str]:
-    """استدعاء Gemini API الموحد عبر تدوير المفاتيح الدائمة وموديلات Flash-Lite السريعة."""
+    """استدعاء AI الموحد عبر ai_router (جميع مفاتيح Gemini + تدوير ذكي + Groq احتياطي)."""
     try:
-        from pptx_app.modules.ai_processor import _call_gemini as _unified_gemini
-        res = _unified_gemini(prompt, system_instruction=system_instruction)
+        from pptx_app.modules.ai_router import call_studio_ai
+        res, used_model = call_studio_ai(
+            prompt,
+            system_instruction=system_instruction,
+            max_tokens=8192,
+            temperature=0.2,
+            timeout_total=35.0,
+            allow_groq=True,
+        )
         if res:
+            logger.debug(f"html_word_engine AI success via {used_model}")
             return res
     except Exception as exc:
-        logger.debug(f"Unified Gemini fallback to local key loop: {exc}")
-
-    import time
-    api_key = get_gemini_api_key()
-    if not api_key:
-        logger.warning("No GEMINI_API_KEY available in environment or config pool")
-        return None
-
-    models_to_try = ["gemini-3.1-flash-lite-preview", "gemini-flash-lite-latest", "gemini-3-flash-preview"]
-    payload = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {
-            "temperature": 0.2,
-            "maxOutputTokens": 8192
-        }
-    }
-    if system_instruction:
-        payload["systemInstruction"] = {"parts": [{"text": system_instruction}]}
-
-    for model in models_to_try:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-        for _ in range(2):
-            try:
-                resp = requests.post(
-                    url,
-                    json=payload,
-                    headers={"Content-Type": "application/json", "X-goog-api-key": api_key},
-                    timeout=15,
-                )
-                if resp.status_code == 200:
-                    data = resp.json()
-                    candidates = data.get('candidates', [])
-                    if candidates and candidates[0].get('content', {}).get('parts'):
-                        txt = candidates[0]['content']['parts'][0].get('text', '')
-                        if txt:
-                            return txt
-                elif resp.status_code in (429, 503):
-                    time.sleep(0.5)
-                    continue
-                else:
-                    break
-            except Exception:
-                time.sleep(0.3)
-
+        logger.warning(f"Unified AI router error in html_word_engine: {exc}")
     return None
 
 def _smart_offline_fallback(html_code: str, action: str) -> str:

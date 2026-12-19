@@ -126,6 +126,18 @@ def parse_html_to_slides(html: str) -> List[Dict[str, Any]]:
             if src and (src.startswith("data:") or src.startswith("http")):
                 sd["images"].append(src)
 
+        pre_el = el.find("pre")
+        if pre_el:
+            code_el = pre_el.find("code")
+            snippet = (code_el or pre_el).get_text()
+            if snippet and snippet.strip():
+                sd["code_snippet"] = snippet.rstrip()[:2200]
+                code_classes = " ".join((code_el.get("class", []) if code_el else []) + (pre_el.get("class", []) or []))
+                lang_m = re.search(r"(?:language|lang)-([\w#+.-]+)", code_classes, re.I)
+                sd["code_language"] = lang_m.group(1) if lang_m else "code"
+                if sd["slide_type"] == "bullets" and not sd.get("table_data"):
+                    sd["slide_type"] = "code"
+
         classes = " ".join(el.get("class", []))
         if re.search(r"title|cover|first|intro", classes, re.I) or sd["is_title_slide"]:
             sd["slide_type"] = "title"
@@ -136,7 +148,7 @@ def parse_html_to_slides(html: str) -> List[Dict[str, Any]]:
     slides = []
     for el in slide_candidates:
         d = _extract_slide(el)
-        if d.get("title") or d.get("bullets") or d.get("table_data"):
+        if d.get("title") or d.get("bullets") or d.get("table_data") or d.get("code_snippet"):
             slides.append(d)
     if not slides:
         slides = [_extract_slide(soup.body or soup)]

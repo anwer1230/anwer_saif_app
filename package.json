@@ -11,5 +11,9 @@
   },
   "dependencies": {
     "firebase": "^12.19.0"
+  },
+  "devDependencies": {
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
+    "eslint": "^10.17.0"
   }
 }

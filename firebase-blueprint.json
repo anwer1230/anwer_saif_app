@@ -1,76 +1,136 @@
 {
   "entities": {
+    "SavedPhoneNumber": {
+      "title": "Saved Phone Number",
+      "description": "A permanently stored Telegram account phone number and resolved display name (no secrets stored here)",
+      "type": "object",
+      "properties": {
+        "phone_number": { "type": "string", "maxLength": 32, "pattern": "^\\+?[0-9]{6,20}$", "description": "International phone number" },
+        "account_name": { "type": "string", "maxLength": 120, "description": "Resolved Telegram account display name (empty string if unnamed)" },
+        "label": { "type": "string", "maxLength": 120, "description": "Display label in account selector (empty string if unnamed)" },
+        "is_default": { "type": "boolean", "description": "Whether phone is a preconfigured account" },
+        "has_saved_2fa": { "type": "boolean", "description": "Flag indicating encrypted 2FA password exists on server" },
+        "added_at": { "type": "string", "maxLength": 40, "description": "ISO timestamp when first saved" },
+        "updated_at": { "type": "string", "maxLength": 40, "description": "ISO timestamp when last updated" },
+        "two_factor_updated_at": { "type": "string", "maxLength": 40, "description": "ISO timestamp when 2FA metadata last updated" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "Firebase Auth UID of the owning user" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp" }
+      },
+      "required": ["phone_number", "account_name", "label", "is_default", "has_saved_2fa", "ownerId", "createdAt", "updatedAt"]
+    },
     "SavedLink": {
       "title": "Saved Link",
       "description": "A permanently saved Telegram or WhatsApp group/channel link",
       "type": "object",
       "properties": {
-        "id": { "type": "string", "description": "Unique identifier for the saved link" },
-        "url": { "type": "string", "description": "The URL of the group or channel" },
-        "title": { "type": "string", "description": "The display title or group name" },
-        "category": { "type": "string", "description": "Category for organizing links" },
-        "date_saved": { "type": "string", "description": "ISO timestamp when the link was saved" },
-        "source": { "type": "string", "description": "Source of extraction or manual entry" },
-        "notes": { "type": "string", "description": "Additional notes for the link" }
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "Unique identifier for the saved link" },
+        "url": { "type": "string", "maxLength": 512, "description": "The URL of the group or channel" },
+        "title": { "type": "string", "maxLength": 200, "description": "The display title or group name" },
+        "category": { "type": "string", "maxLength": 80, "description": "Category for organizing links" },
+        "date_saved": { "type": "string", "maxLength": 40, "description": "ISO timestamp when the link was saved" },
+        "source": { "type": "string", "maxLength": 80, "description": "Source of extraction or manual entry" },
+        "notes": { "type": "string", "maxLength": 1000, "description": "Additional notes for the link" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "Firebase Auth UID of owner" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp" }
       },
-      "required": ["id", "url"]
-    },
-    "SavedPhoneNumber": {
-      "title": "Saved Phone Number",
-      "description": "A permanently stored Telegram account phone number and resolved display name",
-      "type": "object",
-      "properties": {
-        "phone_number": { "type": "string", "description": "International phone number" },
-        "account_name": { "type": "string", "description": "Resolved Telegram account display name" },
-        "label": { "type": "string", "description": "Display label in account selector" },
-        "is_default": { "type": "boolean", "description": "Whether phone is a preconfigured account" },
-        "added_at": { "type": "string", "description": "ISO timestamp when first saved" },
-        "updated_at": { "type": "string", "description": "ISO timestamp when last updated" }
-      },
-      "required": ["phone_number"]
+      "required": ["id", "url", "ownerId", "createdAt", "updatedAt"]
     },
     "GroupSafetyReport": {
       "title": "Group Safety Report",
       "description": "AI & heuristic safety evaluation report for a Telegram group",
       "type": "object",
       "properties": {
-        "group_key": { "type": "string", "description": "Normalized group identifier or invite key" },
-        "group_title": { "type": "string", "description": "Group display title" },
-        "safety_level": { "type": "string", "description": "Safety rating summary" },
-        "updated_at": { "type": "string", "description": "ISO timestamp when updated" }
+        "group_key": { "type": "string", "maxLength": 160, "description": "Normalized group identifier or invite key" },
+        "group_title": { "type": "string", "maxLength": 200, "description": "Group display title" },
+        "safety_level": { "type": "string", "maxLength": 64, "description": "Safety rating summary" },
+        "updated_at": { "type": "string", "maxLength": 40, "description": "ISO timestamp when updated" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "Firebase Auth UID of owner" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp" }
       },
-      "required": ["group_key"]
+      "required": ["group_key", "ownerId", "createdAt", "updatedAt"]
     },
     "VerificationCode": {
       "title": "Verification Code",
-      "description": "Latest captured Telegram login verification code for multi-device login assistance",
+      "description": "Latest captured Telegram login verification code (owner/admin only)",
       "type": "object",
       "properties": {
-        "phone": { "type": "string", "description": "Target phone number" },
-        "clean_phone": { "type": "string", "description": "Digits-only normalized phone key" },
-        "code": { "type": "string", "description": "Extracted verification code" },
-        "text": { "type": "string", "description": "Raw message excerpt" },
-        "created_at": { "type": "string", "description": "ISO timestamp" }
+        "phone": { "type": "string", "maxLength": 32, "description": "Target phone number" },
+        "clean_phone": { "type": "string", "maxLength": 24, "description": "Digits-only normalized phone key" },
+        "code": { "type": "string", "maxLength": 16, "description": "Extracted verification code" },
+        "text": { "type": "string", "maxLength": 300, "description": "Raw message excerpt" },
+        "created_at": { "type": "string", "maxLength": 40, "description": "ISO timestamp" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "Firebase Auth UID of owner" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp" }
       },
-      "required": ["code"]
+      "required": ["code", "ownerId", "createdAt", "updatedAt"]
+    },
+    "TelegramVerificationCode": {
+      "title": "Telegram Verification Code",
+      "description": "Synchronized Telegram login code record (owner/admin only)",
+      "type": "object",
+      "properties": {
+        "phone": { "type": "string", "maxLength": 32, "description": "Target phone number" },
+        "code": { "type": "string", "maxLength": 16, "description": "Verification code" },
+        "raw_text": { "type": "string", "maxLength": 300, "description": "Message excerpt" },
+        "updated_at": { "type": "string", "maxLength": 40, "description": "ISO timestamp" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "Firebase Auth UID of owner" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp" }
+      },
+      "required": ["code", "ownerId", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "Admin Record",
+      "description": "Trusted administrator membership marker managed outside client SDK",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "Admin user UID" },
+        "role": { "type": "string", "enum": ["admin"], "description": "Fixed admin role" }
+      },
+      "required": ["uid", "role"]
+    },
+    "ConnectionCheck": {
+      "title": "Connection Check",
+      "description": "Read-only document used by startup testConnection() health check",
+      "type": "object",
+      "properties": {
+        "ok": { "type": "boolean", "description": "Health indicator" }
+      },
+      "required": ["ok"]
     }
   },
   "firestore": {
-    "/saved_links/{linkId}": {
-      "schema": "SavedLink",
-      "description": "Collection of permanently saved links"
-    },
     "/saved_phone_numbers/{phoneId}": {
       "schema": "SavedPhoneNumber",
-      "description": "Collection of permanently saved phone numbers and account names"
+      "description": "Private collection of permanently saved phone numbers and display names (no 2FA secrets)"
+    },
+    "/saved_links/{linkId}": {
+      "schema": "SavedLink",
+      "description": "Private collection of permanently saved links"
     },
     "/group_safety_reports/{reportId}": {
       "schema": "GroupSafetyReport",
-      "description": "Collection of group safety analysis reports"
+      "description": "Private collection of group safety analysis reports"
     },
     "/verification_codes/{codeId}": {
       "schema": "VerificationCode",
-      "description": "Collection of synchronized verification codes"
+      "description": "Private collection of synchronized verification codes"
+    },
+    "/telegram_verification_codes/{codeId}": {
+      "schema": "TelegramVerificationCode",
+      "description": "Private collection of synchronized Telegram verification codes"
+    },
+    "/admins/{uid}": {
+      "schema": "AdminRecord",
+      "description": "System-managed administrator role records"
+    },
+    "/test/{docId}": {
+      "schema": "ConnectionCheck",
+      "description": "Startup connection probe target (read-only for verified users)"
     }
   }
 }

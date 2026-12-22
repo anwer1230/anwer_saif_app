@@ -1,29 +1,294 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Default deny all
+    // Global default-deny safety net
     match /{document=**} {
       allow read, write: if false;
     }
 
-    // Permanent Saved Links collection
-    match /saved_links/{linkId} {
-      allow read, write: if true;
+    // ---------- Reusable Security Primitives ----------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
-    // Permanent Saved Phone Numbers collection
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'anwerfoud80@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOwnerData(data) {
+      return isVerified() && data.ownerId == request.auth.uid;
+    }
+
+    // ---------- Entity Validation Blueprints (no existing()/diff() inside helpers) ----------
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidSavedPhoneNumber(data) {
+      return data.keys().hasAll([
+          'phone_number', 'account_name', 'label', 'is_default',
+          'has_saved_2fa', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'phone_number', 'account_name', 'label', 'is_default',
+          'has_saved_2fa', 'added_at', 'updated_at', 'two_factor_updated_at',
+          'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.phone_number is string
+        && data.phone_number.size() >= 6
+        && data.phone_number.size() <= 32
+        && data.phone_number.matches('^\\+?[0-9]{6,20}$')
+        && data.account_name is string
+        && data.account_name.size() <= 120
+        && data.label is string
+        && data.label.size() <= 120
+        && data.is_default is bool
+        && data.has_saved_2fa is bool
+        && isOptionalString(data, 'added_at', 40)
+        && isOptionalString(data, 'updated_at', 40)
+        && isOptionalString(data, 'two_factor_updated_at', 40)
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSavedLink(data) {
+      return data.keys().hasAll(['id', 'url', 'ownerId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'id', 'url', 'title', 'category', 'date_saved', 'source', 'notes',
+          'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string
+        && isValidId(data.id)
+        && data.url is string
+        && data.url.size() >= 1
+        && data.url.size() <= 512
+        && isOptionalString(data, 'title', 200)
+        && isOptionalString(data, 'category', 80)
+        && isOptionalString(data, 'date_saved', 40)
+        && isOptionalString(data, 'source', 80)
+        && isOptionalString(data, 'notes', 1000)
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGroupSafetyReport(data) {
+      return data.keys().hasAll(['group_key', 'ownerId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'group_key', 'group_title', 'safety_level', 'updated_at',
+          'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.group_key is string
+        && data.group_key.size() >= 1
+        && data.group_key.size() <= 160
+        && isOptionalString(data, 'group_title', 200)
+        && isOptionalString(data, 'safety_level', 64)
+        && isOptionalString(data, 'updated_at', 40)
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVerificationCode(data) {
+      return data.keys().hasAll(['code', 'ownerId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'phone', 'clean_phone', 'code', 'text', 'created_at',
+          'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && isOptionalString(data, 'phone', 32)
+        && isOptionalString(data, 'clean_phone', 24)
+        && data.code is string
+        && data.code.size() >= 1
+        && data.code.size() <= 16
+        && isOptionalString(data, 'text', 300)
+        && isOptionalString(data, 'created_at', 40)
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTelegramVerificationCode(data) {
+      return data.keys().hasAll(['code', 'ownerId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'phone', 'code', 'raw_text', 'updated_at',
+          'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && isOptionalString(data, 'phone', 32)
+        && data.code is string
+        && data.code.size() >= 1
+        && data.code.size() <= 16
+        && isOptionalString(data, 'raw_text', 300)
+        && isOptionalString(data, 'updated_at', 40)
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ---------- /saved_phone_numbers/{phoneId} ----------
+    // PII isolated to owner or verified admin. NO two_factor_secret allowed.
     match /saved_phone_numbers/{phoneId} {
-      allow read, write: if true;
+      allow get: if isValidId(phoneId) && (isAdmin() || isOwnerData(existing()));
+      allow list: if isAdmin() || (isVerified() && existing().ownerId == request.auth.uid);
+      allow create: if isVerified()
+        && isValidId(phoneId)
+        && isValidSavedPhoneNumber(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (isAdmin() || incoming().is_default == false);
+      allow update: if isVerified()
+        && isValidId(phoneId)
+        && isValidSavedPhoneNumber(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (isOwnerData(existing()) && incoming().diff(existing()).affectedKeys().hasOnly([
+            'account_name', 'label', 'has_saved_2fa', 'updated_at', 'two_factor_updated_at', 'updatedAt'
+          ]))
+        );
+      allow delete: if isValidId(phoneId) && (isAdmin() || isOwnerData(existing()));
     }
 
-    // Permanent Group Safety Reports collection
+    // ---------- /saved_links/{linkId} ----------
+    match /saved_links/{linkId} {
+      allow get: if isValidId(linkId) && (isAdmin() || isOwnerData(existing()));
+      allow list: if isAdmin() || (isVerified() && existing().ownerId == request.auth.uid);
+      allow create: if isVerified()
+        && isValidId(linkId)
+        && isValidSavedLink(incoming())
+        && incoming().id == linkId
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(linkId)
+        && isValidSavedLink(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (isOwnerData(existing()) && incoming().diff(existing()).affectedKeys().hasOnly([
+            'url', 'title', 'category', 'notes', 'source', 'updatedAt'
+          ]))
+        );
+      allow delete: if isValidId(linkId) && (isAdmin() || isOwnerData(existing()));
+    }
+
+    // ---------- /group_safety_reports/{reportId} ----------
     match /group_safety_reports/{reportId} {
-      allow read, write: if true;
+      allow get: if isValidId(reportId) && (isAdmin() || isOwnerData(existing()));
+      allow list: if isAdmin() || (isVerified() && existing().ownerId == request.auth.uid);
+      allow create: if isVerified()
+        && isValidId(reportId)
+        && isValidGroupSafetyReport(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(reportId)
+        && isValidGroupSafetyReport(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (isOwnerData(existing()) && incoming().diff(existing()).affectedKeys().hasOnly([
+            'group_title', 'safety_level', 'updated_at', 'updatedAt'
+          ]))
+        );
+      allow delete: if isValidId(reportId) && (isAdmin() || isOwnerData(existing()));
     }
 
-    // Permanent Verification Codes collection
+    // ---------- /verification_codes/{codeId} ----------
     match /verification_codes/{codeId} {
-      allow read, write: if true;
+      allow get: if isValidId(codeId) && (isAdmin() || isOwnerData(existing()));
+      allow list: if isAdmin() || (isVerified() && existing().ownerId == request.auth.uid);
+      allow create: if isVerified()
+        && isValidId(codeId)
+        && isValidVerificationCode(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(codeId)
+        && isValidVerificationCode(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (isOwnerData(existing()) && incoming().diff(existing()).affectedKeys().hasOnly([
+            'phone', 'clean_phone', 'code', 'text', 'updatedAt'
+          ]))
+        );
+      allow delete: if isValidId(codeId) && (isAdmin() || isOwnerData(existing()));
+    }
+
+    // ---------- /telegram_verification_codes/{codeId} ----------
+    match /telegram_verification_codes/{codeId} {
+      allow get: if isValidId(codeId) && (isAdmin() || isOwnerData(existing()));
+      allow list: if isAdmin() || (isVerified() && existing().ownerId == request.auth.uid);
+      allow create: if isVerified()
+        && isValidId(codeId)
+        && isValidTelegramVerificationCode(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(codeId)
+        && isValidTelegramVerificationCode(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (isOwnerData(existing()) && incoming().diff(existing()).affectedKeys().hasOnly([
+            'phone', 'code', 'raw_text', 'updated_at', 'updatedAt'
+          ]))
+        );
+      allow delete: if isValidId(codeId) && (isAdmin() || isOwnerData(existing()));
+    }
+
+    // ---------- /admins/{uid} ----------
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isVerified() && (request.auth.uid == uid || isAdmin());
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // ---------- /test/{docId} ----------
+    match /test/{docId} {
+      allow get: if isValidId(docId) && isVerified();
+      allow list, create, update, delete: if false;
     }
   }
 }

@@ -266,21 +266,21 @@
                 // 2. أمر بدء تسجيل الدخول بالاسم أو الرقم
                 // ----------------------------------------------------
                 if (text.includes('سجل') || text.includes('دخول') || text.includes('تسجيل الدخول')) {
-                    // فحص حساب لميس
-                    if (text.includes('لميس') || text.includes('حساب 1') || text.includes('الحساب الاول') || text.includes('الأول') || text.includes('الاول')) {
-                        await this.interactiveStartLogin('user_1', '+201120945094', 'حساب لميس');
+                    // فحص حساب lamis
+                    if (text.includes('لميس') || text.includes('lamis') || text.includes('حساب 1') || text.includes('الحساب الاول') || text.includes('الأول') || text.includes('الاول')) {
+                        await this.interactiveStartLogin('user_1', '+201120945094', 'lamis');
                         return;
                     }
 
-                    // فحص الحساب الثاني
-                    if (text.includes('الثاني') || text.includes('حساب 2')) {
-                        await this.interactiveStartLogin('user_2', '+201221349790', 'الحساب الثاني');
+                    // فحص حساب بيان احمد العنزي
+                    if (text.includes('الثاني') || text.includes('حساب 2') || text.includes('بيان')) {
+                        await this.interactiveStartLogin('user_2', '+201221349790', 'بيان احمد العنزي');
                         return;
                     }
 
-                    // فحص الحساب الثالث
-                    if (text.includes('الثالث') || text.includes('حساب 3')) {
-                        await this.interactiveStartLogin('user_3', '+201148863243', 'الحساب الثالث');
+                    // فحص حساب Amahmmed
+                    if (text.includes('الثالث') || text.includes('حساب 3') || text.includes('amahmmed')) {
+                        await this.interactiveStartLogin('user_3', '+201148863243', 'Amahmmed');
                         return;
                     }
 

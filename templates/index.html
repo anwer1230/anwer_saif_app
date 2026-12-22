@@ -987,26 +987,28 @@
             <div class="mb-3">
               <label class="form-label fw-bold small d-flex justify-content-between align-items-center">
                 <span><i class="fas fa-address-book text-primary me-1"></i> اختر رقماً من المحفوظة أو سجّل برقم آخر:</span>
-                <span class="badge bg-light text-primary border" style="font-size: 0.72rem;"><i class="fas fa-cloud me-1"></i>Firestore</span>
+                <span class="badge bg-light text-primary border saved-phones-cloud-badge" onclick="window.firebaseCloudSync?.handleCloudBadgeClick()" style="font-size: 0.72rem; cursor: pointer;" title="اضغط لتسجيل الدخول بحساب Google وتفعيل المزامنة السحابية الآمنة في Firestore"><i class="fas fa-cloud me-1"></i>مزامنة Firestore</span>
               </label>
               <select class="form-select shadow-sm" id="newAccountSavedPhonesDropdown" onchange="handleNewAccountSavedPhoneSelect(this)" style="border-radius: 10px; font-weight: 600; border-color: #0088cc;">
                 <option value="">-- اضغط لاختيار رقم أو تسجيل برقم آخر --</option>
                 {% if saved_phones %}
                   {% for sp in saved_phones %}
-                    {% set name_dsp = sp.account_name or sp.label or '' %}
-                    <option value="{{ sp.phone_number }}" data-name="{{ name_dsp }}" data-has-2fa="{{ '1' if sp.has_saved_2fa else '0' }}">{{ sp.phone_number }} ({% if name_dsp and name_dsp not in ['رقم أساسي', 'رقم محفوظ', 'حساب محفوظ', 'حساب معتمد', 'حساب تليجرام'] %}⭐ {{ name_dsp }}{% elif sp.is_default %}⭐ حساب معتمد{% else %}📱 محفوظ{% endif %}{% if sp.has_saved_2fa %} 🔐{% endif %})</option>
+                    {% set name_dsp = (sp.account_name or sp.label or '') | trim %}
+                    {% set is_real_name = name_dsp and name_dsp not in ['رقم أساسي', 'رقم محفوظ', 'حساب محفوظ', 'حساب معتمد', 'حساب تليجرام', 'الحساب الأول', 'الحساب الثاني', 'الحساب الثالث', 'الحساب الرابع', 'الحساب الخامس', 'الحساب السادس', 'الحساب السابع', 'الحساب الثامن', 'الحساب التاسع', 'الحساب العاشر'] %}
+                    <option value="{{ sp.phone_number }}" data-name="{{ name_dsp if is_real_name else '' }}" data-has-2fa="{{ '1' if sp.has_saved_2fa else '0' }}">{{ sp.phone_number }}{% if is_real_name %} (⭐ {{ name_dsp }}{% if sp.has_saved_2fa %} 🔐{% endif %}){% elif sp.has_saved_2fa %} (🔐){% endif %}</option>
                   {% endfor %}
                 {% else %}
-                  <option value="+201120945094" data-name="Lamis">+201120945094 (⭐ Lamis)</option>
-                  <option value="+573244867204" data-name="الحساب الأول">+573244867204 (⭐ الحساب الأول)</option>
-                  <option value="+201221349790" data-name="الحساب الثاني">+201221349790 (⭐ الحساب الثاني)</option>
-                  <option value="+201148863243" data-name="الحساب الثالث">+201148863243 (⭐ الحساب الثالث)</option>
-                  <option value="+213797500921" data-name="الحساب الرابع">+213797500921 (⭐ الحساب الرابع)</option>
-                  <option value="+201274386864" data-name="الحساب الخامس">+201274386864 (⭐ الحساب الخامس)</option>
-                  <option value="+966539709737" data-name="الحساب السادس">+966539709737 (⭐ الحساب السادس)</option>
-                  <option value="+201202083759" data-name="الحساب السابع">+201202083759 (⭐ الحساب السابع)</option>
-                  <option value="+966542630213" data-name="الحساب الثامن">+966542630213 (⭐ الحساب الثامن)</option>
-                  <option value="+8801350780283" data-name="الحساب التاسع">+8801350780283 (⭐ الحساب التاسع)</option>
+                  <option value="+201120945094" data-name="lamis" data-has-2fa="0">+201120945094 (⭐ lamis)</option>
+                  <option value="+573244867204" data-name="" data-has-2fa="0">+573244867204</option>
+                  <option value="+201221349790" data-name="بيان احمد العنزي" data-has-2fa="0">+201221349790 (⭐ بيان احمد العنزي)</option>
+                  <option value="+201148863243" data-name="Amahmmed" data-has-2fa="0">+201148863243 (⭐ Amahmmed)</option>
+                  <option value="+213797500921" data-name="منار العسيري" data-has-2fa="0">+213797500921 (⭐ منار العسيري)</option>
+                  <option value="+201274386864" data-name="امل" data-has-2fa="0">+201274386864 (⭐ امل)</option>
+                  <option value="+966539709737" data-name="Noor Alanzi" data-has-2fa="0">+966539709737 (⭐ Noor Alanzi)</option>
+                  <option value="+201202083759" data-name="Lamis M" data-has-2fa="0">+201202083759 (⭐ Lamis M)</option>
+                  <option value="+966542630213" data-name="ريم المومني" data-has-2fa="0">+966542630213 (⭐ ريم المومني)</option>
+                  <option value="+8801350780283" data-name="" data-has-2fa="0">+8801350780283</option>
+                  <option value="+8801351110560" data-name="نور العنزي" data-has-2fa="0">+8801351110560 (⭐ نور العنزي)</option>
                 {% endif %}
                 <option value="__custom__">➕ تسجيل برقم آخر...</option>
               </select>
@@ -1244,26 +1246,28 @@
                             <div class="mb-3">
                                 <label class="form-label d-flex justify-content-between align-items-center">
                                     <span class="fw-bold"><i class="fas fa-address-book text-primary me-1"></i> اختر رقماً من المحفوظة:</span>
-                                    <span class="badge bg-light text-primary border" style="font-size: 0.72rem;"><i class="fas fa-cloud me-1"></i>Firestore</span>
+                                    <span class="badge bg-light text-primary border saved-phones-cloud-badge" onclick="window.firebaseCloudSync?.handleCloudBadgeClick()" style="font-size: 0.72rem; cursor: pointer;" title="اضغط لتسجيل الدخول بحساب Google وتفعيل المزامنة السحابية الآمنة في Firestore"><i class="fas fa-cloud me-1"></i>مزامنة Firestore</span>
                                 </label>
                                 <select class="form-select shadow-sm" id="savedPhonesDropdown" onchange="handlePhoneDropdownSelect(this.value)" style="border-radius: 10px; font-weight: 600; border-color: #0088cc;">
                                     <option value="">-- اضغط لاختيار رقم أو تسجيل برقم آخر --</option>
                                     {% if saved_phones %}
                                         {% for sp in saved_phones %}
-                                            {% set name_dsp = sp.account_name or sp.label or '' %}
-                                            <option value="{{ sp.phone_number }}" data-name="{{ name_dsp }}" data-has-2fa="{{ '1' if sp.has_saved_2fa else '0' }}">{{ sp.phone_number }} ({% if name_dsp and name_dsp not in ['رقم أساسي', 'رقم محفوظ', 'حساب محفوظ', 'حساب معتمد', 'حساب تليجرام'] %}⭐ {{ name_dsp }}{% elif sp.is_default %}⭐ حساب معتمد{% else %}📱 محفوظ{% endif %}{% if sp.has_saved_2fa %} 🔐{% endif %})</option>
+                                            {% set name_dsp = (sp.account_name or sp.label or '') | trim %}
+                                            {% set is_real_name = name_dsp and name_dsp not in ['رقم أساسي', 'رقم محفوظ', 'حساب محفوظ', 'حساب معتمد', 'حساب تليجرام', 'الحساب الأول', 'الحساب الثاني', 'الحساب الثالث', 'الحساب الرابع', 'الحساب الخامس', 'الحساب السادس', 'الحساب السابع', 'الحساب الثامن', 'الحساب التاسع', 'الحساب العاشر'] %}
+                                            <option value="{{ sp.phone_number }}" data-name="{{ name_dsp if is_real_name else '' }}" data-has-2fa="{{ '1' if sp.has_saved_2fa else '0' }}">{{ sp.phone_number }}{% if is_real_name %} (⭐ {{ name_dsp }}{% if sp.has_saved_2fa %} 🔐{% endif %}){% elif sp.has_saved_2fa %} (🔐){% endif %}</option>
                                         {% endfor %}
                                     {% else %}
-                                        <option value="+201120945094">+201120945094 (⭐ Lamis)</option>
-                                        <option value="+573244867204">+573244867204 (⭐ الحساب الأول)</option>
-                                        <option value="+201221349790">+201221349790 (⭐ الحساب الثاني)</option>
-                                        <option value="+201148863243">+201148863243 (⭐ الحساب الثالث)</option>
-                                        <option value="+213797500921">+213797500921 (⭐ الحساب الرابع)</option>
-                                        <option value="+201274386864">+201274386864 (⭐ الحساب الخامس)</option>
-                                        <option value="+966539709737">+966539709737 (⭐ الحساب السادس)</option>
-                                        <option value="+201202083759">+201202083759 (⭐ الحساب السابع)</option>
-                                        <option value="+966542630213">+966542630213 (⭐ الحساب الثامن)</option>
-                                        <option value="+8801350780283">+8801350780283 (⭐ الحساب التاسع)</option>
+                                        <option value="+201120945094" data-name="lamis" data-has-2fa="0">+201120945094 (⭐ lamis)</option>
+                                        <option value="+573244867204" data-name="" data-has-2fa="0">+573244867204</option>
+                                        <option value="+201221349790" data-name="بيان احمد العنزي" data-has-2fa="0">+201221349790 (⭐ بيان احمد العنزي)</option>
+                                        <option value="+201148863243" data-name="Amahmmed" data-has-2fa="0">+201148863243 (⭐ Amahmmed)</option>
+                                        <option value="+213797500921" data-name="منار العسيري" data-has-2fa="0">+213797500921 (⭐ منار العسيري)</option>
+                                        <option value="+201274386864" data-name="امل" data-has-2fa="0">+201274386864 (⭐ امل)</option>
+                                        <option value="+966539709737" data-name="Noor Alanzi" data-has-2fa="0">+966539709737 (⭐ Noor Alanzi)</option>
+                                        <option value="+201202083759" data-name="Lamis M" data-has-2fa="0">+201202083759 (⭐ Lamis M)</option>
+                                        <option value="+966542630213" data-name="ريم المومني" data-has-2fa="0">+966542630213 (⭐ ريم المومني)</option>
+                                        <option value="+8801350780283" data-name="" data-has-2fa="0">+8801350780283</option>
+                                        <option value="+8801351110560" data-name="نور العنزي" data-has-2fa="0">+8801351110560 (⭐ نور العنزي)</option>
                                     {% endif %}
                                     <option value="__custom__">➕ تسجيل برقم آخر...</option>
                                 </select>
@@ -1557,6 +1561,14 @@
                                         <i class="fas fa-clipboard-check fa-lg"></i>
                                     </span>
                                     <span class="fw-bold small text-dark">بطاقة تنفيذ نشاط</span>
+                                </button>
+                            </div>
+                            <div class="col-6">
+                                <button type="button" onclick="openAchievementPortfolio()" class="btn bg-white w-100 h-100 p-3 rounded-3 shadow-sm border d-flex flex-column align-items-center justify-content-center text-center" style="border-color:#0f766e !important;">
+                                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle mb-2" style="width:44px;height:44px;background:rgba(15,118,110,0.14);color:#0f766e;">
+                                        <i class="fas fa-star fa-lg"></i>
+                                    </span>
+                                    <span class="fw-bold small text-dark">ملف الإنجاز</span>
                                 </button>
                             </div>
                         </div>
@@ -5420,6 +5432,19 @@
                   <span class="text-muted small">بطاقات تنفيذ برامج النشاط الطلابي الرسمية المعبأة وجاهزة للطباعة</span>
                 </button>
               </div>
+              <div class="col-12 col-md-6">
+                <button type="button" id="btnOpenAchievementPortfolio"
+                        onclick="openAchievementPortfolio()"
+                        class="btn bg-white w-100 h-100 p-4 rounded-3 shadow-sm border d-flex flex-column align-items-center justify-content-center text-center"
+                        style="border-color:#0f766e !important;transition:transform 0.2s ease;">
+                  <span class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                        style="width:56px;height:56px;background:rgba(15,118,110,0.14);color:#0f766e;">
+                    <i class="fas fa-star fa-2x"></i>
+                  </span>
+                  <span class="fw-bold fs-6 text-dark mb-1">ملف الإنجاز</span>
+                  <span class="text-muted small">ملف الإنجاز المهني المتكامل قابل للتعديل وإضافة الصور والشواهد وباركود QR وتصدير PDF والطباعة</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -5787,7 +5812,49 @@
         </div>
       </div>
     </div>
+    <div class="modal fade" id="achievementPortfolioModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content" style="display:flex;flex-direction:column;">
+          <div class="edu-unified-header" style="background:linear-gradient(135deg,#0f766e,#115e59);">
+            <div class="edu-uh-top">
+              <div class="edu-uh-title-wrap">
+                <h5 class="edu-uh-title"><i class="fas fa-star me-1"></i> ملف الإنجاز</h5>
+              </div>
+              <div class="edu-uh-win-controls">
+                <a href="/achievement_portfolio?standalone=1" target="_blank" rel="noopener noreferrer"
+                   onclick="return openEduStandalone('/achievement_portfolio', event)"
+                   class="edu-uh-standalone" title="فتح في تبويب مستقل">
+                  <i class="fas fa-external-link-alt"></i> تبويب مستقل
+                </a>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+              </div>
+            </div>
+          </div>
+          <div class="modal-body p-0 flex-grow-1" style="overflow:hidden;min-height:0;">
+            <iframe id="achievementPortfolioFrame" src="about:blank"
+              allow="fullscreen"
+              style="width:100%;height:100%;border:none;display:block;"
+              title="ملف الإنجاز المهني"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
     <script>
+      function openAchievementPortfolio() {
+        const eduEl = document.getElementById('eduServicesModal');
+        if (eduEl && window.bootstrap) {
+          const eduModal = bootstrap.Modal.getInstance(eduEl);
+          if (eduModal) eduModal.hide();
+        }
+        const frame = document.getElementById('achievementPortfolioFrame');
+        if (frame && (!frame.getAttribute('src') || frame.getAttribute('src') === 'about:blank')) {
+          frame.src = '/achievement_portfolio';
+        }
+        const achEl = document.getElementById('achievementPortfolioModal');
+        if (achEl && window.bootstrap) {
+          bootstrap.Modal.getOrCreateInstance(achEl).show();
+        }
+      }
       function openPerformancePortfolio() {
         const eduEl = document.getElementById('eduServicesModal');
         if (eduEl && window.bootstrap) {
@@ -10521,7 +10588,7 @@
             let phone = data.account_phone || data.phone || '';
 
             if ((phone && phone.includes('201120945094') && !accountName) || (!phone && uid === 'user_1' && !accountName)) {
-                accountName = 'Lamis';
+                accountName = 'lamis';
                 if (!phone) phone = '+201120945094';
             }
 
@@ -10984,7 +11051,12 @@
             const select1 = byId('savedPhonesDropdown');
             const select2 = byId('newAccountSavedPhonesDropdown');
             const list = Array.isArray(phones) ? phones : [];
-            const ignoredPlaceholders = new Set(['رقم أساسي', 'رقم محفوظ', 'حساب محفوظ', 'حساب معتمد', 'حساب تليجرام']);
+            const ignoredPlaceholders = new Set([
+                'رقم أساسي', 'رقم محفوظ', 'حساب محفوظ', 'حساب معتمد', 'حساب تليجرام',
+                'الحساب الأول', 'الحساب الثاني', 'الحساب الثالث', 'الحساب الرابع',
+                'الحساب الخامس', 'الحساب السادس', 'الحساب السابع', 'الحساب الثامن',
+                'الحساب التاسع', 'الحساب العاشر'
+            ]);
 
             const populateSelect = (selectElem) => {
                 if (!selectElem) return;
@@ -10995,18 +11067,15 @@
                     const opt = document.createElement('option');
                     opt.value = item.phone_number;
                     const nameDisplay = (item.account_name || item.label || '').trim();
-                    opt.setAttribute('data-name', nameDisplay);
+                    const isRealName = Boolean(nameDisplay && !ignoredPlaceholders.has(nameDisplay));
+                    opt.setAttribute('data-name', isRealName ? nameDisplay : '');
                     opt.setAttribute('data-has-2fa', item.has_saved_2fa ? '1' : '0');
-                    let badge = '';
-                    if (nameDisplay && !ignoredPlaceholders.has(nameDisplay)) {
-                        badge = `⭐ ${nameDisplay}`;
-                    } else if (item.is_default) {
-                        badge = '⭐ حساب معتمد';
-                    } else {
-                        badge = '📱 محفوظ';
-                    }
                     const tfaIcon = item.has_saved_2fa ? ' 🔐' : '';
-                    opt.textContent = `${item.phone_number} (${badge}${tfaIcon})`;
+                    if (isRealName) {
+                        opt.textContent = `${item.phone_number} (⭐ ${nameDisplay}${tfaIcon})`;
+                    } else {
+                        opt.textContent = item.has_saved_2fa ? `${item.phone_number} (🔐)` : `${item.phone_number}`;
+                    }
                     selectElem.appendChild(opt);
                 });
                 const customOpt = document.createElement('option');
@@ -11022,7 +11091,12 @@
 
         window.loadSavedPhones = async function() {
             try {
-                const res = await fetch('/api/saved_phone_numbers', { cache: 'no-store', credentials: 'same-origin' });
+                let headers = {};
+                if (window.firebaseCloudSync && window.firebaseCloudSync.isConnected && window.firebaseCloudSync.isConnected()) {
+                    const tok = await window.firebaseCloudSync.getIdToken();
+                    if (tok) headers['Authorization'] = `Bearer ${tok}`;
+                }
+                const res = await fetch('/api/saved_phone_numbers', { cache: 'no-store', credentials: 'same-origin', headers });
                 const data = await res.json();
                 if (!data.success) return;
                 window.renderSavedPhones(data.phones || []);
@@ -18215,5 +18289,6 @@ window.addEventListener('drop', (e) => {
 });
 </script>
 <script src="/static/js/voice_commander.js?v=v3_turbo"></script>
+<script type="module" src="/static/js/firebase_client.js?v=1"></script>
 </body>
 </html>

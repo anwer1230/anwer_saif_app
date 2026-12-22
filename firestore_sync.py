@@ -183,7 +183,15 @@ def _doc_to_dict(doc_obj):
     return out
 
 
-def _firestore_rest_list(collection_name, timeout=3.0):
+def _fs_headers(bearer_token=None):
+    hdrs = {"Content-Type": "application/json"}
+    tok = (bearer_token or "").strip()
+    if tok:
+        hdrs["Authorization"] = f"Bearer {tok}"
+    return hdrs
+
+
+def _firestore_rest_list(collection_name, timeout=3.0, bearer_token=None):
     """جلب كافة وثائق مجموعة من Firestore REST API مع التصفح السريع."""
     if not requests:
         return None, "requests module unavailable"
@@ -200,7 +208,7 @@ def _firestore_rest_list(collection_name, timeout=3.0):
                 params["key"] = api_key
             if page_token:
                 params["pageToken"] = page_token
-            resp = requests.get(f"{base_url}/{collection_name}", params=params, timeout=timeout)
+            resp = requests.get(f"{base_url}/{collection_name}", params=params, headers=_fs_headers(bearer_token), timeout=timeout)
             if resp.status_code != 200:
                 err_msg = f"HTTP {resp.status_code}"
                 try:
@@ -224,7 +232,7 @@ def _firestore_rest_list(collection_name, timeout=3.0):
         return None, str(exc)
 
 
-def _firestore_rest_get(collection_name, doc_id, timeout=2.5):
+def _firestore_rest_get(collection_name, doc_id, timeout=2.5, bearer_token=None):
     if not requests or not doc_id:
         return None, "unavailable"
     base_url, api_key = _get_firestore_base_url()
@@ -232,7 +240,7 @@ def _firestore_rest_get(collection_name, doc_id, timeout=2.5):
         return None, "missing firebase projectId"
     try:
         params = {"key": api_key} if api_key else {}
-        resp = requests.get(f"{base_url}/{collection_name}/{doc_id}", params=params, timeout=timeout)
+        resp = requests.get(f"{base_url}/{collection_name}/{doc_id}", params=params, headers=_fs_headers(bearer_token), timeout=timeout)
         if resp.status_code == 200:
             return _doc_to_dict(resp.json()), None
         if resp.status_code == 404:
@@ -242,7 +250,7 @@ def _firestore_rest_get(collection_name, doc_id, timeout=2.5):
         return None, str(exc)
 
 
-def _firestore_rest_patch(collection_name, doc_id, data_dict, timeout=3.0):
+def _firestore_rest_patch(collection_name, doc_id, data_dict, timeout=3.0, bearer_token=None):
     if not requests or not doc_id or not isinstance(data_dict, dict):
         return False, "invalid args"
     base_url, api_key = _get_firestore_base_url()
@@ -251,7 +259,7 @@ def _firestore_rest_patch(collection_name, doc_id, data_dict, timeout=3.0):
     try:
         params = {"key": api_key} if api_key else {}
         body = {"fields": {str(k): _py_val_to_fs(v) for k, v in data_dict.items()}}
-        resp = requests.patch(f"{base_url}/{collection_name}/{doc_id}", params=params, json=body, timeout=timeout)
+        resp = requests.patch(f"{base_url}/{collection_name}/{doc_id}", params=params, headers=_fs_headers(bearer_token), json=body, timeout=timeout)
         if resp.status_code in (200, 201):
             return True, None
         err_msg = f"HTTP {resp.status_code}"
@@ -265,7 +273,7 @@ def _firestore_rest_patch(collection_name, doc_id, data_dict, timeout=3.0):
         return False, str(exc)
 
 
-def _firestore_rest_delete(collection_name, doc_id, timeout=3.0):
+def _firestore_rest_delete(collection_name, doc_id, timeout=3.0, bearer_token=None):
     if not requests or not doc_id:
         return False, "invalid args"
     base_url, api_key = _get_firestore_base_url()
@@ -273,7 +281,7 @@ def _firestore_rest_delete(collection_name, doc_id, timeout=3.0):
         return False, "missing firebase projectId"
     try:
         params = {"key": api_key} if api_key else {}
-        resp = requests.delete(f"{base_url}/{collection_name}/{doc_id}", params=params, timeout=timeout)
+        resp = requests.delete(f"{base_url}/{collection_name}/{doc_id}", params=params, headers=_fs_headers(bearer_token), timeout=timeout)
         if resp.status_code in (200, 204, 404):
             return True, None
         return False, f"HTTP {resp.status_code}"
@@ -300,16 +308,17 @@ def _run_node_bridge(args, timeout=8):
 # 📱 أرقام الهواتف (Phone Numbers) + 🔐 التحقق الثنائي الدائم (2FA)
 # ==========================================
 DEFAULT_PHONE_NUMBERS = [
-    {"phone_number": "+201120945094", "is_default": True, "label": "Lamis", "account_name": "Lamis"},
-    {"phone_number": "+573244867204", "is_default": True, "label": "الحساب الأول", "account_name": "الحساب الأول"},
-    {"phone_number": "+201221349790", "is_default": True, "label": "الحساب الثاني", "account_name": "الحساب الثاني"},
-    {"phone_number": "+201148863243", "is_default": True, "label": "الحساب الثالث", "account_name": "الحساب الثالث"},
-    {"phone_number": "+213797500921", "is_default": True, "label": "الحساب الرابع", "account_name": "الحساب الرابع"},
-    {"phone_number": "+201274386864", "is_default": True, "label": "الحساب الخامس", "account_name": "الحساب الخامس"},
-    {"phone_number": "+966539709737", "is_default": True, "label": "الحساب السادس", "account_name": "الحساب السادس"},
-    {"phone_number": "+201202083759", "is_default": True, "label": "الحساب السابع", "account_name": "الحساب السابع"},
-    {"phone_number": "+966542630213", "is_default": True, "label": "الحساب الثامن", "account_name": "الحساب الثامن"},
-    {"phone_number": "+8801350780283", "is_default": True, "label": "الحساب التاسع", "account_name": "الحساب التاسع"},
+    {"phone_number": "+201120945094", "is_default": True, "label": "lamis", "account_name": "lamis"},
+    {"phone_number": "+573244867204", "is_default": True, "label": "", "account_name": ""},
+    {"phone_number": "+201221349790", "is_default": True, "label": "بيان احمد العنزي", "account_name": "بيان احمد العنزي"},
+    {"phone_number": "+201148863243", "is_default": True, "label": "Amahmmed", "account_name": "Amahmmed"},
+    {"phone_number": "+213797500921", "is_default": True, "label": "منار العسيري", "account_name": "منار العسيري"},
+    {"phone_number": "+201274386864", "is_default": True, "label": "امل", "account_name": "امل"},
+    {"phone_number": "+966539709737", "is_default": True, "label": "Noor Alanzi", "account_name": "Noor Alanzi"},
+    {"phone_number": "+201202083759", "is_default": True, "label": "Lamis M", "account_name": "Lamis M"},
+    {"phone_number": "+966542630213", "is_default": True, "label": "ريم المومني", "account_name": "ريم المومني"},
+    {"phone_number": "+8801350780283", "is_default": True, "label": "", "account_name": ""},
+    {"phone_number": "+8801351110560", "is_default": True, "label": "نور العنزي", "account_name": "نور العنزي"},
 ]
 
 _PLACEHOLDER_PHONE_NAMES = {
@@ -321,6 +330,7 @@ _PLACEHOLDER_PHONE_NAMES = {
 
 TWO_FACTOR_SECRETS_FILE = os.path.join(DATA_DIR, 'two_factor_secrets.json')
 _TWO_FACTOR_LOCK = threading.Lock()
+_EPHEMERAL_FERNET_KEY = None
 
 _PHONES_MEM_CACHE = {
     "phones": None,
@@ -328,6 +338,17 @@ _PHONES_MEM_CACHE = {
     "ttl": 20.0,
     "last_probe_ts": 0.0,
 }
+
+_PHONES_SYNC_STATUS = {
+    "firestore_live": False,
+    "firestore_error": None,
+    "pg_live": False,
+    "last_check_ts": 0.0,
+}
+
+
+def get_phones_sync_status():
+    return dict(_PHONES_SYNC_STATUS)
 
 
 def _clean_phone_digits(p):
@@ -342,21 +363,72 @@ def _normalize_phone_display(p):
     return raw if raw.startswith('+') else f"+{digits}"
 
 
-def _encode_2fa_secret(password):
+def _parse_iso_ts(val):
+    """تحويل أي صيغة توقيت ISO-8601 إلى طابع زمني UTC رقمي لمقارنة دقيقة بين المصادر."""
+    from datetime import datetime, timezone
+    s = str(val or '').strip()
+    if not s:
+        return 0.0
+    try:
+        if s.endswith('Z'):
+            s = s[:-1] + '+00:00'
+        dt = datetime.fromisoformat(s)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.timestamp()
+    except Exception:
+        return 0.0
+
+
+def _get_fernet_cipher():
+    """إنشاء مشفّر Fernet معتمد من متغير البيئة TWO_FACTOR_ENC_KEY بدون أي مفاتيح ثابتة في الكود."""
+    global _EPHEMERAL_FERNET_KEY
     import base64
-    raw = str(password or '').strip()
+    from cryptography.fernet import Fernet
+    raw_key = (os.environ.get("TWO_FACTOR_ENC_KEY") or "").strip()
+    if raw_key:
+        try:
+            key_bytes = raw_key.encode('ascii')
+            return Fernet(key_bytes)
+        except Exception:
+            derived = base64.urlsafe_b64encode(hashlib.sha256(raw_key.encode('utf-8')).digest())
+            return Fernet(derived)
+    fallback_secret = (os.environ.get("SESSION_SECRET") or "").strip()
+    if fallback_secret:
+        logger.warning("TWO_FACTOR_ENC_KEY غير مضبوط؛ يتم اشتقاق مفتاح التشفير مؤقتاً من متغير البيئة SESSION_SECRET.")
+        derived = base64.urlsafe_b64encode(hashlib.sha256(f"2fa::{fallback_secret}".encode('utf-8')).digest())
+        return Fernet(derived)
+    if _EPHEMERAL_FERNET_KEY is None:
+        logger.warning("TWO_FACTOR_ENC_KEY غير مضبوط؛ سيتم استخدام مفتاح ذاكري مؤقت (اضبطه في متغيرات البيئة لثبات التشفير).")
+        _EPHEMERAL_FERNET_KEY = Fernet.generate_key()
+    return Fernet(_EPHEMERAL_FERNET_KEY)
+
+
+def _encode_2fa_secret(password):
+    """تشفير كلمة مرور التحقق الثنائي بتشفير Fernet الموثّق مع الحفاظ الكامل على المسافات."""
+    raw = "" if password is None else str(password)
     if not raw:
         return ""
-    if raw.startswith('b64:'):
+    if raw.startswith('enc:'):
         return raw
-    return 'b64:' + base64.b64encode(raw.encode('utf-8')).decode('ascii')
+    cipher = _get_fernet_cipher()
+    token = cipher.encrypt(raw.encode('utf-8')).decode('ascii')
+    return 'enc:' + token
 
 
 def _decode_2fa_secret(encoded):
+    """فك تشفير كلمة مرور التحقق الثنائي (يدعم enc: المشفّر و b64: القديم للترحيل فقط)."""
     import base64
-    raw = str(encoded or '').strip()
+    raw = "" if encoded is None else str(encoded)
     if not raw:
         return ""
+    if raw.startswith('enc:'):
+        try:
+            cipher = _get_fernet_cipher()
+            return cipher.decrypt(raw[4:].encode('ascii')).decode('utf-8')
+        except Exception as exc:
+            logger.error(f"فشل فك تشفير رمز 2FA (تأكد من ثبات TWO_FACTOR_ENC_KEY): {exc}")
+            return ""
     if raw.startswith('b64:'):
         try:
             return base64.b64decode(raw[4:].encode('ascii')).decode('utf-8')
@@ -443,7 +515,11 @@ def _merge_phone_lists(*sources):
 
             existing = merged_by_digits.get(digits)
             if not existing:
-                best_name = cand_name or (defaults_map[digits]['account_name'] if digits in defaults_map else f"حساب {raw_phone}")
+                if digits in defaults_map:
+                    default_name = defaults_map[digits]['account_name']
+                    best_name = cand_name if (cand_name and not _is_placeholder_phone_name(cand_name)) else default_name
+                else:
+                    best_name = cand_name if (cand_name and not _is_placeholder_phone_name(cand_name)) else ""
                 merged_by_digits[digits] = {
                     "phone_number": raw_phone,
                     "is_default": cand_default,
@@ -463,25 +539,29 @@ def _merge_phone_lists(*sources):
                 ex_is_placeholder = _is_placeholder_phone_name(ex_name)
                 cand_is_placeholder = _is_placeholder_phone_name(cand_name)
 
-                # الاسم الفعلي دائماً يهزم الاسم الأولي؛ وعند وجود اسمين فعليين نختار الأحدث زمنياً
+                ex_ts = _parse_iso_ts(existing.get("updated_at"))
+                cand_ts = _parse_iso_ts(cand_updated)
+
+                # الاسم الفعلي دائماً يهزم الاسم الأولي أو الفارغ؛ وعند وجود اسمين فعليين نختار الأحدث زمنياً بدقة UTC
                 should_take_cand = False
                 if cand_name and not cand_is_placeholder:
                     if ex_is_placeholder or not ex_name:
                         should_take_cand = True
-                    elif cand_updated and (not existing.get("updated_at") or cand_updated >= existing["updated_at"]):
+                    elif cand_ts > 0 and (ex_ts == 0 or cand_ts >= ex_ts):
                         should_take_cand = True
                 if should_take_cand:
                     existing["label"] = cand_name
                     existing["account_name"] = cand_name
                     if cand_updated:
                         existing["updated_at"] = cand_updated
-                if cand_added and (not existing.get("added_at") or cand_added < existing["added_at"]):
+                if cand_added and (not existing.get("added_at") or _parse_iso_ts(cand_added) < _parse_iso_ts(existing["added_at"])):
                     existing["added_at"] = cand_added
 
                 if cand_secret:
                     ex_secret = existing.get("two_factor_secret") or ""
-                    ex_2fa_ts = existing.get("two_factor_updated_at") or ""
-                    if not ex_secret or (cand_2fa_ts and (not ex_2fa_ts or cand_2fa_ts >= ex_2fa_ts)):
+                    ex_2fa_ts = _parse_iso_ts(existing.get("two_factor_updated_at"))
+                    cand_2fa_epoch = _parse_iso_ts(cand_2fa_ts)
+                    if not ex_secret or (cand_2fa_epoch > 0 and (ex_2fa_ts == 0 or cand_2fa_epoch >= ex_2fa_ts)):
                         existing["two_factor_secret"] = cand_secret
                         existing["two_factor_updated_at"] = cand_2fa_ts
                 if cand_has_2fa:
@@ -544,8 +624,8 @@ def _merge_phone_lists(*sources):
     return [x[1] for x in defaults_out] + custom_out
 
 
-def _bg_sync_phones_remote(phones_snapshot, target_entry=None, target_digits=None):
-    """مزامنة الأرقام والأسماء الفعلية (وأسرار 2FA إلى PG/Firestore فقط) في الخلفية."""
+def _bg_sync_phones_remote(phones_snapshot, target_entry=None, target_digits=None, bearer_token=None):
+    """مزامنة الأرقام والأسماء الفعلية (وأسرار 2FA إلى PG فقط) في الخلفية."""
     try:
         import db as _pg_db
         if _pg_db.is_enabled():
@@ -556,12 +636,15 @@ def _bg_sync_phones_remote(phones_snapshot, target_entry=None, target_digits=Non
     except Exception as _pge:
         logger.debug(f"PG saved_phones sync notice: {_pge}")
 
-    if target_digits and target_entry:
-        ok, _ = _firestore_rest_patch('saved_phone_numbers', target_digits, target_entry, timeout=3.0)
-        if not ok and NODE_FIREBASE_INSTALLED:
-            if target_entry.get('two_factor_secret'):
-                _run_node_bridge(['save_2fa_password', target_entry['phone_number'], target_entry['two_factor_secret']], timeout=8)
-            _run_node_bridge(['update_phone_name', target_entry['phone_number'], target_entry['account_name']], timeout=8)
+    if target_digits and target_entry and bearer_token:
+        # لا نرسل أسرار التحقق الثنائي إلى Firestore مطلقاً — نحفظ الأرقام والأسماء وراية has_saved_2fa فقط
+        safe_remote_entry = _strip_phone_secrets([dict(target_entry)], keep_secret=False)[0]
+        ok, fs_err = _firestore_rest_patch('saved_phone_numbers', target_digits, safe_remote_entry, timeout=3.0, bearer_token=bearer_token)
+        _PHONES_SYNC_STATUS["firestore_live"] = bool(ok)
+        _PHONES_SYNC_STATUS["firestore_error"] = None if ok else fs_err
+        _PHONES_SYNC_STATUS["last_check_ts"] = time.time()
+        if not ok and fs_err:
+            logger.warning(f"Firestore sync skipped for {target_digits}: {fs_err}")
 
     # نسخ احتياطي في GitHub بدون أسرار 2FA (نحافظ فقط على الأسماء والأرقام وhas_saved_2fa)
     try:
@@ -622,10 +705,10 @@ def invalidate_phones_cache():
     _PHONES_MEM_CACHE["ts"] = 0.0
 
 
-def get_saved_phone_numbers(force_refresh=False, include_secrets=False):
+def get_saved_phone_numbers(force_refresh=False, include_secrets=False, bearer_token=None):
     """استرجاع كافة الأرقام المحفوظة بأسمائها الفعلية الدائمة عبر الدمج الآمن (PG + المحلي + Firestore)"""
     now = time.time()
-    if not include_secrets and not force_refresh and _PHONES_MEM_CACHE["phones"] is not None and (now - _PHONES_MEM_CACHE["ts"]) < _PHONES_MEM_CACHE["ttl"]:
+    if not bearer_token and not include_secrets and not force_refresh and _PHONES_MEM_CACHE["phones"] is not None and (now - _PHONES_MEM_CACHE["ts"]) < _PHONES_MEM_CACHE["ttl"]:
         return [dict(x) for x in _PHONES_MEM_CACHE["phones"]]
 
     with _PHONES_CACHE_LOCK:
@@ -634,21 +717,28 @@ def get_saved_phone_numbers(force_refresh=False, include_secrets=False):
     pg_phones = None
     try:
         import db as _pg_db
+        _PHONES_SYNC_STATUS["pg_live"] = bool(_pg_db.is_enabled())
         if _pg_db.is_enabled():
             pg_phones = _pg_db.get_saved_phone_numbers()
     except Exception as _pge:
+        _PHONES_SYNC_STATUS["pg_live"] = False
         logger.debug(f"PG get_saved_phone_numbers notice: {_pge}")
 
     cloud_phones = None
-    if force_refresh or (now - _PHONES_MEM_CACHE["last_probe_ts"]) >= 25.0:
+    if bearer_token and (force_refresh or (now - _PHONES_MEM_CACHE["last_probe_ts"]) >= 15.0):
         _PHONES_MEM_CACHE["last_probe_ts"] = now
-        docs, _ = _firestore_rest_list('saved_phone_numbers', timeout=2.0)
+        docs, fs_err = _firestore_rest_list('saved_phone_numbers', timeout=2.5, bearer_token=bearer_token)
+        _PHONES_SYNC_STATUS["firestore_live"] = (fs_err is None)
+        _PHONES_SYNC_STATUS["firestore_error"] = fs_err
+        _PHONES_SYNC_STATUS["last_check_ts"] = now
         if docs:
             cloud_phones = docs
-        elif NODE_FIREBASE_INSTALLED:
-            res = _run_node_bridge(['get_phones'], timeout=5)
-            if res and res.get('success') and res.get('phones'):
-                cloud_phones = res.get('phones')
+        elif fs_err:
+            logger.debug(f"Firestore list saved_phone_numbers unavailable: {fs_err}")
+    elif not bearer_token and (now - _PHONES_MEM_CACHE["last_probe_ts"]) >= 25.0:
+        _PHONES_MEM_CACHE["last_probe_ts"] = now
+        _PHONES_SYNC_STATUS["firestore_error"] = "AUTH_REQUIRED"
+        _PHONES_SYNC_STATUS["last_check_ts"] = now
 
     # دمج آمن: المحلي وPostgreSQL وFirestore والافتراضي — بدون أي تراجع للاسم الأولي أبداً
     merged_full = _merge_phone_lists(cached or [], pg_phones or [], cloud_phones or [], DEFAULT_PHONE_NUMBERS)
@@ -852,19 +942,19 @@ def save_phone_number(phone, label='حساب محفوظ'):
 
 def save_phone_2fa_password(phone, password):
     """
-    حفظ رمز التحقق الثنائي (2FA) للرقم بشكل دائم وأبدي في:
-    الكاش المحلي المحمي + PostgreSQL + Firestore
+    حفظ رمز التحقق الثنائي (2FA) للرقم بشكل مشفّر ودائم في:
+    الكاش المحلي المشفّر + PostgreSQL (بدون إرسال السر إلى Firestore العام أو GitHub)
     لاستيراده وإدخاله آلياً في كل تسجيل دخول مستقبلي.
     """
-    clean_pw = str(password or '').strip()
-    if not phone or not clean_pw:
+    raw_pw = "" if password is None else str(password)
+    if not phone or not raw_pw:
         return False
     clean_phone = _normalize_phone_display(phone)
     target_digits = _clean_phone_digits(clean_phone)
     if not target_digits:
         return False
 
-    encoded = _encode_2fa_secret(clean_pw)
+    encoded = _encode_2fa_secret(raw_pw)
     now_iso = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
 
     # 1. حفظ فوري في ملف الأسرار المحلي
@@ -930,16 +1020,19 @@ def save_phone_2fa_password(phone, password):
     except Exception as _pge:
         logger.debug(f"PG save_phone_2fa_password notice: {_pge}")
 
-    # 4. حفظ فوري في Firestore + مزامنة خلفية
+    # 4. تحديث راية has_saved_2fa فقط في Firestore (بدون رفع السر مطلقاً) + مزامنة خلفية
     try:
-        ok, _ = _firestore_rest_patch('saved_phone_numbers', target_digits, dict(saved_entry), timeout=3.0)
-        if not ok and NODE_FIREBASE_INSTALLED:
-            _SYNC_EXECUTOR.submit(_run_node_bridge, ['save_2fa_password', clean_phone, encoded], 8)
+        if saved_entry:
+            safe_remote = _strip_phone_secrets([dict(saved_entry)], keep_secret=False)[0]
+            ok, fs_err = _firestore_rest_patch('saved_phone_numbers', target_digits, safe_remote, timeout=3.0)
+            _PHONES_SYNC_STATUS["firestore_live"] = bool(ok)
+            _PHONES_SYNC_STATUS["firestore_error"] = None if ok else fs_err
+            _PHONES_SYNC_STATUS["last_check_ts"] = time.time()
     except Exception as _fe:
-        logger.debug(f"Firestore save_phone_2fa_password notice: {_fe}")
+        logger.debug(f"Firestore save_phone_2fa metadata notice: {_fe}")
 
     _SYNC_EXECUTOR.submit(_bg_sync_phones_remote, phones_snapshot_full, None, None)
-    logger.info(f"🔐 تم حفظ رمز التحقق الثنائي للرقم {clean_phone} بشكل دائم")
+    logger.info(f"🔐 تم حفظ رمز التحقق الثنائي للرقم {clean_phone} بشكل مشفّر ودائم")
     return True
 
 

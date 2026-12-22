@@ -5636,10 +5636,10 @@ class TelegramManager:
                     firestore_sync.save_phone_number(account_phone)
                     if account_name and not firestore_sync._is_placeholder_phone_name(account_name):
                         firestore_sync.update_phone_account_name(account_phone, account_name)
-                    if password:
+                    if password and not result.get("two_factor_saved"):
                         firestore_sync.save_phone_2fa_password(account_phone, password)
                     socketio.emit('saved_phones_updated', {'phones': firestore_sync.get_saved_phone_numbers()})
-                    socketio.emit('log_update', {"message": "🔐 تم حفظ رمز التحقق الثنائي لهذا الرقم بشكل دائم للاستيراد التلقائي لاحقاً"}, to=user_id)
+                    socketio.emit('log_update', {"message": "🔐 تم حفظ رمز التحقق الثنائي لهذا الرقم بشكل مشفّر ودائم للاستيراد التلقائي لاحقاً"}, to=user_id)
             except Exception as _sync_err:
                 logger.debug(f"Sync phone name/2FA error in verify_password: {_sync_err}")
 
@@ -8125,8 +8125,8 @@ def index():
             aphone = u_mem.get('account_phone') or st.get('account_phone') or st.get('phone') or udata.get('phone')
             aavatar = u_mem.get('account_avatar')
 
-        if (aphone and '201120945094' in str(aphone)) or (uid == 'user_1' and not aphone):
-            aname = 'Lamis'
+        if (not aname) and ((aphone and '201120945094' in str(aphone)) or (uid == 'user_1' and not aphone)):
+            aname = 'lamis'
             if not aphone:
                 aphone = '+201120945094'
 
@@ -8747,7 +8747,7 @@ def api_save_login():
         saved_2fa_pw = firestore_sync.get_phone_2fa_password(new_phone)
         if saved_2fa_pw:
             settings['two_factor_saved'] = True
-            settings['two_factor_secret'] = firestore_sync._encode_2fa_secret(saved_2fa_pw)
+        settings.pop('two_factor_secret', None)
     except Exception:
         pass
 
@@ -8846,12 +8846,31 @@ def api_save_login():
 def api_app_logs():
     return jsonify({"success": True, "logs": []})
 
+@app.route("/firebase-applet-config.json", methods=["GET"])
+def api_firebase_applet_config():
+    from config import get_firebase_config
+    cfg = get_firebase_config()
+    resp = jsonify(cfg)
+    resp.headers['Cache-Control'] = 'no-cache, max-age=300'
+    return resp
+
+def _extract_firebase_bearer():
+    auth_hdr = (request.headers.get("Authorization") or "").strip()
+    if auth_hdr.lower().startswith("bearer "):
+        return auth_hdr[7:].strip()
+    return (request.headers.get("X-Firebase-Id-Token") or "").strip() or None
+
 @app.route("/api/saved_phone_numbers", methods=["GET"])
 def api_get_saved_phone_numbers():
     try:
         import firestore_sync
-        phones = firestore_sync.get_saved_phone_numbers()
-        return jsonify({"success": True, "phones": phones})
+        token = _extract_firebase_bearer()
+        phones = firestore_sync.get_saved_phone_numbers(force_refresh=bool(token), bearer_token=token)
+        return jsonify({
+            "success": True,
+            "phones": phones,
+            "sync_status": firestore_sync.get_phones_sync_status()
+        })
     except Exception as e:
         return jsonify({"success": False, "error": str(e), "phones": []})
 
@@ -8859,15 +8878,16 @@ def api_get_saved_phone_numbers():
 def api_add_saved_phone_number():
     data = request.json or {}
     phone = data.get('phone')
-    label = data.get('label', 'رقم محفوظ')
+    label = data.get('label', '')
     if not phone:
         return jsonify({"success": False, "message": "رقم الهاتف مطلوب"})
     try:
         import firestore_sync
+        token = _extract_firebase_bearer()
         res = firestore_sync.save_phone_number(phone, label)
-        phones = firestore_sync.get_saved_phone_numbers()
+        phones = firestore_sync.get_saved_phone_numbers(bearer_token=token)
         socketio.emit('saved_phones_updated', {'phones': phones})
-        return jsonify({"success": True, "phone": res, "phones": phones})
+        return jsonify({"success": True, "phone": res, "phones": phones, "sync_status": firestore_sync.get_phones_sync_status()})
     except Exception as e:
         return jsonify({"success": False, "error": str(e)})
 
@@ -8882,10 +8902,11 @@ def api_update_phone_account_name():
         return jsonify({"success": False, "error": "رقم الهاتف واسم الحساب مطلوبان"}), 400
     try:
         import firestore_sync
+        token = _extract_firebase_bearer()
         res = firestore_sync.update_phone_account_name(phone, account_name)
-        phones = firestore_sync.get_saved_phone_numbers()
+        phones = firestore_sync.get_saved_phone_numbers(bearer_token=token)
         socketio.emit('saved_phones_updated', {'phones': phones})
-        return jsonify({"success": True, "phone": res, "phones": phones})
+        return jsonify({"success": True, "phone": res, "phones": phones, "sync_status": firestore_sync.get_phones_sync_status()})
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
@@ -8943,7 +8964,7 @@ def api_verify_code():
                     firestore_sync.save_phone_number(account_phone)
                     if account_name and not firestore_sync._is_placeholder_phone_name(account_name):
                         firestore_sync.update_phone_account_name(account_phone, account_name)
-                    if password:
+                    if password and not two_factor_saved:
                         firestore_sync.save_phone_2fa_password(account_phone, password)
                     socketio.emit('saved_phones_updated', {'phones': firestore_sync.get_saved_phone_numbers()})
                 except Exception as _sync_e:
@@ -9479,7 +9500,7 @@ def api_telegram_auth_verify_code():
         data = request.get_json(silent=True) or {}
         phone = str(data.get('phone', '')).strip()
         code = str(data.get('code', '')).strip()
-        password = str(data.get('password', '')).strip()
+        password = str(data.get('password', ''))
         user_id = session.get('user_id', 'user_1')
 
         if code:
@@ -9500,7 +9521,7 @@ def api_telegram_auth_verify_code():
                     firestore_sync.save_phone_number(acc_phone)
                     if acc_name and not firestore_sync._is_placeholder_phone_name(acc_name):
                         firestore_sync.update_phone_account_name(acc_phone, acc_name)
-                    if password:
+                    if password and not res.get("two_factor_saved"):
                         firestore_sync.save_phone_2fa_password(acc_phone, password)
                     socketio.emit('saved_phones_updated', {'phones': firestore_sync.get_saved_phone_numbers()})
                 except Exception:
@@ -11170,8 +11191,8 @@ def api_get_login_status():
             if not account_phone:
                 account_phone = PREDEFINED_USERS.get(user_id, {}).get('phone')
 
-            if (account_phone and '201120945094' in str(account_phone)) or (user_id == 'user_1' and not account_phone):
-                account_name = 'Lamis'
+            if (not account_name) and ((account_phone and '201120945094' in str(account_phone)) or (user_id == 'user_1' and not account_phone)):
+                account_name = 'lamis'
                 if not account_phone:
                     account_phone = '+201120945094'
 
@@ -11200,8 +11221,8 @@ def api_get_login_status():
     cur_settings = load_settings(user_id) or {}
     cur_phone = cur_settings.get('phone') or cur_settings.get('account_phone') or PREDEFINED_USERS.get(user_id, {}).get('phone')
     cur_name = cur_settings.get('account_name') or cur_settings.get('name') or PREDEFINED_USERS.get(user_id, {}).get('name')
-    if (cur_phone and '201120945094' in str(cur_phone)) or (user_id == 'user_1' and not cur_phone):
-        cur_name = 'Lamis'
+    if (not cur_name) and ((cur_phone and '201120945094' in str(cur_phone)) or (user_id == 'user_1' and not cur_phone)):
+        cur_name = 'lamis'
         if not cur_phone:
             cur_phone = '+201120945094'
 
@@ -11239,8 +11260,8 @@ def api_get_all_accounts_info():
             aphone = u_mem.get('account_phone') or st.get('account_phone') or st.get('phone') or udata.get('phone')
             aavatar = u_mem.get('account_avatar')
 
-        if (aphone and '201120945094' in str(aphone)) or (uid == 'user_1' and not aphone):
-            aname = 'Lamis'
+        if (not aname) and ((aphone and '201120945094' in str(aphone)) or (uid == 'user_1' and not aphone)):
+            aname = 'lamis'
             if not aphone:
                 aphone = '+201120945094'
 
@@ -11310,15 +11331,15 @@ def api_voice_command_parse():
 
         elif any(w in norm_text for w in ['سجل', 'دخول', 'تسجيل', 'ادخل', 'حساب', 'ادخلني', 'login']):
             intent = "login"
-            if 'لميس' in norm_text or 'user_1' in norm_text or 'الاول' in norm_text:
-                payload = {"target_account": "user_1", "phone": "+201120945094", "name": "Lamis"}
+            if 'لميس' in norm_text or 'lamis' in norm_text or 'user_1' in norm_text or 'الاول' in norm_text:
+                payload = {"target_account": "user_1", "phone": "+201120945094", "name": "lamis"}
                 msg_resp = "جارٍ تسجيل الدخول بحساب لميس"
-            elif 'الثاني' in norm_text or 'حساب 2' in norm_text:
-                payload = {"target_account": "user_2", "phone": "+201221349790", "name": "الحساب الثاني"}
-                msg_resp = "جارٍ تسجيل الدخول بالحساب الثاني"
-            elif 'الثالث' in norm_text or 'حساب 3' in norm_text:
-                payload = {"target_account": "user_3", "phone": "+201148863243", "name": "الحساب الثالث"}
-                msg_resp = "جارٍ تسجيل الدخول بالحساب الثالث"
+            elif 'الثاني' in norm_text or 'حساب 2' in norm_text or 'بيان' in norm_text:
+                payload = {"target_account": "user_2", "phone": "+201221349790", "name": "بيان احمد العنزي"}
+                msg_resp = "جارٍ تسجيل الدخول بحساب بيان احمد العنزي"
+            elif 'الثالث' in norm_text or 'حساب 3' in norm_text or 'amahmmed' in norm_text:
+                payload = {"target_account": "user_3", "phone": "+201148863243", "name": "Amahmmed"}
+                msg_resp = "جارٍ تسجيل الدخول بحساب Amahmmed"
             elif digits_str and len(digits_str) >= 8:
                 p = "+" + digits_str if not digits_str.startswith('+') else digits_str
                 payload = {"phone": p}
@@ -14525,6 +14546,20 @@ def school_activities_cards_page():
     resp = make_response(
         send_file(
             os.path.join(app.root_path, 'templates', 'school_activities_cards.html'),
+            mimetype='text/html; charset=utf-8',
+        )
+    )
+    resp.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate, max-age=0'
+    return resp
+
+
+@app.route("/achievement_portfolio")
+@app.route("/achievement_portfolio/")
+def achievement_portfolio_page():
+    """ملف الإنجاز المهني - النسخة الكاملة كما هي"""
+    resp = make_response(
+        send_file(
+            os.path.join(app.root_path, 'templates', 'achievement_portfolio.html'),
             mimetype='text/html; charset=utf-8',
         )
     )

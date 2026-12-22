@@ -54,17 +54,25 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 
 const DEFAULT_PHONE_CONFIG = [
-  { phone: '+201120945094', label: 'Lamis', account_name: 'Lamis' },
-  { phone: '+573244867204', label: 'الحساب الأول', account_name: 'الحساب الأول' },
-  { phone: '+201221349790', label: 'الحساب الثاني', account_name: 'الحساب الثاني' },
-  { phone: '+201148863243', label: 'الحساب الثالث', account_name: 'الحساب الثالث' },
-  { phone: '+213797500921', label: 'الحساب الرابع', account_name: 'الحساب الرابع' },
-  { phone: '+201274386864', label: 'الحساب الخامس', account_name: 'الحساب الخامس' },
-  { phone: '+966539709737', label: 'الحساب السادس', account_name: 'الحساب السادس' },
-  { phone: '+201202083759', label: 'الحساب السابع', account_name: 'الحساب السابع' },
-  { phone: '+966542630213', label: 'الحساب الثامن', account_name: 'الحساب الثامن' },
-  { phone: '+8801350780283', label: 'الحساب التاسع', account_name: 'الحساب التاسع' }
+  { phone: '+201120945094', label: 'lamis', account_name: 'lamis' },
+  { phone: '+573244867204', label: '', account_name: '' },
+  { phone: '+201221349790', label: 'بيان احمد العنزي', account_name: 'بيان احمد العنزي' },
+  { phone: '+201148863243', label: 'Amahmmed', account_name: 'Amahmmed' },
+  { phone: '+213797500921', label: 'منار العسيري', account_name: 'منار العسيري' },
+  { phone: '+201274386864', label: 'امل', account_name: 'امل' },
+  { phone: '+966539709737', label: 'Noor Alanzi', account_name: 'Noor Alanzi' },
+  { phone: '+201202083759', label: 'Lamis M', account_name: 'Lamis M' },
+  { phone: '+966542630213', label: 'ريم المومني', account_name: 'ريم المومني' },
+  { phone: '+8801350780283', label: '', account_name: '' },
+  { phone: '+8801351110560', label: 'نور العنزي', account_name: 'نور العنزي' }
 ];
+
+const PLACEHOLDER_LABELS = new Set([
+  'رقم أساسي', 'رقم محفوظ', 'حساب محفوظ', 'حساب معتمد', 'حساب تليجرام',
+  'الحساب الأول', 'الحساب الثاني', 'الحساب الثالث', 'الحساب الرابع',
+  'الحساب الخامس', 'الحساب السادس', 'الحساب السابع', 'الحساب الثامن',
+  'الحساب التاسع', 'الحساب العاشر'
+]);
 
 const DEFAULT_PHONE_NUMBERS = DEFAULT_PHONE_CONFIG.map(p => p.phone);
 
@@ -83,13 +91,11 @@ async function ensureDefaultPhones() {
       });
     } else {
       const data = snap.data() || {};
-      // إذا كان الرقم هو +201120945094 أو كان الاسم القديم "رقم أساسي" يتم تحديثه فوراً بالاسم الحقيقي
-      if (item.phone === '+201120945094' && data.label !== 'Lamis') {
-        data.label = 'Lamis';
-        data.account_name = 'Lamis';
-        data.updated_at = new Date().toISOString();
-        await setDoc(docRef, data, { merge: true });
-      } else if (data.label === 'رقم أساسي' || !data.label) {
+      const existingLabel = String(data.label || '').trim();
+      const existingAccName = String(data.account_name || '').trim();
+      const isPlaceholder = PLACEHOLDER_LABELS.has(existingLabel) && PLACEHOLDER_LABELS.has(existingAccName);
+      // نحدّث الاسم الشكلي فقط ولا نجبر أي اسم فعلي على الرجوع لاسم قديم
+      if ((!existingLabel && !existingAccName && item.label) || (isPlaceholder && item.label)) {
         data.label = item.label;
         data.account_name = item.account_name;
         data.updated_at = new Date().toISOString();
@@ -152,8 +158,9 @@ async function addPhoneNumber(phone, label = 'حساب محفوظ') {
   return snap.data();
 }
 
-async function savePhone2FA(phone, encodedSecret) {
-  if (!phone || !encodedSecret) return null;
+async function savePhone2FA(phone) {
+  // يتم الاحتفاظ بأسرار التحقق الثنائي مشفّرة على الخادم فقط — نسجّل راية has_saved_2fa فقط في Firestore
+  if (!phone) return null;
   const cleanPhone = phone.trim();
   const docId = cleanPhone.replace(/[^0-9]/g, '');
   if (!docId) return null;
@@ -164,18 +171,18 @@ async function savePhone2FA(phone, encodedSecret) {
     phone_number: cleanPhone,
     added_at: new Date().toISOString(),
     is_default: !!matched,
-    label: matched ? matched.label : 'حساب محفوظ',
-    account_name: matched ? matched.account_name : 'حساب محفوظ'
+    label: matched ? matched.label : '',
+    account_name: matched ? matched.account_name : ''
   };
   const nowIso = new Date().toISOString();
   const updated = {
     ...existing,
     phone_number: existing.phone_number || cleanPhone,
-    two_factor_secret: String(encodedSecret).trim(),
-    two_factor_updated_at: nowIso,
     has_saved_2fa: true,
+    two_factor_updated_at: nowIso,
     updated_at: nowIso
   };
+  delete updated.two_factor_secret;
   await setDoc(docRef, updated, { merge: true });
   return updated;
 }
@@ -190,7 +197,7 @@ async function getPhone2FA(phone) {
   const data = snap.data() || {};
   return {
     phone_number: data.phone_number || phone,
-    two_factor_secret: data.two_factor_secret || '',
+    has_saved_2fa: !!data.has_saved_2fa,
     two_factor_updated_at: data.two_factor_updated_at || ''
   };
 }

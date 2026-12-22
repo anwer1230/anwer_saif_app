@@ -68,9 +68,9 @@ def _build_users_state(predefined_users, users_dict, users_lock, load_settings_f
 
         phone_val = settings.get("phone", "") or ud.get("phone_number", "") or uinfo.get("phone", "")
         acc_name_val = ud.get("telegram_name", "") or ud.get("account_name", "") or settings.get("account_name", "") or uinfo.get("name", uid)
-        if '201120945094' in str(phone_val) or uid == 'user_1':
-            acc_name_val = 'Lamis'
-            uinfo["name"] = 'Lamis'
+        if ('201120945094' in str(phone_val) or uid == 'user_1') and not str(acc_name_val or '').strip():
+            acc_name_val = 'lamis'
+            uinfo["name"] = 'lamis'
 
         users_state[uid] = {
             "name": acc_name_val,

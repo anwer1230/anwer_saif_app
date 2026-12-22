@@ -1,0 +1,3676 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script>(function(){try{var p=new URLSearchParams(window.location.search);if((window.self!==window.top&&p.get("standalone")!=="1")||p.get("embedded")==="1"){document.documentElement.classList.add("embedded-mode");}}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ملف الإنجاز المهني - أ. أسماء ياسين الخيري</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="/static/js/qrcode.min.js"></script>
+<script src="/static/js/edu_image_cropper.js"></script>
+<script src="/static/js/edu_html_exporter.js"></script>
+<style id="baseLayoutCss">
+  :root {
+    --ach-green: #083e28;
+    --ach-green-mid: #0d573a;
+    --ach-green-dark: #05291a;
+    --ach-gold: #9a7424;
+    --ach-gold-soft: #c9a64c;
+    --ach-gold-light: #f4ead0;
+    --ach-ivory: #fcfaf4;
+    --ach-paper: #ffffff;
+    --ach-ink: #1a2420;
+    --ach-muted: #4b5c55;
+    --ach-rose: #0d573a;
+    --ach-rose-dark: #05291a;
+    --ach-rose-bg: #f6f8f5;
+    --ach-text: #1a2420;
+  }
+
+  * { box-sizing: border-box; letter-spacing: normal; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  html, body {
+    -webkit-text-size-adjust: 100% !important;
+    text-size-adjust: 100% !important;
+    letter-spacing: normal !important;
+    word-spacing: 0.04em;
+    font-kerning: none;
+    font-variant-ligatures: normal;
+    text-rendering: optimizeSpeed;
+  }
+  .en-track { direction: ltr; unicode-bidi: isolate; display: inline-block; letter-spacing: 1.8px !important; word-spacing: normal !important; }
+  body {
+    font-family: 'Tajawal', Arial, sans-serif;
+    background: #e5e1d6;
+    color: var(--ach-ink);
+    margin: 0;
+    padding: 0 0 80px 0;
+  }
+
+  .pages-wrap { margin-top: 72px; }
+
+  .page {
+    width: 210mm;
+    min-width: 210mm;
+    max-width: 210mm;
+    height: 297mm;
+    min-height: 297mm;
+    margin: 22px auto;
+    padding: 11mm;
+    background: var(--ach-paper);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 18px 46px rgba(10, 28, 20, 0.22), 0 2px 8px rgba(10, 28, 20, 0.12);
+    page-break-after: always;
+    break-after: page;
+    display: flex;
+    flex-direction: column;
+  }
+
+  h1, h2, h3 { font-family: 'Amiri', serif; letter-spacing: normal !important; }
+
+  /* زخارف الزوايا الأكاديمية الموحدة */
+  .acad-corner {
+    position: absolute;
+    width: 54px;
+    height: 54px;
+    pointer-events: none;
+    z-index: 4;
+    color: var(--ach-gold-soft);
+  }
+  .acad-corner.tl { top: 6px; left: 6px; }
+  .acad-corner.tr { top: 6px; right: 6px; transform: scaleX(-1); }
+  .acad-corner.bl { bottom: 6px; left: 6px; transform: scaleY(-1); }
+  .acad-corner.br { bottom: 6px; right: 6px; transform: scale(-1, -1); }
+
+  /* ===== الإطار الملكي المشترك للصفحات الأكاديمية (1 - 4) ===== */
+  .monograph-outer {
+    position: relative;
+    flex: 1 1 auto;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    padding: 7px;
+    border-radius: 6px;
+    border: 4px solid var(--ach-green);
+    background: var(--ach-ivory);
+    box-shadow: inset 0 0 0 2px var(--ach-gold-light);
+  }
+  .monograph-inner {
+    position: relative;
+    flex: 1 1 auto;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    border-radius: 3px;
+    border: 2px solid var(--ach-gold-soft);
+    background:
+      repeating-linear-gradient(45deg, transparent 0 28px, rgba(176, 138, 46, 0.032) 28px 29px),
+      #ffffff;
+    box-shadow: inset 0 0 0 4px #ffffff, inset 0 0 0 5px rgba(176, 138, 46, 0.42);
+    padding: 20px 26px 16px;
+    overflow: hidden;
+  }
+
+  /* الترويسة الأكاديمية الموحدة للصفحات الداخلية */
+  .acad-masthead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 4px 50px 12px;
+    border-bottom: 1.5px solid rgba(176, 138, 46, 0.55);
+    margin-bottom: 16px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 5;
+  }
+  .acad-masthead-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ach-green-mid);
+    letter-spacing: normal !important;
+    line-height: 1.5;
+  }
+  .acad-masthead-year {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--ach-gold);
+    background: var(--ach-ivory);
+    border: 1px solid rgba(176, 138, 46, 0.55);
+    padding: 3px 12px;
+    border-radius: 3px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    letter-spacing: normal !important;
+  }
+
+  .acad-folio-footer {
+    margin-top: auto;
+    padding: 10px 50px 2px;
+    border-top: 1.5px solid rgba(176, 138, 46, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ach-muted);
+    flex-shrink: 0;
+    position: relative;
+    z-index: 5;
+    letter-spacing: normal !important;
+  }
+  .acad-folio-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 58px;
+    padding: 3px 12px;
+    border: 1px solid var(--ach-gold-soft);
+    background: var(--ach-ivory);
+    color: var(--ach-green-dark);
+    font-weight: 800;
+    font-size: 11.5px;
+    border-radius: 3px;
+    letter-spacing: normal !important;
+  }
+
+  /* ===== 1. الغلاف الأكاديمي الملكي الفاخر ===== */
+  .page.cover {
+    background:
+      radial-gradient(circle at 12% 8%, rgba(201, 166, 76, 0.24) 0%, transparent 32%),
+      radial-gradient(circle at 88% 92%, rgba(8, 62, 40, 0.22) 0%, transparent 36%),
+      linear-gradient(155deg, #f9f3e2 0%, #ede6d1 50%, #e1ece5 100%);
+  }
+  .page.cover .monograph-outer {
+    border: 5px solid #063320;
+    background: linear-gradient(145deg, #e7d4a0 0%, #c79f43 50%, #a87f24 100%);
+    padding: 7px;
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 2px #fff8e6, 0 12px 28px rgba(4, 30, 19, 0.24);
+  }
+  .page.cover .monograph-inner {
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    padding: 0;
+    border: 2.5px solid #063320;
+    border-radius: 4px;
+    background:
+      radial-gradient(circle at 50% 48%, rgba(244, 231, 195, 0.52) 0%, transparent 60%),
+      repeating-linear-gradient(45deg, transparent 0 30px, rgba(168, 127, 36, 0.045) 30px 31px),
+      linear-gradient(180deg, #fffdf8 0%, #faf6ea 55%, #f4f7f3 100%);
+    box-shadow: inset 0 0 0 5px #fffdf8, inset 0 0 0 6.5px rgba(184, 141, 46, 0.55);
+  }
+  .page.cover .acad-corner {
+    width: 50px;
+    height: 50px;
+    z-index: 6;
+  }
+  .page.cover .acad-corner.tl,
+  .page.cover .acad-corner.tr {
+    color: #e6c66d;
+    top: 10px;
+  }
+  .page.cover .acad-corner.tl { left: 10px; }
+  .page.cover .acad-corner.tr { right: 10px; }
+  .page.cover .acad-corner.bl,
+  .page.cover .acad-corner.br {
+    color: #b48b2c;
+    bottom: 10px;
+  }
+  .page.cover .acad-corner.bl { left: 10px; }
+  .page.cover .acad-corner.br { right: 10px; }
+
+  .cover-hero-band {
+    width: 100%;
+    position: relative;
+    z-index: 5;
+    padding: 28px 66px 56px;
+    background:
+      radial-gradient(circle at 50% 100%, rgba(214, 178, 86, 0.24) 0%, transparent 56%),
+      repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.03) 0 18px, transparent 18px 36px),
+      linear-gradient(155deg, #031e13 0%, #094930 52%, #052b1c 100%);
+    border-bottom: 4px solid #c9a242;
+    box-shadow: 0 8px 22px rgba(4, 28, 18, 0.25), inset 0 -2px 0 rgba(255, 240, 194, 0.45);
+  }
+  .cover-ministry-line {
+    font-family: 'Tajawal', Arial, sans-serif;
+    font-size: 16.5px;
+    font-weight: 700;
+    color: #fff6dc;
+    line-height: 1.85;
+    letter-spacing: normal !important;
+    word-spacing: 0.08em;
+  }
+  .cover-ministry-sub {
+    font-family: 'Tajawal', Arial, sans-serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #d8c287;
+    margin-top: 4px;
+    line-height: 1.7;
+    letter-spacing: normal !important;
+    word-spacing: 0.08em;
+  }
+  .cover-gold-trim {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 58%;
+    margin: 12px auto 0;
+    color: #e6c66d;
+    font-size: 11px;
+  }
+  .cover-gold-trim span.bar {
+    flex: 1;
+    height: 1.2px;
+    background: linear-gradient(90deg, transparent, #e6c66d, transparent);
+  }
+
+  .cover-body-stage {
+    flex: 1 1 auto;
+    width: 100%;
+    padding: 0 38px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 5;
+  }
+  .cover-crest-wrap {
+    position: relative;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: -42px;
+    margin-bottom: 6px;
+  }
+  .cover-emblem {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, #fff3c7 0%, #d4ae4f 52%, #9a701a 100%);
+    border: 3px solid #052b1c;
+    box-shadow:
+      0 0 0 4px #fffdf8,
+      0 0 0 6.5px #c9a242,
+      0 12px 24px rgba(5, 43, 28, 0.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #052b1c;
+    font-size: 36px;
+    line-height: 1;
+  }
+  .cover-edition-tag {
+    font-family: 'Tajawal', Arial, sans-serif;
+    margin-top: 16px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #6d4d0e;
+    letter-spacing: normal !important;
+    word-spacing: 0.08em;
+    padding: 6px 26px;
+    border-radius: 3px;
+    border: 1.5px solid #c9a242;
+    border-right: 4px solid #073a25;
+    border-left: 4px solid #073a25;
+    background: linear-gradient(180deg, #fffdf5 0%, #f7edd0 100%);
+    box-shadow: 0 3px 10px rgba(138, 102, 24, 0.12);
+    line-height: 1.5;
+  }
+  .cover-title-showcase {
+    width: 100%;
+    max-width: 92%;
+    margin: 10px auto 4px;
+    padding: 16px 24px 18px;
+    border-radius: 5px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(250, 242, 220, 0.65) 100%);
+    border: 1.5px solid rgba(190, 149, 52, 0.6);
+    box-shadow: 0 8px 22px rgba(7, 45, 29, 0.08);
+  }
+  .cover h1 {
+    font-family: 'Amiri', serif;
+    font-size: 54px;
+    font-weight: 700;
+    color: #052b1c;
+    margin: 0 0 8px;
+    line-height: 1.28;
+    letter-spacing: normal !important;
+    text-shadow: 0 2px 0 rgba(201, 162, 66, 0.25);
+  }
+  .cover-lead {
+    font-family: 'Tajawal', Arial, sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: #364d42;
+    margin: 0 auto 14px;
+    line-height: 1.7;
+    letter-spacing: normal !important;
+    word-spacing: 0.08em;
+  }
+  .cover-ornament-rule {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 72%;
+    margin: 0 auto 16px;
+    color: #a87f24;
+    font-size: 14px;
+  }
+  .cover-ornament-rule span.bar {
+    flex: 1;
+    height: 1.8px;
+    background: linear-gradient(90deg, transparent, #d4ae4f, #8f6717, #d4ae4f, transparent);
+  }
+  .cover .year {
+    font-family: 'Tajawal', Arial, sans-serif;
+    display: inline-block;
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff6dc;
+    background: linear-gradient(135deg, #0b5437 0%, #042518 100%);
+    border: 2px solid #d4ae4f;
+    padding: 8px 34px;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 2px rgba(255, 240, 194, 0.28), 0 8px 18px rgba(5, 43, 28, 0.22);
+    line-height: 1.45;
+    letter-spacing: normal !important;
+    word-spacing: 0.08em;
+  }
+  .cover .meta {
+    width: 96%;
+    margin: 12px auto 0;
+    background: #fffefb;
+    border: 1.5px solid #c9a242;
+    border-top: 5px solid #073a25;
+    border-radius: 5px;
+    padding: 18px 26px 16px;
+    box-shadow: 0 10px 26px rgba(5, 43, 28, 0.1);
+    text-align: right;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 26px;
+  }
+  .cover-meta-item {
+    border-bottom: 1px dashed rgba(176, 138, 46, 0.55);
+    padding-bottom: 9px;
+  }
+  .cover-meta-item.full {
+    grid-column: 1 / -1;
+    border-bottom: none;
+    padding-bottom: 2px;
+    text-align: center;
+    background: linear-gradient(90deg, transparent, #f8f0d8 20%, #f8f0d8 80%, transparent);
+    border-radius: 3px;
+    padding-top: 7px;
+  }
+  .cover-meta-label {
+    font-family: 'Tajawal', Arial, sans-serif;
+    font-size: 11.8px;
+    font-weight: 700;
+    color: #936a16;
+    margin-bottom: 2px;
+    letter-spacing: normal !important;
+    word-spacing: 0.08em;
+    line-height: 1.5;
+  }
+  .cover-meta-value {
+    font-family: 'Tajawal', Arial, sans-serif;
+    font-size: 16.5px;
+    font-weight: 700;
+    color: #06301f;
+    line-height: 1.5;
+    letter-spacing: normal !important;
+    word-spacing: 0.08em;
+  }
+  .cover-bottom-bar {
+    width: 100%;
+    padding: 12px 58px 18px;
+    border-top: 1.5px solid rgba(184, 141, 46, 0.55);
+    background: linear-gradient(180deg, rgba(247, 239, 214, 0.48) 0%, rgba(235, 243, 238, 0.65) 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    z-index: 5;
+  }
+  .vision-badge {
+    min-width: 224px;
+    padding: 10px 26px;
+    background: linear-gradient(135deg, #042518 0%, #0b5437 100%);
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 1.3;
+    border-radius: 4px;
+    border: 2px solid #d4ae4f;
+    box-shadow: inset 0 0 0 2px rgba(255, 240, 194, 0.25), 0 8px 18px rgba(5, 43, 28, 0.2);
+  }
+  .vision-badge small {
+    font-family: 'Tajawal', Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: #f4df9d;
+    margin-top: 3px;
+    letter-spacing: normal !important;
+    word-spacing: 0.08em;
+    line-height: 1.4;
+  }
+  .cover-footer {
+    font-family: 'Tajawal', Arial, sans-serif;
+    width: 100%;
+    text-align: center;
+    font-size: 12px;
+    color: #214033;
+    font-weight: 700;
+    line-height: 1.75;
+    letter-spacing: normal !important;
+    word-spacing: 0.08em;
+  }
+  .cover-footer-en {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #8f6717;
+    margin-top: 1px;
+  }
+
+  /* ===== 2. المقدمة الأكاديمية ===== */
+  .page.intro {
+    background:
+      radial-gradient(circle at 100% 0%, rgba(176, 138, 46, 0.11) 0%, transparent 32%),
+      radial-gradient(circle at 0% 100%, rgba(8, 62, 40, 0.09) 0%, transparent 32%),
+      linear-gradient(180deg, #fdfcf8 0%, #f5f2ea 50%, #fdfcf8 100%);
+  }
+  .acad-title-block {
+    text-align: center;
+    margin: 4px auto 18px;
+    position: relative;
+    z-index: 5;
+    flex-shrink: 0;
+  }
+  .acad-page-title {
+    font-family: 'Amiri', serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--ach-green-dark);
+    margin: 0 0 6px;
+    line-height: 1.3;
+  }
+  .acad-title-rule {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: var(--ach-gold);
+    font-size: 13px;
+    margin: 4px auto 0;
+    width: 58%;
+  }
+  .acad-title-rule span.bar {
+    flex: 1;
+    height: 1.5px;
+    background: linear-gradient(90deg, transparent, var(--ach-gold-soft), var(--ach-gold), var(--ach-gold-soft), transparent);
+  }
+  .intro-basmala {
+    text-align: center;
+    font-family: 'Amiri', serif;
+    font-size: 25px;
+    font-weight: 700;
+    color: var(--ach-gold);
+    background: var(--ach-ivory);
+    border-top: 1px solid rgba(176, 138, 46, 0.5);
+    border-bottom: 1px solid rgba(176, 138, 46, 0.5);
+    padding: 8px 18px;
+    margin: 6px 0 22px;
+  }
+  .intro-body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 10px;
+    position: relative;
+    z-index: 5;
+  }
+  .page.intro p {
+    font-family: 'Tajawal', Arial, sans-serif;
+    font-size: 18px;
+    line-height: 2.15;
+    text-align: right;
+    margin: 0 0 18px;
+    color: var(--ach-ink);
+    font-weight: 500;
+    word-spacing: 0.04em;
+  }
+  .intro-sign-card {
+    margin-top: 26px;
+    margin-right: auto;
+    min-width: 250px;
+    text-align: center;
+    background: var(--ach-ivory);
+    border: 1.5px solid rgba(176, 138, 46, 0.6);
+    border-right: 4px solid var(--ach-green);
+    border-radius: 3px;
+    padding: 14px 22px;
+  }
+  .intro-sign-role {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ach-gold);
+    margin-bottom: 4px;
+  }
+  .intro-sign-name {
+    font-family: 'Amiri', serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--ach-green-dark);
+  }
+  .intro-sign-sub {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ach-muted);
+    margin-top: 3px;
+  }
+
+  /* ===== 3 & 4. الصفحات الأكاديمية (الرؤية والرسالة والقيم + الأهداف العامة) ===== */
+  .page.floral,
+  .page.academic-page {
+    background:
+      radial-gradient(circle at 0% 0%, rgba(176, 138, 46, 0.12) 0%, transparent 30%),
+      radial-gradient(circle at 100% 100%, rgba(8, 62, 40, 0.10) 0%, transparent 30%),
+      linear-gradient(180deg, #fdfcf8 0%, #f5f2ea 50%, #fdfcf8 100%);
+  }
+  .gold-frame {
+    border: 2.5px solid var(--ach-gold-soft);
+    border-radius: 6px;
+    padding: 20px 22px;
+    background: rgba(255, 255, 255, 0.96);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: inset 0 0 0 4px rgba(176, 138, 46, 0.12), 0 6px 20px rgba(8, 62, 40, 0.08);
+  }
+  .gold-frame .page-heading {
+    text-align: center;
+    font-size: 32px;
+    color: var(--ach-green-dark);
+    margin: 0 0 18px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--ach-gold-soft);
+    position: relative;
+    font-weight: 700;
+  }
+  .panel {
+    background: linear-gradient(180deg, #fcfaf4 0%, #ffffff 100%);
+    border: 1.5px solid rgba(176, 138, 46, 0.55);
+    border-right: 5px solid var(--ach-green);
+    border-radius: 4px;
+    padding: 16px 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 12px rgba(8, 62, 40, 0.05);
+  }
+  .panel h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    color: var(--ach-green-dark);
+    font-weight: 700;
+  }
+  .panel p {
+    margin: 0;
+    font-size: 15.5px;
+    line-height: 1.9;
+    color: var(--ach-ink);
+    font-weight: 500;
+    text-align: right;
+  }
+  .panel ul, .panel ol {
+    margin: 6px 0 0;
+    padding-right: 22px;
+    font-size: 15.2px;
+    line-height: 1.9;
+    font-weight: 500;
+    color: var(--ach-ink);
+  }
+  .panel li { margin-bottom: 4px; }
+
+  .charter-pair {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 16px;
+    position: relative;
+    z-index: 5;
+  }
+  .charter-card {
+    background: linear-gradient(135deg, #fcfaf4 0%, #ffffff 100%);
+    border: 1.5px solid rgba(176, 138, 46, 0.6);
+    border-right: 5px solid var(--ach-green);
+    border-radius: 4px;
+    padding: 18px 22px;
+    box-shadow: 0 5px 14px rgba(8, 62, 40, 0.05);
+  }
+  .charter-card.accent-gold {
+    border-right-color: var(--ach-gold);
+  }
+  .charter-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .charter-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 3px;
+    background: linear-gradient(135deg, var(--ach-green-mid), var(--ach-green-dark));
+    border: 1.5px solid var(--ach-gold-soft);
+    color: var(--ach-gold-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .charter-card.accent-gold .charter-mark {
+    background: linear-gradient(135deg, var(--ach-gold-soft), var(--ach-gold));
+    color: #ffffff;
+  }
+  .charter-head h3 {
+    margin: 0;
+    font-family: 'Amiri', serif;
+    font-size: 26px;
+    color: var(--ach-green-dark);
+    font-weight: 700;
+  }
+  .charter-card p {
+    margin: 0;
+    font-size: 15.8px;
+    line-height: 1.95;
+    color: var(--ach-ink);
+    font-weight: 500;
+    text-align: right;
+  }
+
+  .values-section-box {
+    flex: 1 1 auto;
+    background: #fcfaf4;
+    border: 1.5px solid rgba(176, 138, 46, 0.6);
+    border-top: 4px solid var(--ach-green);
+    border-radius: 4px;
+    padding: 18px 20px;
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+  }
+  .values-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(176, 138, 46, 0.45);
+  }
+  .values-section-head h3 {
+    margin: 0;
+    font-family: 'Amiri', serif;
+    font-size: 26px;
+    color: var(--ach-green-dark);
+  }
+  .values-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    flex: 1;
+  }
+  .value-tile {
+    background: #ffffff;
+    border: 1px solid rgba(176, 138, 46, 0.5);
+    border-right: 3.5px solid var(--ach-gold);
+    border-radius: 3px;
+    padding: 13px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+  }
+  .value-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 2px;
+    background: var(--ach-ivory);
+    border: 1.5px solid var(--ach-gold-soft);
+    color: var(--ach-green-dark);
+    font-size: 13px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .value-text strong {
+    display: block;
+    font-size: 15px;
+    color: var(--ach-green-dark);
+    font-weight: 800;
+    margin-bottom: 3px;
+  }
+  .value-text span {
+    display: block;
+    font-size: 13.3px;
+    color: var(--ach-muted);
+    font-weight: 600;
+    line-height: 1.65;
+  }
+
+  /* قائمة الأهداف العامة لسياسة التعليم */
+  .goals-ledger {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    flex: 1;
+    position: relative;
+    z-index: 5;
+  }
+  .goals-ledger li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: linear-gradient(90deg, #ffffff 0%, #fcfaf4 100%);
+    border: 1px solid rgba(176, 138, 46, 0.48);
+    border-right: 3.5px solid var(--ach-green);
+    border-radius: 3px;
+    padding: 11px 15px;
+    font-size: 14.5px;
+    line-height: 1.75;
+    font-weight: 600;
+    color: var(--ach-ink);
+  }
+  .goal-idx {
+    width: 32px;
+    height: 32px;
+    border-radius: 2px;
+    background: linear-gradient(135deg, var(--ach-green-mid), var(--ach-green-dark));
+    border: 1.5px solid var(--ach-gold-soft);
+    color: var(--ach-gold-light);
+    font-size: 12.5px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .goal-copy { flex: 1; }
+
+  /* شبكات وصناديق الشواهد والصور */
+  .grid3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .grid2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 10px;
+  }
+  .slot-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .empty-box, .large-box, .tall-box {
+    border: 2px dashed rgba(168,66,111,0.42);
+    border-radius: 12px;
+    background: linear-gradient(160deg, #fffdfd 0%, #fcf4f7 100%);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    cursor: pointer;
+  }
+  .empty-box { height: 148px; padding: 8px; }
+  .empty-box.h170 { height: 170px; }
+  .large-box { height: 270px; margin-bottom: 14px; padding: 10px; }
+  .tall-box { height: 390px; padding: 10px; }
+
+  .empty-box.has-media, .large-box.has-media, .tall-box.has-media {
+    border-style: solid;
+    border-color: var(--ach-gold-soft);
+    background: #fff;
+    padding: 4px;
+  }
+  .slot-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: #8a6476;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px;
+    pointer-events: none;
+  }
+  .slot-placeholder .slot-ic { font-size: 24px; opacity: 0.78; }
+  .slot-media-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 8px;
+    display: block;
+  }
+  .slot-qr-badge {
+    position: absolute;
+    bottom: 6px;
+    left: 6px;
+    background: rgba(255,255,255,0.96);
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 3px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.16);
+    z-index: 6;
+  }
+  .slot-qr-badge a {
+    font-size: 9px;
+    font-weight: 800;
+    color: #0b6b3a;
+    text-decoration: none;
+    max-width: 72px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .slot-actions {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    z-index: 12;
+    opacity: 0;
+    transition: opacity 0.16s ease;
+    background: rgba(15, 23, 42, 0.84);
+    padding: 3px 5px;
+    border-radius: 7px;
+  }
+  .empty-box:hover .slot-actions,
+  .large-box:hover .slot-actions,
+  .tall-box:hover .slot-actions,
+  .slot-actions:focus-within { opacity: 1; }
+  .slot-actions button {
+    background: #334155;
+    color: #fff;
+    border: none;
+    padding: 3px 6px;
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .slot-actions button:hover { background: #0d9488; }
+  .slot-actions button.s-del:hover { background: #dc2626; }
+
+  .small-label {
+    background: linear-gradient(135deg, #f9ecf2, #f4e6ee);
+    border: 1px solid rgba(168,66,111,0.3);
+    border-radius: 7px;
+    padding: 5px 8px;
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--ach-rose-dark);
+    min-height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .reward-card {
+    background: linear-gradient(135deg, #fffdf8 0%, #fcf4f7 100%);
+    border: 2px solid var(--ach-gold-soft);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    box-shadow: 0 4px 12px rgba(138,106,31,0.08);
+  }
+  .reward-medal {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f6e7c1, #c9a148);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 10px rgba(138,106,31,0.22);
+  }
+  .reward-info { flex: 1; }
+  .reward-info h3 { margin: 0 0 4px; color: var(--ach-rose-dark); font-size: 22px; }
+  .reward-info p { margin: 0; font-size: 14.5px; color: #3a3034; font-weight: 600; line-height: 1.75; }
+
+  .page-subtitle {
+    text-align: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: #6b4b59;
+    margin: -10px 0 14px;
+  }
+
+  .uploaded-model-page {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 100%;
+  }
+  .uploaded-model-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 2px solid var(--ach-gold-soft);
+    padding-bottom: 8px;
+  }
+  .uploaded-model-title { font-family: 'Amiri', serif; font-size: 26px; font-weight: 700; color: var(--ach-green-dark); }
+  .uploaded-model-badge { background: var(--ach-green); color: #fff; font-size: 12px; font-weight: 800; padding: 3px 12px; border-radius: 999px; }
+  .uploaded-model-frame {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid var(--ach-gold-soft);
+    border-radius: 12px;
+    padding: 8px;
+    background: #fff;
+    overflow: hidden;
+  }
+  .uploaded-model-img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; border-radius: 6px; }
+  .uploaded-model-caption {
+    font-size: 14px; font-weight: 700; color: #334155; text-align: center;
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 12px;
+  }
+  .uploaded-model-page.full-bleed-model { padding: 0; margin: -18mm; }
+  .uploaded-model-page.full-bleed-model .uploaded-model-frame { border: none; border-radius: 0; padding: 0; }
+
+  /* ===== صفحات عرض الشهادات بتصميم الورد والرقّ الفاخر (مطابق لصفحة الخاتمة) ===== */
+  .page.cert-showcase {
+    padding: 0 !important;
+    width: 210mm;
+    height: 297mm;
+    min-height: 297mm;
+    max-height: 297mm;
+    position: relative;
+    overflow: hidden;
+    background: #f5ebd1;
+    display: block;
+  }
+  .cs-bg-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    z-index: 0;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* طبقة اسم الشهادة فوق شريط الرقّ (تغطي كلمة الخاتمة فقط وتُبقي أطراف الرقّ والورود الأصلية) */
+  .cs-scroll-patch {
+    position: absolute;
+    top: 15.1%;
+    left: 29.8%;
+    width: 40.4%;
+    height: 11.4%;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 4px 10px;
+    background: linear-gradient(180deg, #eedcb8 0%, #f8f0da 20%, #fcf6e5 52%, #f5e9cc 84%, #ead4ae 100%);
+    border-radius: 6px;
+    box-shadow: 0 0 7px 4px #f5ebd2;
+  }
+  .cs-title-text {
+    font-family: 'Amiri', serif;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.32;
+    margin: 0;
+    color: #543214;
+    letter-spacing: normal !important;
+    text-shadow: 0 1px 0 rgba(255, 250, 236, 0.9);
+  }
+  .cs-title-text.compact {
+    font-size: 21px;
+    line-height: 1.28;
+  }
+
+  /* السطر التوضيحي الأنيق أسفل الرقّ مباشرة */
+  .cs-caption-strip {
+    position: absolute;
+    top: 28.4%;
+    left: 11%;
+    right: 11%;
+    z-index: 4;
+    text-align: center;
+    pointer-events: auto;
+  }
+  .cs-caption-pill {
+    display: inline-block;
+    font-family: 'Tajawal', Arial, sans-serif;
+    font-size: 11.2px;
+    font-weight: 800;
+    color: #5b3a1a;
+    background: #fcf7e8;
+    border-top: 1px solid #c3a579;
+    border-bottom: 1px solid #c3a579;
+    border-right: 3px solid #9d5b61;
+    border-left: 3px solid #9d5b61;
+    border-radius: 2px;
+    padding: 2px 16px;
+    line-height: 1.5;
+    letter-spacing: normal !important;
+    box-shadow: 0 2px 6px rgba(92, 58, 26, 0.08);
+  }
+
+  /* الإطار المزخرف للشهادة المكبّرة (بدلاً من مربع شكراً لطيب المتابعة) */
+  .cs-cartouche {
+    position: absolute;
+    z-index: 4;
+    background: linear-gradient(180deg, #fffdf8 0%, #fcf6e8 100%);
+    border: 2.5px solid #9a794c;
+    border-radius: 10px;
+    padding: 8px;
+    box-shadow:
+      0 10px 26px rgba(72, 44, 18, 0.2),
+      inset 0 0 0 4px #fffdf8,
+      inset 0 0 0 5.5px #cdb387;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cs-cartouche::before,
+  .cs-cartouche::after {
+    content: '❖';
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #fffdf8;
+    border: 1.8px solid #9a794c;
+    color: #8c6432;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 5px rgba(72, 44, 18, 0.14);
+    z-index: 5;
+  }
+  .cs-cartouche::before { top: -13px; }
+  .cs-cartouche::after { bottom: -13px; }
+
+  .cs-cartouche.is-landscape {
+    top: 32.8%;
+    left: 7.5%;
+    right: 7.5%;
+    height: 31.2%;
+  }
+  .cs-cartouche.is-portrait {
+    top: 32.4%;
+    left: 16%;
+    right: 16%;
+    height: 58.6%;
+  }
+
+  .cs-cartouche-inner {
+    width: 100%;
+    height: 100%;
+    background: #ffffff;
+    border: 1px solid #d4bf98;
+    border-radius: 5px;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .cs-cert-img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 3px;
+    cursor: zoom-in;
+  }
+  .cs-cartouche.is-landscape .cs-cert-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .cs-cartouche.is-portrait .cs-cert-img {
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+  }
+
+  /* رقم الصفحة الهادئ أسفل الوسط بين باقات الورد */
+  .cs-folio-tag {
+    position: absolute;
+    bottom: 2.2%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    padding: 2px 14px;
+    border-radius: 3px;
+    background: #fcf6e5;
+    border: 1.5px solid #b59162;
+    color: #543214;
+    font-family: 'Tajawal', Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.45;
+    letter-spacing: normal !important;
+    box-shadow: 0 2px 6px rgba(72, 44, 18, 0.14);
+    white-space: nowrap;
+  }
+
+  /* ===== 12. صفحة الخاتمة الكاملة ===== */
+  .page.closing-page {
+    padding: 0 !important;
+    width: 210mm;
+    height: 297mm;
+    min-height: 297mm;
+    max-height: 297mm;
+    position: relative;
+    overflow: hidden;
+    background: #f5ebd1;
+    display: block;
+  }
+  .closing-full-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    cursor: zoom-in;
+  }
+  .closing-folio-tag {
+    position: absolute;
+    bottom: 2.2%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    padding: 2px 14px;
+    border-radius: 3px;
+    background: #fcf6e5;
+    border: 1.5px solid #b59162;
+    color: #543214;
+    font-family: 'Tajawal', Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.45;
+    letter-spacing: normal !important;
+    box-shadow: 0 2px 6px rgba(72, 44, 18, 0.14);
+    white-space: nowrap;
+  }
+
+  /* ===== شريط الأدوات الرئيسي ===== */
+  .toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
+    background: linear-gradient(135deg, #0b4f2a, #1e293b); color: #fff; padding: 10px 15px;
+    display: flex; flex-wrap: wrap; gap: 7px; align-items: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3); font-size: 13px;
+  }
+  .toolbar .brand { font-weight: 900; color: #ffd166; margin-left: 8px; font-size: 14px; }
+  .toolbar button {
+    background: #0b6b3a; color: #fff; border: none; padding: 7px 12px;
+    border-radius: 6px; cursor: pointer; font-family: inherit; font-weight: 700; font-size: 12.5px;
+    transition: 0.2s;
+  }
+  .toolbar button:hover { opacity: 0.92; }
+  .toolbar button.danger { background: #c0392b; }
+  .toolbar button.success { background: #16a34a; }
+  .toolbar button.preview-btn { background: #7c3aed; }
+  .toolbar button.gold { background: #c9a86a; color: #1e293b; }
+  .toolbar button.back-btn { background: #475569; display: none; }
+  .toolbar .status { margin-right: auto; font-size: 12px; color: #e2e8f0; font-weight: 700; }
+
+  /* ===== شريط وضع المعاينة قبل الطباعة ===== */
+  .preview-bar {
+    display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 10001;
+    background: linear-gradient(135deg, #1e293b, #334155); color: #fff;
+    padding: 10px 16px; flex-wrap: wrap; gap: 8px; align-items: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.35); font-size: 13px;
+  }
+  body.print-preview-mode .preview-bar { display: flex; }
+  body.print-preview-mode .toolbar { display: none !important; }
+  body.print-preview-mode { background: #475569; padding-bottom: 40px; }
+  body.print-preview-mode .pages-wrap { margin-top: 68px; padding: 12px 0; }
+  body.print-preview-mode .page { box-shadow: 0 12px 32px rgba(0,0,0,0.45); transform-origin: top center; }
+  body.print-preview-mode .edit-only,
+  body.print-preview-mode .page-tools-bar,
+  body.print-preview-mode .slot-actions,
+  body.print-preview-mode .slot-placeholder,
+  body.print-preview-mode .fmt-bar { display: none !important; }
+  body.print-preview-mode .editable-area,
+  body.print-preview-mode [contenteditable] { box-shadow: none !important; outline: none !important; pointer-events: none; }
+  .preview-bar .preview-title { font-weight: 900; color: #ffd166; margin-left: 8px; }
+  .preview-bar button {
+    background: #0d9488; color: #fff; border: none; padding: 7px 13px;
+    border-radius: 6px; cursor: pointer; font-family: inherit; font-weight: 700; font-size: 12.5px;
+  }
+  .preview-bar button.exit-btn { background: #e11d48; }
+  .preview-bar button.pdf-btn { background: #d97706; }
+  .preview-bar button.zoom-btn { background: #475569; }
+  .preview-bar button.zoom-btn.active { background: #3b82f6; }
+  .preview-bar .page-counter { margin-right: auto; font-size: 12px; color: #cbd5e1; font-weight: 700; }
+  .preview-page-badge {
+    width: fit-content; margin: 14px auto 6px auto; padding: 4px 14px;
+    background: rgba(15, 23, 42, 0.85); color: #f8fafc; border-radius: 999px;
+    font-size: 12px; font-weight: 700; border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  /* ===== شريط تحكم الصفحة العائم ===== */
+  .page-tools-bar {
+    position: absolute; top: 8px; left: 8px; z-index: 60;
+    display: flex; flex-wrap: wrap; gap: 4px; align-items: center;
+    background: rgba(15, 23, 42, 0.86); padding: 4px 7px; border-radius: 9px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.18);
+    opacity: 0.72; transition: opacity 0.18s ease;
+  }
+  .page:hover .page-tools-bar, .page-tools-bar:focus-within { opacity: 1; }
+  .page-tools-bar button {
+    background: #334155; color: #f8fafc; border: none; padding: 3px 8px;
+    border-radius: 6px; font-family: inherit; font-size: 11px; font-weight: 800;
+    cursor: pointer; white-space: nowrap;
+  }
+  .page-tools-bar button:hover { background: #0d9488; color: #fff; }
+  .page-tools-bar button.pt-replace { background: #0284c7; color: #fff; }
+  .page-tools-bar button.pt-del { background: #b91c1c; color: #fff; }
+  .page-tools-bar .pt-num { color: #fcd34d; font-size: 11px; font-weight: 900; padding: 0 4px; }
+
+  /* ===== قابلية التعديل والتنسيق ===== */
+  .editable-area { outline: none; border-radius: 4px; transition: 0.18s; }
+  @media screen {
+    body:not(.print-preview-mode):not(.pdf-exporting) .editable-area:hover,
+    body:not(.print-preview-mode):not(.pdf-exporting) [contenteditable="true"]:hover {
+      outline: 1.5px dashed rgba(212, 176, 106, 0.9);
+      background-color: rgba(255, 245, 200, 0.18);
+    }
+    body:not(.print-preview-mode):not(.pdf-exporting) .editable-area:focus,
+    body:not(.print-preview-mode):not(.pdf-exporting) [contenteditable="true"]:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px #d97706, inset 0 0 0 999px rgba(255, 245, 200, 0.28);
+    }
+  }
+
+  .fmt-bar {
+    display: none; position: fixed; z-index: 10000; background: #34495e; color: #fff;
+    border-radius: 8px; padding: 6px 8px; gap: 6px; align-items: center;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.35); font-size: 13px;
+  }
+  .fmt-bar.show { display: flex; }
+  .fmt-bar button {
+    background: #4a6274; color: #fff; border: none; width: 30px; height: 30px;
+    border-radius: 5px; cursor: pointer; font-weight: 900; font-size: 15px;
+  }
+  .fmt-bar button:hover { background: #0d9488; }
+  .fmt-bar input[type=color] { width: 34px; height: 30px; border: none; border-radius: 5px; cursor: pointer; background: #4a6274; padding: 2px; }
+
+  /* ===== النوافذ المنبثقة ===== */
+  .app-confirm-overlay {
+    display: none; position: fixed; inset: 0; z-index: 265000;
+    background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(4px);
+    align-items: center; justify-content: center; padding: 16px;
+  }
+  .app-confirm-overlay.show { display: flex; }
+  .app-confirm-box {
+    background: #ffffff; border-radius: 14px; width: 100%; max-width: 420px;
+    padding: 22px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+  }
+
+  .edu-modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 255000;
+    background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(4px);
+    align-items: center; justify-content: center; padding: 14px;
+  }
+  .edu-modal-overlay.show { display: flex; }
+  .edu-modal-card {
+    background: #fff; border-radius: 16px; width: 100%; max-width: 720px;
+    max-height: 92vh; display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.42);
+  }
+  .edu-modal-head {
+    background: linear-gradient(135deg, #0b6b3a, #8a6a1f); color: #fff;
+    padding: 13px 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .edu-modal-head h3 { margin: 0; font-family: 'Tajawal', Arial, sans-serif; font-size: 16px; font-weight: 900; }
+  .edu-modal-close {
+    background: #ef4444; color: #fff; border: none; width: 32px; height: 32px;
+    border-radius: 50%; cursor: pointer; font-weight: 900; font-size: 16px;
+  }
+  .edu-modal-body {
+    padding: 16px 18px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 12px; background: #f8fafc;
+  }
+  .edu-field-group { display: flex; flex-direction: column; gap: 5px; }
+  .edu-field-group label { font-size: 13px; font-weight: 800; color: #1e293b; }
+  .edu-input, .edu-textarea, .edu-select {
+    width: 100%; padding: 9px 11px; border: 1.5px solid #cbd5e1; border-radius: 8px;
+    font-family: inherit; font-size: 13.5px; font-weight: 600; background: #fff; color: #0f172a;
+  }
+  .edu-modal-foot {
+    padding: 12px 18px; background: #fff; border-top: 1px solid #e2e8f0;
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;
+  }
+  .edu-btn {
+    border: none; padding: 9px 16px; border-radius: 8px; font-family: inherit;
+    font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+  .edu-btn.primary { background: #0b6b3a; color: #fff; }
+  .edu-btn.blue { background: #0284c7; color: #fff; }
+  .edu-btn.purple { background: #6d28d9; color: #fff; }
+  .edu-btn.soft { background: #e2e8f0; color: #0f172a; }
+  .edu-drop-zone {
+    border: 2.5px dashed #0b6b3a; border-radius: 12px; padding: 22px 16px;
+    text-align: center; background: #f0fdf4; cursor: pointer; transition: 0.18s;
+  }
+  .edu-drop-zone:hover, .edu-drop-zone.dragover { background: #dcfce7; border-color: #0284c7; }
+  .edu-tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 10px; }
+  .edu-tpl-btn {
+    background: #fff; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 12px;
+    text-align: right; cursor: pointer; font-family: inherit; transition: 0.15s;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .edu-tpl-btn:hover { border-color: #0b6b3a; background: #f0fdf4; transform: translateY(-1px); }
+  .edu-tpl-btn strong { font-size: 13.5px; color: #0f172a; }
+  .edu-tpl-btn span { font-size: 11.5px; color: #475569; font-weight: 600; }
+
+  .img-lightbox-overlay {
+    display: none; position: fixed; inset: 0; z-index: 270000;
+    background: rgba(15, 23, 42, 0.9); align-items: center; justify-content: center; padding: 20px;
+  }
+  .img-lightbox-overlay.show { display: flex; }
+  .img-lightbox-overlay img { max-width: 94vw; max-height: 88vh; border-radius: 10px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+
+  /* ===== PDF Progress & Banner ===== */
+  .pdf-overlay {
+    display: none; position: fixed; inset: 0; z-index: 20000;
+    background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(3px);
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .pdf-overlay.show { display: flex; }
+  .pdf-overlay-box {
+    background: #fff; color: #1e293b; border-radius: 14px; padding: 24px 28px;
+    max-width: 380px; width: 100%; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+  }
+  .pdf-progress-track { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 14px 0 8px 0; }
+  .pdf-progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #0b6b3a, #8a6a1f); transition: width 0.2s ease; }
+
+  .pdf-ready-banner {
+    display: none; position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    z-index: 15000; background: #0f172a; color: #fff; padding: 10px 16px;
+    border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px;
+    border: 1px solid rgba(255,255,255,0.18);
+  }
+  .pdf-ready-banner.show { display: flex; }
+  .pdf-ready-banner a, .pdf-ready-banner button {
+    background: #10b981; color: #fff; border: none; padding: 6px 12px;
+    border-radius: 6px; text-decoration: none; font-family: inherit; font-weight: 700; font-size: 12px; cursor: pointer;
+  }
+  .pdf-ready-banner button.open-btn { background: #3b82f6; }
+  .pdf-ready-banner button.close-btn { background: #475569; padding: 6px 9px; }
+
+  /* ===== مركز قوالب كانفا ===== */
+  .canva-hub-modal {
+    display: none; position: fixed; inset: 0; z-index: 240000;
+    background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(4px);
+    align-items: center; justify-content: center; padding: 14px;
+  }
+  .canva-hub-modal.show { display: flex; }
+  .canva-hub-dialog {
+    background: #fff; border-radius: 16px; width: 100%; max-width: 1120px;
+    max-height: 94vh; display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+  }
+  .canva-hub-header {
+    background: linear-gradient(135deg, #00c4cc 0%, #5b21b6 55%, #1e1b4b 100%);
+    color: #fff; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .canva-hub-body {
+    padding: 16px 20px; overflow-y: auto; flex: 1; background: #f8fafc;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .canva-panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); flex-shrink: 0; }
+  .canva-cat-chip { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; padding: 5px 12px; border-radius: 999px; cursor: pointer; font-family: inherit; font-size: 12px; font-weight: 700; }
+  .canva-cat-chip.active { background: #5b21b6; color: #fff; border-color: #5b21b6; }
+  .canva-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 10px; }
+  .canva-tpl-card { background: #fff; border: 2px solid #e2e8f0; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; transition: 0.18s; position: relative; cursor: pointer; }
+  .canva-tpl-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.08); }
+  .canva-tpl-card.checked { border-color: #0b6b3a; box-shadow: 0 0 0 3px rgba(11,107,58,0.18); }
+  .canva-tpl-card.applied { border-color: #d97706; box-shadow: 0 0 0 3px rgba(217,119,6,0.22); }
+  .canva-tpl-card.previewing { border-color: #5b21b6; box-shadow: 0 0 0 3px rgba(91,33,182,0.24); }
+  .canva-tpl-thumb { height: 190px; position: relative; overflow: hidden; background: #f1f5f9; border-bottom: 2px solid #e2e8f0; cursor: pointer; }
+  .canva-tpl-img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+  .canva-tpl-check {
+    position: absolute; top: 8px; right: 8px; z-index: 4;
+    background: rgba(255,255,255,0.96); padding: 3px 9px; border-radius: 999px;
+    font-size: 11px; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 5px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+  }
+  .canva-tpl-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; justify-content: space-between; }
+  .canva-active-banner { display: none; background: linear-gradient(135deg, #0f172a, #1e293b); color: #fff; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; align-items: center; gap: 6px; }
+  .canva-active-banner.show { display: inline-flex; }
+  .canva-live-preview-stage { background: linear-gradient(135deg, #f8fafc, #eef2ff); border: 2px solid #cbd5e1; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px; flex-shrink: 0; }
+  .canva-live-sheets { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; align-items: stretch; }
+  .canva-mini-a4 { background: #fff; border-radius: 10px; padding: 14px; min-height: 230px; box-shadow: 0 6px 18px rgba(15,23,42,0.1); display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; }
+
+  /* ===== التصدير إلى PDF والطباعة ===== */
+  html.pdf-exporting, body.pdf-exporting {
+    width: 794px !important; min-width: 794px !important; max-width: 794px !important;
+    background: #fff !important; padding: 0 !important; margin: 0 !important;
+  }
+  body.pdf-exporting .pages-wrap { width: 794px !important; margin: 0 !important; padding: 0 !important; }
+  body.pdf-exporting .page {
+    width: 794px !important; min-width: 794px !important; max-width: 794px !important;
+    height: 1123px !important; min-height: 1123px !important; max-height: 1123px !important;
+    box-shadow: none !important; margin: 0 !important; transform: none !important;
+    overflow: hidden !important;
+  }
+  body.pdf-exporting .page.cert-showcase,
+  body.pdf-exporting .page.closing-page {
+    padding: 0 !important;
+    display: block !important;
+    position: relative !important;
+  }
+  body.pdf-exporting .edit-only,
+  body.pdf-exporting .page-tools-bar,
+  body.pdf-exporting .slot-actions,
+  body.pdf-exporting .slot-placeholder,
+  body.pdf-exporting .fmt-bar,
+  body.pdf-exporting .preview-page-badge,
+  body.pdf-exporting .canva-hub-modal { display: none !important; }
+  body.pdf-exporting * { animation: none !important; transition: none !important; }
+  body.pdf-exporting .editable-area, body.pdf-exporting [contenteditable] { box-shadow: none !important; outline: none !important; }
+
+  @media print {
+    *, *::before, *::after {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+    }
+    html, body {
+      width: 210mm !important; min-width: 210mm !important; max-width: 210mm !important;
+      background: #fff !important; padding: 0 !important; margin: 0 !important;
+    }
+    .toolbar, .preview-bar, .preview-page-badge, .pdf-overlay, .pdf-ready-banner,
+    .canva-hub-modal, .edu-modal-overlay, .img-lightbox-overlay, .app-confirm-overlay,
+    .page-tools-bar, .slot-actions, .slot-placeholder, .fmt-bar, .edit-only { display: none !important; }
+    .pages-wrap { margin: 0 !important; padding: 0 !important; width: 210mm !important; }
+    .page {
+      margin: 0 !important; box-shadow: none !important;
+      width: 210mm !important; min-width: 210mm !important; max-width: 210mm !important;
+      height: 297mm !important; min-height: 297mm !important; max-height: 297mm !important;
+      page-break-after: always !important; break-after: page !important;
+      page-break-inside: avoid !important; break-inside: avoid !important;
+      overflow: hidden !important; transform: none !important;
+    }
+    .page.cert-showcase, .page.closing-page {
+      padding: 0 !important;
+      display: block !important;
+      position: relative !important;
+    }
+    .cs-bg-img, .closing-full-img {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      display: block !important;
+      visibility: visible !important;
+    }
+    .page:last-child { page-break-after: auto !important; break-after: auto !important; }
+    .editable-area, [contenteditable] { outline: none !important; box-shadow: none !important; }
+    @page { size: A4 portrait; margin: 0; }
+  }
+
+  html.embedded-mode .toolbar { display: none !important; }
+  html.embedded-mode .pages-wrap { margin-top: 14px !important; }
+  html.embedded-mode body.print-preview-mode .pages-wrap { margin-top: 64px !important; }
+</style>
+<style id="canvaDynamicThemeCss"></style>
+</head>
+<body>
+
+<!-- شريط الأدوات الرئيسي (الوضع المستقل) -->
+<div class="toolbar">
+  <button type="button" id="btnBackHome" class="back-btn" onclick="goBackToDashboard()">⬅️ الرئيسية</button>
+  <span class="brand">🌟 ملف الإنجاز المهني</span>
+  <button type="button" onclick="saveData()" class="success">💾 حفظ</button>
+  <button type="button" id="btnPreviewToggle" class="preview-btn" onclick="togglePrintPreview(true)">👁️ معاينة قبل الطباعة</button>
+  <button type="button" onclick="exportPDF()" class="gold">📄 تصدير PDF</button>
+  <button type="button" onclick="exportHTML()" style="background:#0284c7;color:#fff;">🌐 تصدير HTML</button>
+  <button type="button" onclick="loadData()">🔄 استرجاع</button>
+  <button type="button" onclick="addNewPage()">➕ صفحة جديدة</button>
+  <button type="button" onclick="openModelUploadModal()" style="background:#0f766e;color:#fff;">📤 إضافة شاهد / رفع نموذج</button>
+  <button type="button" onclick="openCanvaHubModal()" style="background:linear-gradient(135deg,#00c4cc,#7d2ae8);">🎨 قوالب كانفا</button>
+  <button type="button" onclick="printDocument()">🖨️ طباعة</button>
+  <button type="button" onclick="resetAll()" class="danger">🗑️ إعادة تعيين</button>
+  <span class="canva-active-banner" id="toolbarCanvaBadge">🎨 قالب: <span id="toolbarCanvaName"></span></span>
+  <span class="status" id="statusMsg">جاهز للتعديل</span>
+</div>
+
+<!-- شريط وضع المعاينة قبل الطباعة -->
+<div class="preview-bar" id="previewBar">
+  <span class="preview-title">👁️ وضع المعاينة قبل الطباعة — ملف الإنجاز المهني</span>
+  <span class="canva-active-banner" id="previewCanvaBadge">🎨 القالب: <span id="previewCanvaName"></span></span>
+  <button type="button" class="exit-btn" onclick="togglePrintPreview(false)">⬅️ العودة للتعديل</button>
+  <button type="button" onclick="openCanvaHubModal()" style="background:linear-gradient(135deg,#00c4cc,#7d2ae8);">🎨 تبديل قالب كانفا</button>
+  <button type="button" id="btnResetCanvaPreview" onclick="resetCanvaTemplate()" style="background:#64748b;display:none;">↩️ التصميم الأصلي</button>
+  <button type="button" class="pdf-btn" onclick="exportPDF()">📄 تنزيل PDF</button>
+  <button type="button" onclick="exportHTML()" style="background:#0284c7;color:#fff;">🌐 تصدير HTML</button>
+  <button type="button" onclick="printDocument()">🖨️ طباعة مباشرة</button>
+  <button type="button" id="btnZoomFit" class="zoom-btn active" onclick="setPreviewZoom('fit')">🔍 ملائمة للشاشة</button>
+  <button type="button" id="btnZoomFull" class="zoom-btn" onclick="setPreviewZoom('full')">🔍 100% A4</button>
+  <span class="page-counter" id="previewPageCounter">إجمالي الصفحات: 13 صفحة A4</span>
+</div>
+
+<!-- شاشة تقدم تصدير PDF -->
+<div class="pdf-overlay" id="pdfProgressOverlay">
+  <div class="pdf-overlay-box">
+    <div style="font-size:28px;margin-bottom:6px;">📄</div>
+    <div style="font-weight:900;font-size:16px;" id="pdfProgressTitle">جاري تجهيز ملف PDF...</div>
+    <div style="font-size:13px;color:#64748b;margin-top:4px;" id="pdfProgressSub">يرجى الانتظار لحين تحويل الصفحات</div>
+    <div class="pdf-progress-track"><div class="pdf-progress-fill" id="pdfProgressFill"></div></div>
+    <div style="font-size:12px;font-weight:700;color:#0b6b3a;" id="pdfProgressPct">0%</div>
+  </div>
+</div>
+
+<!-- شريط جاهزية PDF المباشر -->
+<div class="pdf-ready-banner" id="pdfReadyBanner">
+  <span>✅ ملف PDF جاهز للتحميل:</span>
+  <a id="pdfDirectDownloadLink" href="#" download="ملف_الإنجاز_المهني.pdf">📥 حفظ الملف</a>
+  <button type="button" class="open-btn" onclick="openLastPdfBlob()">👁️ فتح الملف</button>
+  <button type="button" class="close-btn" onclick="closePdfReadyBanner()">✕</button>
+</div>
+
+<!-- نافذة تأكيد داخل التطبيق -->
+<div class="app-confirm-overlay" id="appConfirmModal">
+  <div class="app-confirm-box">
+    <h3 id="appConfirmTitle" style="color:#0b6b3a;margin:0 0 10px;font-size:18px;font-weight:900;font-family:'Tajawal',Arial,sans-serif;">تأكيد الإجراء</h3>
+    <p id="appConfirmMessage" style="color:#374151;font-size:15px;margin:0 0 22px;line-height:1.7;"></p>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button type="button" id="appConfirmOkBtn" style="background:#ef4444;color:#fff;border:none;padding:9px 22px;border-radius:8px;font-family:inherit;font-weight:700;cursor:pointer;">نعم، تأكيد</button>
+      <button type="button" onclick="closeAppConfirm(false)" style="background:#64748b;color:#fff;border:none;padding:9px 22px;border-radius:8px;font-family:inherit;font-weight:700;cursor:pointer;">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- شريط التنسيق العائم -->
+<div class="fmt-bar" id="fmtBar">
+  <button type="button" onclick="execCmd('bold')" title="عريض"><b>B</b></button>
+  <button type="button" onclick="execCmd('italic')" title="مائل"><i>I</i></button>
+  <button type="button" onclick="execCmd('underline')" title="تحته خط"><u>U</u></button>
+  <button type="button" onclick="changeSize(2)" title="تكبير">A+</button>
+  <button type="button" onclick="changeSize(-2)" title="تصغير">A−</button>
+  <input type="color" onchange="execCmd('foreColor', this.value)" title="لون النص" value="#111111">
+  <input type="color" onchange="execCmd('hiliteColor', this.value)" title="لون الخلفية" value="#ffff00">
+  <button type="button" onclick="execCmd('removeFormat')" title="إزالة التنسيق">✕</button>
+</div>
+
+<!-- نافذة إضافة رابط / باركود QR للصندوق -->
+<div class="edu-modal-overlay edit-only" id="slotQrModal" onclick="if(event.target===this) closeSlotQrModal()">
+  <div class="edu-modal-card" style="max-width:460px;">
+    <div class="edu-modal-head">
+      <h3>🔗 إرفاق رابط وباركود QR</h3>
+      <button type="button" class="edu-modal-close" onclick="closeSlotQrModal()">✕</button>
+    </div>
+    <div class="edu-modal-body">
+      <div class="edu-field-group">
+        <label>رابط الشاهد أو البرنامج أو الملف</label>
+        <input type="url" id="slotQrUrlInput" dir="ltr" class="edu-input" placeholder="https://...">
+      </div>
+      <div class="edu-field-group">
+        <label>عنوان مختصر يظهر أسفل الباركود</label>
+        <input type="text" id="slotQrTitleInput" class="edu-input" placeholder="مثال: رابط الشاهد">
+      </div>
+    </div>
+    <div class="edu-modal-foot">
+      <button type="button" class="edu-btn soft" onclick="closeSlotQrModal()">إلغاء</button>
+      <button type="button" class="edu-btn soft" style="color:#b91c1c;" onclick="removeSlotQr()">حذف الباركود</button>
+      <button type="button" class="edu-btn primary" onclick="saveSlotQr()">💾 حفظ الباركود</button>
+    </div>
+  </div>
+</div>
+
+<!-- مركز قوالب كانفا داخل ملف الإنجاز -->
+<div class="canva-hub-modal" id="canvaTemplatesModal" onclick="if(event.target===this) closeCanvaHubModal()">
+  <div class="canva-hub-dialog">
+    <div class="canva-hub-header">
+      <div>
+        <h3 style="margin:0;font-size:18px;font-weight:900;font-family:'Tajawal',Arial,sans-serif;">🎨 مركز قوالب كانفا المدمج — ملف الإنجاز المهني</h3>
+        <div style="font-size:12px;opacity:0.9;">استعرض قوالب كانفا داخل الواجهة بدون مغادرتها، عاين التصميم حياً بمحتواك، وطبّقه أو اطبعه مباشرة</div>
+      </div>
+      <button type="button" onclick="closeCanvaHubModal()" style="background:#ef4444;color:#fff;border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;font-weight:900;font-size:16px;">✕</button>
+    </div>
+    <div class="canva-hub-body">
+      <div class="canva-panel">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div style="font-size:14px;font-weight:900;color:#1e1b4b;">1️⃣ فتح كانفا وجلب القوالب داخل الواجهة</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <span id="canvaGoogleActiveBadge" style="font-size:11px;background:#eef2ff;color:#3730a3;padding:4px 10px;border-radius:999px;font-weight:800;">حساب Google: جاري التحميل...</span>
+            <button type="button" onclick="resetCanvaTemplate()" style="background:#64748b;color:#fff;border:none;padding:5px 11px;border-radius:7px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;">↩️ استعادة التصميم الأصلي</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
+          <input type="text" id="canvaSearchInput" placeholder="ابحث داخل كانفا (مثال: إنجاز، شهادات، أخضر، ذهبي، وردي...)" style="flex:1;min-width:200px;padding:8px 12px;border:1.5px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:13px;" oninput="renderFetchedCanvaTemplates()" onkeydown="if(event.key==='Enter') fetchCanvaInsideUI()">
+          <button type="button" id="btnFetchCanvaInside" onclick="fetchCanvaInsideUI()" style="background:linear-gradient(135deg,#00c4cc,#7d2ae8);color:#fff;border:none;padding:9px 18px;border-radius:8px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;">🌐 تحديث وجلب قوالب كانفا</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;" id="canvaCategoryChips">
+          <button type="button" class="canva-cat-chip active" onclick="filterCanvaCategory('all', this)">الكل</button>
+          <button type="button" class="canva-cat-chip" onclick="filterCanvaCategory('ملفات أداء وإنجاز', this)">ملفات أداء وإنجاز</button>
+          <button type="button" class="canva-cat-chip" onclick="filterCanvaCategory('شواهد وتوثيق', this)">شواهد وتوثيق</button>
+          <button type="button" class="canva-cat-chip" onclick="filterCanvaCategory('تقارير مدرسية', this)">تقارير مدرسية</button>
+          <button type="button" class="canva-cat-chip" onclick="filterCanvaCategory('شهادات وتكريم', this)">شهادات وتكريم</button>
+          <button type="button" class="canva-cat-chip" onclick="filterCanvaCategory('تصاميمي المجلوبة', this)">تصاميمي من كانفا</button>
+        </div>
+        <details style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;padding:8px 12px;font-size:12px;">
+          <summary style="cursor:pointer;font-weight:800;color:#475569;">🔗 خيار إضافي: جلب قالب من رابط كانفا أو مزامنة حسابك عبر API Token</summary>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+            <input type="url" id="canvaImportUrlInput" dir="ltr" placeholder="https://www.canva.com/design/..." style="flex:2;min-width:200px;padding:7px 10px;border:1px solid #cbd5e1;border-radius:6px;font-family:inherit;">
+            <input type="text" id="canvaImportNameInput" placeholder="اسم مخصص للقالب (اختياري)" style="flex:1;min-width:140px;padding:7px 10px;border:1px solid #cbd5e1;border-radius:6px;font-family:inherit;">
+            <button type="button" onclick="importCanvaLinkInsideUI()" style="background:#0f766e;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-family:inherit;font-weight:700;cursor:pointer;">📥 جلب الرابط</button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+            <input type="password" id="canvaTokenInput" dir="ltr" placeholder="Canva Connect API Token (اختياري)" style="flex:1;min-width:220px;padding:7px 10px;border:1px solid #cbd5e1;border-radius:6px;font-family:inherit;">
+            <button type="button" onclick="syncCanvaTokenInsideUI()" style="background:#5b21b6;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-family:inherit;font-weight:700;cursor:pointer;">🔄 جلب تصاميمي من كانفا</button>
+          </div>
+        </details>
+        <div id="canvaHubStatus" style="margin-top:8px;font-size:12px;font-weight:700;color:#0f766e;"></div>
+      </div>
+
+      <div class="canva-live-preview-stage" id="canvaLivePreviewStage" style="display:none;">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+          <div>
+            <div style="font-size:14px;font-weight:900;color:#1e1b4b;">👁️ المعاينة الحية المباشرة للقالب بمحتوى ملف الإنجاز</div>
+            <div id="canvaLivePreviewMeta" style="font-size:12px;color:#475569;margin-top:2px;"></div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <button type="button" id="btnLiveCollectTpl" style="background:#0f766e;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;">📥 حفظ في القوالب المحددة</button>
+            <button type="button" id="btnLiveApplyTpl" style="background:#5b21b6;color:#fff;border:none;padding:7px 14px;border-radius:8px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;">✨ تطبيق ومعاينة A4</button>
+            <button type="button" id="btnLivePrintTpl" style="background:#1e3a8a;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;">🖨️ تطبيق وطباعة</button>
+            <button type="button" onclick="closeCanvaLivePreview()" style="background:#e2e8f0;color:#0f172a;border:none;padding:7px 10px;border-radius:8px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;">إغلاق المعاينة</button>
+          </div>
+        </div>
+        <div class="canva-live-sheets" id="canvaLivePreviewBody"></div>
+      </div>
+
+      <div class="canva-panel">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+          <div style="font-size:14px;font-weight:900;color:#0f172a;">2️⃣ القوالب المستعرضة من كانفا</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <button type="button" onclick="selectAllFetchedCanva(true)" style="background:#e2e8f0;color:#0f172a;border:none;padding:6px 10px;border-radius:6px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;">☑️ تحديد الكل</button>
+            <button type="button" onclick="selectAllFetchedCanva(false)" style="background:#e2e8f0;color:#0f172a;border:none;padding:6px 10px;border-radius:6px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;">⬜ إلغاء التحديد</button>
+            <button type="button" onclick="collectSelectedCanvaTemplates()" style="background:#16a34a;color:#fff;border:none;padding:7px 14px;border-radius:8px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;">📥 جلب المحددة (<span id="canvaCheckedCount">0</span>)</button>
+          </div>
+        </div>
+        <div class="canva-grid" id="canvaFetchedGrid"></div>
+      </div>
+
+      <div class="canva-panel" id="canvaSelectedSection">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+          <div style="font-size:14px;font-weight:900;color:#0f766e;">3️⃣ القوالب المحددة الجاهزة للتطبيق والطباعة</div>
+          <span style="font-size:12px;color:#475569;font-weight:700;" id="canvaSelectedCounter">0 قالب جاهز للتطبيق</span>
+        </div>
+        <div class="canva-grid" id="canvaSelectedGrid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- مركز رفع النماذج واستبدال أو إضافة الصفحات -->
+<div class="edu-modal-overlay edit-only" id="modelUploadModal" onclick="if(event.target===this) closeModelUploadModal()">
+  <div class="edu-modal-card" style="max-width:780px;">
+    <div class="edu-modal-head">
+      <h3 id="modelUploadModalTitle">📤 إضافة شاهد / رفع نموذج جديد (صورة / PDF / HTML / قالب)</h3>
+      <button type="button" class="edu-modal-close" onclick="closeModelUploadModal()">✕</button>
+    </div>
+    <div class="edu-modal-body">
+      <div class="edu-field-group">
+        <label>🎯 طريقة الإدراج أو الاستبدال:</label>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;background:#fff;padding:10px 12px;border-radius:10px;border:1px solid #cbd5e1;">
+          <label id="muModeReplaceWrap" style="display:flex;align-items:center;gap:6px;font-weight:800;cursor:pointer;color:#0369a1;">
+            <input type="radio" name="muInsertMode" value="replace-page"> 🔄 استبدال الصفحة المحددة الحالية
+          </label>
+          <label id="muModeInsertAfterWrap" style="display:flex;align-items:center;gap:6px;font-weight:800;cursor:pointer;color:#0f766e;">
+            <input type="radio" name="muInsertMode" value="insert-after"> ➕ إدراج بعد الصفحة المحددة
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-weight:800;cursor:pointer;color:#1e293b;">
+            <input type="radio" name="muInsertMode" value="append-end" checked> 📄 إضافة في نهاية الملف
+          </label>
+        </div>
+      </div>
+
+      <div style="background:#fff;border:1.5px solid #cbd5e1;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;">
+        <div style="font-size:14px;font-weight:900;color:#0f172a;">1️⃣ رفع صورة شهادة / شاهد / ملف PDF / صفحة HTML</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="edu-field-group">
+            <label>عنوان الصفحة / الشاهد</label>
+            <input type="text" id="muTitleInput" class="edu-input" placeholder="مثال: شهادة شكر وتقدير / أعمال متميزة">
+          </div>
+          <div class="edu-field-group">
+            <label>نمط العرض</label>
+            <select id="muDisplayStyle" class="edu-select">
+              <option value="framed">نموذج مؤطّر بعنوان وتصنيف وتعليق</option>
+              <option value="fullbleed">ملء الصفحة A4 كاملة</option>
+            </select>
+          </div>
+        </div>
+        <div class="edu-field-group">
+          <label>تعليق / وصف أسفل النموذج (اختياري)</label>
+          <input type="text" id="muCaptionInput" class="edu-input" placeholder="وصف مختصر للشاهد...">
+        </div>
+        <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:#334155;cursor:pointer;">
+          <input type="checkbox" id="muCropBeforeInsert"> ✂️ فتح أداة القص والتدوير قبل إدراج الصورة
+        </label>
+        <div class="edu-drop-zone" id="muDropZone" onclick="document.getElementById('muFileInput').click()">
+          <div style="font-size:28px;margin-bottom:4px;">📁</div>
+          <div style="font-weight:900;font-size:14px;color:#0b6b3a;">اضغط لاختيار ملفات أو اسحبها وأفلتها هنا</div>
+          <div style="font-size:12px;color:#475569;margin-top:4px;">يدعم: صور (PNG, JPG, WebP, SVG) • PDF • HTML</div>
+          <input type="file" id="muFileInput" accept="image/*,.pdf,.html,.htm" multiple style="display:none" onchange="handleModelUploadFiles(this.files)">
+        </div>
+        <div id="muUploadProgress" style="display:none;font-size:12.5px;font-weight:800;color:#0284c7;"></div>
+      </div>
+
+      <div style="background:#fff;border:1.5px solid #cbd5e1;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;">
+        <div style="font-size:14px;font-weight:900;color:#0f172a;">2️⃣ أو أضف / استبدل بقالب صفحة جاهز:</div>
+        <div class="edu-tpl-grid">
+          <button type="button" class="edu-tpl-btn" onclick="applyBuiltInPageTemplate('floral-text')">
+            <strong>🌸 صفحة إنجاز زهرية/ذهبية</strong>
+            <span>بنفس تصميم الملف مع عنوان وبطاقات نصية قابلة للتعديل</span>
+          </button>
+          <button type="button" class="edu-tpl-btn" onclick="applyBuiltInPageTemplate('gallery-grid3')">
+            <strong>🖼️ صفحة معرض شواهد (صورة كبيرة + ٣ صور)</strong>
+            <span>صناديق صور جاهزة للرفع والقص وإضافة الباركود</span>
+          </button>
+          <button type="button" class="edu-tpl-btn" onclick="applyBuiltInPageTemplate('rewards-list')">
+            <strong>🎖️ صفحة تحفيز وتكريم</strong>
+            <span>ثلاث بطاقات تكريم مع أيقونة الميدالية القابلة للتعديل</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="edu-modal-foot">
+      <button type="button" class="edu-btn soft" onclick="closeModelUploadModal()">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة معاينة الصورة بحجم كامل -->
+<div class="img-lightbox-overlay edit-only" id="imgLightboxModal" onclick="closeImageLightbox()">
+  <img id="imgLightboxTarget" src="" alt="معاينة الصورة">
+</div>
+
+<!-- مدخل مخفي لرفع صور الصناديق -->
+<input type="file" id="slotHiddenFileInput" accept="image/*" style="display:none">
+
+<!-- ===================== صفحات ملف الإنجاز المهني (13 صفحة) ===================== -->
+<div class="pages-wrap" id="pagesWrap">
+
+  <!-- 1. الغلاف -->
+  <section class="page cover">
+    <div class="monograph-outer">
+      <div class="monograph-inner">
+        <svg class="acad-corner tl" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 60V12C4 7.5 7.5 4 12 4H60"/><path d="M12 52V18C12 14.7 14.7 12 18 12H52" stroke-opacity="0.72"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/><path d="M12 24C20 24 24 20 24 12" stroke-width="1.6"/></svg>
+        <svg class="acad-corner tr" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 60V12C4 7.5 7.5 4 12 4H60"/><path d="M12 52V18C12 14.7 14.7 12 18 12H52" stroke-opacity="0.72"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/><path d="M12 24C20 24 24 20 24 12" stroke-width="1.6"/></svg>
+        <svg class="acad-corner bl" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 60V12C4 7.5 7.5 4 12 4H60"/><path d="M12 52V18C12 14.7 14.7 12 18 12H52" stroke-opacity="0.72"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/><path d="M12 24C20 24 24 20 24 12" stroke-width="1.6"/></svg>
+        <svg class="acad-corner br" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 60V12C4 7.5 7.5 4 12 4H60"/><path d="M12 52V18C12 14.7 14.7 12 18 12H52" stroke-opacity="0.72"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/><path d="M12 24C20 24 24 20 24 12" stroke-width="1.6"/></svg>
+
+        <div class="cover-hero-band editable-area" contenteditable="true">
+          <div class="cover-ministry-line">المملكة العربية السعودية &bull; وزارة التعليم</div>
+          <div class="cover-ministry-sub">الإدارة العامة للتعليم بمنطقة نجران &bull; مدرسة آمنة بنت عفان للطفولة المبكرة</div>
+          <div class="cover-gold-trim"><span class="bar"></span><span>❖</span><span class="bar"></span></div>
+        </div>
+
+        <div class="cover-body-stage">
+          <div class="cover-crest-wrap">
+            <div class="cover-emblem">✦</div>
+            <div class="cover-edition-tag editable-area" contenteditable="true">الوثيقة الرسمية المعتمدة للتوثيق المهني</div>
+          </div>
+
+          <div class="cover-title-showcase">
+            <h1 class="editable-area" contenteditable="true">ملف الإنجاز المهني</h1>
+            <p class="cover-lead editable-area" contenteditable="true">توثيق الرخصة المهنية، والشهادات المعتمدة، وشواهد التميّز التربوي</p>
+            <div class="cover-ornament-rule"><span class="bar"></span><span>❖</span><span class="bar"></span></div>
+            <div class="year editable-area" contenteditable="true">العام الدراسي ١٤٤٧ – ١٤٤٨ هـ</div>
+          </div>
+
+          <div class="meta editable-area" contenteditable="true">
+            <div class="cover-meta-item">
+              <div class="cover-meta-label">إعداد المعلمة</div>
+              <div class="cover-meta-value">أ. أسماء ياسين شامي الخيري</div>
+            </div>
+            <div class="cover-meta-item">
+              <div class="cover-meta-label">التخصص والرتبة</div>
+              <div class="cover-meta-value">اللغة العربية &bull; معلم ممارس</div>
+            </div>
+            <div class="cover-meta-item">
+              <div class="cover-meta-label">مديرة المدرسة</div>
+              <div class="cover-meta-value">أ. البتول آل دويس</div>
+            </div>
+            <div class="cover-meta-item">
+              <div class="cover-meta-label">الجهة التعليمية</div>
+              <div class="cover-meta-value">تعليم نجران &bull; آمنة بنت عفان</div>
+            </div>
+            <div class="cover-meta-item full">
+              <div class="cover-meta-label">مرجعية التوثيق</div>
+              <div class="cover-meta-value">متوافق مع معايير الجودة التربوية ومستهدفات رؤية المملكة ٢٠٣٠</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cover-bottom-bar">
+          <div class="vision-badge">
+            <span class="en-track" dir="ltr">VISION 2030</span>
+            <small>رؤية السعودية</small>
+          </div>
+          <div class="cover-footer editable-area" contenteditable="true">
+            المملكة العربية السعودية — وزارة التعليم
+            <span class="cover-footer-en en-track" dir="ltr">MINISTRY OF EDUCATION</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. المقدمة -->
+  <section class="page intro">
+    <div class="monograph-outer">
+      <div class="monograph-inner">
+        <svg class="acad-corner tl" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 60V12C4 7.5 7.5 4 12 4H60"/><path d="M12 52V18C12 14.7 14.7 12 18 12H52" stroke-opacity="0.72"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/><path d="M12 24C20 24 24 20 24 12" stroke-width="1.6"/></svg>
+        <svg class="acad-corner tr" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 60V12C4 7.5 7.5 4 12 4H60"/><path d="M12 52V18C12 14.7 14.7 12 18 12H52" stroke-opacity="0.72"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/><path d="M12 24C20 24 24 20 24 12" stroke-width="1.6"/></svg>
+        <svg class="acad-corner bl" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 60V12C4 7.5 7.5 4 12 4H60"/><path d="M12 52V18C12 14.7 14.7 12 18 12H52" stroke-opacity="0.72"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/><path d="M12 24C20 24 24 20 24 12" stroke-width="1.6"/></svg>
+        <svg class="acad-corner br" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 60V12C4 7.5 7.5 4 12 4H60"/><path d="M12 52V18C12 14.7 14.7 12 18 12H52" stroke-opacity="0.72"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/><path d="M12 24C20 24 24 20 24 12" stroke-width="1.6"/></svg>
+
+        <div class="acad-masthead">
+          <span class="acad-masthead-label editable-area" contenteditable="true">ملف الإنجاز المهني &bull; مدرسة آمنة بنت عفان</span>
+          <span class="acad-masthead-year editable-area" contenteditable="true">١٤٤٧ – ١٤٤٨ هـ</span>
+        </div>
+
+        <div class="acad-title-block">
+          <h2 class="acad-page-title editable-area" contenteditable="true">المقدمة</h2>
+          <div class="acad-title-rule"><span class="bar"></span><span>❖</span><span class="bar"></span></div>
+        </div>
+
+        <div class="intro-basmala editable-area" contenteditable="true">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+
+        <div class="intro-body">
+          <p class="editable-area" contenteditable="true">
+            الحمد لله الذي علم بالقلم، علم الإنسان ما لم يعلم، والصلاة والسلام على أشرف الأنبياء والمرسلين سيدنا محمد وعلى آله وصحبه أجمعين.
+          </p>
+          <p class="editable-area" contenteditable="true">
+            يمثل ملف الإنجاز المهني مرآة حقيقية تعكس مسيرة المعلمة التعليمية والتربوية، ويوثق ما بذلته من جهود ومبادرات وممارسات تدريسية متميزة تهدف إلى الارتقاء بمستوى الطالبات، وتحقيق جودة المخرجات التعليمية، ومواكبة مستهدفات رؤية المملكة ٢٠٣٠ في بناء جيل مبدع ومتمكن.
+          </p>
+          <p class="editable-area" contenteditable="true">
+            وقد حرصت في إعداد هذا الملف على جمع الرخصة المهنية والشهادات الرسمية الموثقة والمنجزات بصورة منهجية واضحة تعكس التطوير المستمر والأداء المهني المتجدد خلال العام الدراسي ١٤٤٧ – ١٤٤٨ هـ.
+          </p>
+          <p class="editable-area" contenteditable="true">
+            أسأل الله التوفيق والسداد، وأن يجعل هذا العمل خالصاً لوجهه الكريم، نافعاً لطالباتنا ووطننا الغالي.
+          </p>
+
+          <div class="intro-sign-card editable-area" contenteditable="true">
+            <div class="intro-sign-role">مُعدّة الملف</div>
+            <div class="intro-sign-name">أ. أسماء ياسين الخيري</div>
+            <div class="intro-sign-sub">معلمة اللغة العربية &bull; معلم ممارس</div>
+          </div>
+        </div>
+
+        <div class="acad-folio-footer">
+          <span class="editable-area" contenteditable="true">الإدارة العامة للتعليم بمنطقة نجران</span>
+          <span class="acad-folio-num">٢ / ١٣</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. الرؤية والرسالة والقيم -->
+  <section class="page academic-page">
+    <div class="monograph-outer">
+      <div class="monograph-inner">
+        <svg class="acad-corner tl" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 60V12C4 7.5 7.5 4 12 4H60"/><path d="M12 52V18C12 14.7 14.7 12 18 12H52" stroke-opacity="0.72"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/><path d="M12 24C20 24 24 20 24 12" stroke-width="1.6"/></svg>
+        <svg class="acad-corner tr" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 60V12C4 7.5 7.5 4 12 4H60"/><path d="M12 52V18C12 14.7 14.7 12 18 12H52" stroke-opacity="0.72"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/><path d="M12 24C20 24 24 20 24 12" stroke-width="1.6"/></svg>
+        <svg class="acad-corner bl" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 60V12C4 7.5 7.5 4 12 4H60"/><path d="M12 52V18C12 14.7 14.7 12 18 12H52" stroke-opacity="0.72"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/><path d="M12 24C20 24 24 20 24 12" stroke-width="1.6"/></svg>
+        <svg class="acad-corner br" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 60V12C4 7.5 7.5 4 12 4H60"/><path d="M12 52V18C12 14.7 14.7 12 18 12H52" stroke-opacity="0.72"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/><path d="M12 24C20 24 24 20 24 12" stroke-width="1.6"/></svg>
+
+        <div class="acad-masthead">
+          <span class="acad-masthead-label editable-area" contenteditable="true">ملف الإنجاز المهني &bull; الإطار الفلسفي والقيمي</span>
+          <span class="acad-masthead-year editable-area" contenteditable="true">١٤٤٧ – ١٤٤٨ هـ</span>
+        </div>
+
+        <div class="acad-title-block">
+          <h2 class="acad-page-title editable-area" contenteditable="true">الرؤية والرسالة والقيم</h2>
+          <div class="acad-title-rule"><span class="bar"></span><span>❖</span><span class="bar"></span></div>
+        </div>
+
+        <div class="charter-pair">
+          <div class="charter-card">
+            <div class="charter-head">
+              <div class="charter-mark">✦</div>
+              <h3 class="editable-area" contenteditable="true">الرؤية</h3>
+            </div>
+            <p class="editable-area" contenteditable="true">
+              الريادة في تقديم تعليم نوعي ومتميز يُلهم الطالبات للإبداع والتفكير الناقد والتعلم المستدام، ويسهم في إعداد جيل واعٍ معتز بقيمه الدينية والوطنية ومنافس عالمياً وفق مستهدفات رؤية المملكة ٢٠٣٠.
+            </p>
+          </div>
+
+          <div class="charter-card accent-gold">
+            <div class="charter-head">
+              <div class="charter-mark">❖</div>
+              <h3 class="editable-area" contenteditable="true">الرسالة</h3>
+            </div>
+            <p class="editable-area" contenteditable="true">
+              توفير بيئة تعليمية جاذبة ومحفزة تعتمد على الاستراتيجيات الحديثة والتقنيات الرقمية والتقويم المستمر، وتعمل على تنمية مهارات الطالبات المعرفية والسلوكية بالشراكة الفاعلة مع الأسرة والمجتمع المدرسي.
+            </p>
+          </div>
+        </div>
+
+        <div class="values-section-box">
+          <div class="values-section-head">
+            <h3 class="editable-area" contenteditable="true">القيم التربوية والمهنية</h3>
+          </div>
+          <div class="values-grid">
+            <div class="value-tile editable-area" contenteditable="true">
+              <div class="value-num">٠١</div>
+              <div class="value-text">
+                <strong>الإتقان والجودة</strong>
+                <span>السعي الدائم لتقديم أفضل الممارسات التعليمية والتربوية.</span>
+              </div>
+            </div>
+            <div class="value-tile editable-area" contenteditable="true">
+              <div class="value-num">٠٢</div>
+              <div class="value-text">
+                <strong>الإبداع والابتكار</strong>
+                <span>توظيف أساليب تدريس متجددة ومبتكرة تحفز التفكير.</span>
+              </div>
+            </div>
+            <div class="value-tile editable-area" contenteditable="true">
+              <div class="value-num">٠٣</div>
+              <div class="value-text">
+                <strong>الانتماء والمواطنة</strong>
+                <span>غرس حب الوطن والولاء والاعتزاز بالهوية الوطنية.</span>
+              </div>
+            </div>
+            <div class="value-tile editable-area" contenteditable="true">
+              <div class="value-num">٠٤</div>
+              <div class="value-text">
+                <strong>التعاون وروح الفريق</strong>
+                <span>تعزيز التواصل الإيجابي مع الزميلات وأولياء الأمور.</span>
+              </div>
+            </div>
+            <div class="value-tile editable-area" contenteditable="true">
+              <div class="value-num">٠٥</div>
+              <div class="value-text">
+                <strong>الأمانة والمسؤولية</strong>
+                <span>الالتزام بأخلاقيات مهنة التعليم ورعاية حقوق المتعلمات.</span>
+              </div>
+            </div>
+            <div class="value-tile editable-area" contenteditable="true">
+              <div class="value-num">٠٦</div>
+              <div class="value-text">
+                <strong>التحفيز والتقدير</strong>
+                <span>تشجيع الطالبات على التميز والسلوك الإيجابي والمبادرة.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="acad-folio-footer">
+          <span class="editable-area" contenteditable="true">مدرسة آمنة بنت عفان للطفولة المبكرة</span>
+          <span class="acad-folio-num">٣ / ١٣</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. الأهداف العامة لسياسة التعليم في المملكة -->
+  <section class="page academic-page">
+    <div class="monograph-outer">
+      <div class="monograph-inner">
+        <svg class="acad-corner tl" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 60V12C4 7.5 7.5 4 12 4H60"/><path d="M12 52V18C12 14.7 14.7 12 18 12H52" stroke-opacity="0.72"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/><path d="M12 24C20 24 24 20 24 12" stroke-width="1.6"/></svg>
+        <svg class="acad-corner tr" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 60V12C4 7.5 7.5 4 12 4H60"/><path d="M12 52V18C12 14.7 14.7 12 18 12H52" stroke-opacity="0.72"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/><path d="M12 24C20 24 24 20 24 12" stroke-width="1.6"/></svg>
+        <svg class="acad-corner bl" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 60V12C4 7.5 7.5 4 12 4H60"/><path d="M12 52V18C12 14.7 14.7 12 18 12H52" stroke-opacity="0.72"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/><path d="M12 24C20 24 24 20 24 12" stroke-width="1.6"/></svg>
+        <svg class="acad-corner br" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 60V12C4 7.5 7.5 4 12 4H60"/><path d="M12 52V18C12 14.7 14.7 12 18 12H52" stroke-opacity="0.72"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/><path d="M12 24C20 24 24 20 24 12" stroke-width="1.6"/></svg>
+
+        <div class="acad-masthead">
+          <span class="acad-masthead-label editable-area" contenteditable="true">ملف الإنجاز المهني &bull; المرجعية الوطنية للتعليم</span>
+          <span class="acad-masthead-year editable-area" contenteditable="true">١٤٤٧ – ١٤٤٨ هـ</span>
+        </div>
+
+        <div class="acad-title-block" style="margin-bottom:14px;">
+          <h2 class="acad-page-title editable-area" contenteditable="true" style="font-size:31px;">الأهداف العامة لسياسة التعليم في المملكة</h2>
+          <div class="acad-title-rule"><span class="bar"></span><span>❖</span><span class="bar"></span></div>
+        </div>
+
+        <ol class="goals-ledger">
+          <li><span class="goal-idx">٠١</span><span class="goal-copy editable-area" contenteditable="true">تنمية روح الولاء لشريعة الإسلام، والبراءة من كل نظام أو مبدأ يخالف هذه الشريعة، واستقامة الأعمال والتصرفات وفق أحكامها.</span></li>
+          <li><span class="goal-idx">٠٢</span><span class="goal-copy editable-area" contenteditable="true">غرس العقيدة الإسلامية الصحيحة وتنشئة الطالبة تنشئة إسلامية متكاملة في خلقها وجسمها وعقلها ولغتها وانتمائها إلى أمة الإسلام.</span></li>
+          <li><span class="goal-idx">٠٣</span><span class="goal-copy editable-area" contenteditable="true">تعزيز قيم المواطنة والانتماء للوطن الغالي وقيادته الرشيدة، والمحافظة على مكتسباته ووحدته الوطنية.</span></li>
+          <li><span class="goal-idx">٠٤</span><span class="goal-copy editable-area" contenteditable="true">تزويد الطالبات بالقدر المناسب من المعلومات الثقافية والخبرات المختلفة التي تجعل منهن عضوات فاعلات في المجتمع.</span></li>
+          <li><span class="goal-idx">٠٥</span><span class="goal-copy editable-area" contenteditable="true">تنمية إحساس الطالبات بمشكلات المجتمع الثقافية والاقتصادية والاجتماعية وإعدادهن للإسهام في حلها.</span></li>
+          <li><span class="goal-idx">٠٦</span><span class="goal-copy editable-area" contenteditable="true">تأكيد كرامة الفرد وتوفير الفرص المناسبة لتنمية قدراته حتى يستطيع المساهمة في نهضة الأمة.</span></li>
+          <li><span class="goal-idx">٠٧</span><span class="goal-copy editable-area" contenteditable="true">تشجيع وتنمية روح البحث والتفكير العلميين، وتقوية القدرة على المشاهدة والتأمل وتنمية المهارات التقنية والرقمية.</span></li>
+          <li><span class="goal-idx">٠٨</span><span class="goal-copy editable-area" contenteditable="true">الاهتمام بالإنجازات العالمية في ميادين العلوم والآداب والفنون المباحة، وإبراز دور علماء الإسلام فيها.</span></li>
+          <li><span class="goal-idx">٠٩</span><span class="goal-copy editable-area" contenteditable="true">إكساب الطالبات مهارات التعلم الذاتي والتفكير الناقد والإبداعي بما يواكب متطلبات العصر ورؤية المملكة ٢٠٣٠.</span></li>
+          <li><span class="goal-idx">١٠</span><span class="goal-copy editable-area" contenteditable="true">تحقيق التكامل بين المدرسة والأسرة والمجتمع لتربية جيل واعٍ ومسؤول وقادر على البناء والعطاء.</span></li>
+        </ol>
+
+        <div class="acad-folio-footer">
+          <span class="editable-area" contenteditable="true">وزارة التعليم &bull; المملكة العربية السعودية</span>
+          <span class="acad-folio-num">٤ / ١٣</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. الرخصة المهنية التعليمية -->
+  <section class="page cert-showcase">
+    <img class="cs-bg-img" loading="eager" decoding="sync" src="/assets/aistudio/1797763653860_3448d8fa.jpg" alt="">
+    <div class="cs-scroll-patch">
+      <h2 class="cs-title-text editable-area" contenteditable="true">الرخصة المهنية<br>التعليمية</h2>
+    </div>
+    <div class="cs-caption-strip">
+      <div class="cs-caption-pill editable-area" contenteditable="true">معلم ممارس &bull; اللغة العربية &bull; رقم الرخصة: 21100202039304 &bull; صالحة حتى ٢٠٢٨/٠٦/٠١ م</div>
+    </div>
+    <div class="cs-cartouche is-landscape">
+      <div class="cs-cartouche-inner">
+        <img class="cs-cert-img" loading="eager" decoding="sync" src="/assets/aistudio/IMG-20261219-WA0071_1ac83d88.jpg" alt="الرخصة المهنية التعليمية - أسماء ياسين شامي الخيري" onclick="openImageLightbox(this.src)">
+      </div>
+    </div>
+    <div class="cs-folio-tag">٥ / ١٣</div>
+  </section>
+
+  <!-- 6. شهادة حضور الدرس التطبيقي «الإحسان إلى الحيوان» -->
+  <section class="page cert-showcase">
+    <img class="cs-bg-img" loading="eager" decoding="sync" src="/assets/aistudio/1797763653860_3448d8fa.jpg" alt="">
+    <div class="cs-scroll-patch">
+      <h2 class="cs-title-text compact editable-area" contenteditable="true">شهادة الدرس التطبيقي<br>«الإحسان إلى الحيوان»</h2>
+    </div>
+    <div class="cs-caption-strip">
+      <div class="cs-caption-pill editable-area" contenteditable="true">مادة الدراسات الإسلامية &bull; تقديم: أ. أحلام يحيى حنتول &bull; الخميس ١٤٤٨/٧/١ هـ</div>
+    </div>
+    <div class="cs-cartouche is-landscape">
+      <div class="cs-cartouche-inner">
+        <img class="cs-cert-img" loading="eager" decoding="sync" src="/assets/aistudio/w26_wa0003_cert_animals.jpg" onerror="this.onerror=null;this.src='/assets/aistudio/Screenshot_20261220-125907-433_12135a25.png';" alt="شهادة شكر وتقدير - الدرس التطبيقي الإحسان إلى الحيوان" onclick="openImageLightbox(this.src)">
+      </div>
+    </div>
+    <div class="cs-folio-tag">٦ / ١٣</div>
+  </section>
+
+  <!-- 7. شهادة حضور الدرس التطبيقي لحرف (ش) -->
+  <section class="page cert-showcase">
+    <img class="cs-bg-img" loading="eager" decoding="sync" src="/assets/aistudio/1797763653860_3448d8fa.jpg" alt="">
+    <div class="cs-scroll-patch">
+      <h2 class="cs-title-text compact editable-area" contenteditable="true">شهادة الدرس التطبيقي<br>لحرف (ش)</h2>
+    </div>
+    <div class="cs-caption-strip">
+      <div class="cs-caption-pill editable-area" contenteditable="true">مادة لغتي الجميلة &bull; الصف الأول الابتدائي &bull; المنفذة: أ. عائشة معشي</div>
+    </div>
+    <div class="cs-cartouche is-landscape">
+      <div class="cs-cartouche-inner">
+        <img class="cs-cert-img" loading="eager" decoding="sync" src="/assets/aistudio/w26_wa0032_cert_sheen.jpg" onerror="this.onerror=null;this.src='/assets/aistudio/IMG-20261215-WA0032_d7bc3d79.jpg';" alt="شهادة شكر وتقدير - الدرس التطبيقي لحرف ش" onclick="openImageLightbox(this.src)">
+      </div>
+    </div>
+    <div class="cs-folio-tag">٧ / ١٣</div>
+  </section>
+
+  <!-- 8. شهادة إتمام تدريب — ورشة الأمن السيبراني -->
+  <section class="page cert-showcase">
+    <img class="cs-bg-img" loading="eager" decoding="sync" src="/assets/aistudio/1797763653860_3448d8fa.jpg" alt="">
+    <div class="cs-scroll-patch">
+      <h2 class="cs-title-text compact editable-area" contenteditable="true">شهادة إتمام تدريب<br>«ورشة الأمن السيبراني»</h2>
+    </div>
+    <div class="cs-caption-strip">
+      <div class="cs-caption-pill editable-area" contenteditable="true">وزارة التعليم &bull; برنامج إلزامي (غير متزامن) &bull; ١٢ سبتمبر ٢٠٢٦ م &bull; ساعتان تدريبيتان</div>
+    </div>
+    <div class="cs-cartouche is-landscape">
+      <div class="cs-cartouche-inner">
+        <img class="cs-cert-img" loading="eager" decoding="sync" src="/assets/aistudio/Screenshot_20261220-201705-461_7551b034.png" alt="شهادة إتمام تدريب - ورشة الأمن السيبراني - أسماء ياسين شامي الخيري" onclick="openImageLightbox(this.src)">
+      </div>
+    </div>
+    <div class="cs-folio-tag">٨ / ١٣</div>
+  </section>
+
+  <!-- 9. شهادة إتمام تدريب — ورشة إدارة المخاطر -->
+  <section class="page cert-showcase">
+    <img class="cs-bg-img" loading="eager" decoding="sync" src="/assets/aistudio/1797763653860_3448d8fa.jpg" alt="">
+    <div class="cs-scroll-patch">
+      <h2 class="cs-title-text compact editable-area" contenteditable="true">شهادة إتمام تدريب<br>«ورشة إدارة المخاطر»</h2>
+    </div>
+    <div class="cs-caption-strip">
+      <div class="cs-caption-pill editable-area" contenteditable="true">وزارة التعليم &bull; برنامج إلزامي (غير متزامن) &bull; ١٢ سبتمبر ٢٠٢٦ م &bull; ساعتان تدريبيتان</div>
+    </div>
+    <div class="cs-cartouche is-landscape">
+      <div class="cs-cartouche-inner">
+        <img class="cs-cert-img" loading="eager" decoding="sync" src="/assets/aistudio/Screenshot_20261220-201717-960_ceda8de1.png" alt="شهادة إتمام تدريب - ورشة إدارة المخاطر - أسماء ياسين شامي الخيري" onclick="openImageLightbox(this.src)">
+      </div>
+    </div>
+    <div class="cs-folio-tag">٩ / ١٣</div>
+  </section>
+
+  <!-- 10. شهادة إتمام تدريب — الذكاء الاصطناعي وقيادة التغيير -->
+  <section class="page cert-showcase">
+    <img class="cs-bg-img" loading="eager" decoding="sync" src="/assets/aistudio/1797763653860_3448d8fa.jpg" alt="">
+    <div class="cs-scroll-patch">
+      <h2 class="cs-title-text compact editable-area" contenteditable="true">شهادة إتمام تدريب<br>«الذكاء الاصطناعي وقيادة التغيير»</h2>
+    </div>
+    <div class="cs-caption-strip">
+      <div class="cs-caption-pill editable-area" contenteditable="true">وزارة التعليم &bull; برنامج إلكتروني (غير متزامن) &bull; ٢١ سبتمبر ٢٠٢٦ م &bull; ساعتان تدريبيتان</div>
+    </div>
+    <div class="cs-cartouche is-landscape">
+      <div class="cs-cartouche-inner">
+        <img class="cs-cert-img" loading="eager" decoding="sync" src="/assets/aistudio/IMG-20261220-WA0051_415da719.jpg" alt="شهادة إتمام تدريب - الذكاء الاصطناعي وقيادة التغيير - أسماء ياسين شامي الخيري" onclick="openImageLightbox(this.src)">
+      </div>
+    </div>
+    <div class="cs-folio-tag">١٠ / ١٣</div>
+  </section>
+
+  <!-- 11. شهادة إتمام تدريب — التخطيط الإستراتيجي -->
+  <section class="page cert-showcase">
+    <img class="cs-bg-img" loading="eager" decoding="sync" src="/assets/aistudio/1797763653860_3448d8fa.jpg" alt="">
+    <div class="cs-scroll-patch">
+      <h2 class="cs-title-text compact editable-area" contenteditable="true">شهادة إتمام تدريب<br>«التخطيط الإستراتيجي»</h2>
+    </div>
+    <div class="cs-caption-strip">
+      <div class="cs-caption-pill editable-area" contenteditable="true">وزارة التعليم &bull; برنامج إلكتروني (غير متزامن) &bull; ٢٢ سبتمبر ٢٠٢٦ م &bull; ساعتان تدريبيتان</div>
+    </div>
+    <div class="cs-cartouche is-landscape">
+      <div class="cs-cartouche-inner">
+        <img class="cs-cert-img" loading="eager" decoding="sync" src="/assets/aistudio/IMG-20261220-WA0027_c7df9477.jpg" alt="شهادة إتمام تدريب - التخطيط الإستراتيجي - أسماء ياسين شامي الخيري" onclick="openImageLightbox(this.src)">
+      </div>
+    </div>
+    <div class="cs-folio-tag">١١ / ١٣</div>
+  </section>
+
+  <!-- 12. شهادة إتمام تدريب — التعامل مع ضغوط العمل -->
+  <section class="page cert-showcase">
+    <img class="cs-bg-img" loading="eager" decoding="sync" src="/assets/aistudio/1797763653860_3448d8fa.jpg" alt="">
+    <div class="cs-scroll-patch">
+      <h2 class="cs-title-text compact editable-area" contenteditable="true">شهادة إتمام تدريب<br>«التعامل مع ضغوط العمل»</h2>
+    </div>
+    <div class="cs-caption-strip">
+      <div class="cs-caption-pill editable-area" contenteditable="true">وزارة التعليم &bull; برنامج إلكتروني (غير متزامن) &bull; ٢٤ سبتمبر ٢٠٢٦ م &bull; ساعتان تدريبيتان</div>
+    </div>
+    <div class="cs-cartouche is-landscape">
+      <div class="cs-cartouche-inner">
+        <img class="cs-cert-img" loading="eager" decoding="sync" src="/assets/aistudio/IMG-20261220-WA0050_f7b662b7.jpg" alt="شهادة إتمام تدريب - التعامل مع ضغوط العمل - أسماء ياسين شامي الخيري" onclick="openImageLightbox(this.src)">
+      </div>
+    </div>
+    <div class="cs-folio-tag">١٢ / ١٣</div>
+  </section>
+
+  <!-- 13. الخاتمة (صفحة كاملة بالصورة المرفقة) -->
+  <section class="page closing-page">
+    <img class="closing-full-img" loading="eager" decoding="sync" src="/assets/aistudio/1797763653860_3448d8fa.jpg" alt="الخاتمة - شكراً لطيب المتابعة وحسن الاطلاع" onclick="openImageLightbox(this.src)">
+    <div class="closing-folio-tag">١٣ / ١٣</div>
+  </section>
+
+</div>
+
+<script>
+const ACHIEVEMENT_STORAGE_KEY = 'achievement_portfolio_data_v1';
+const DEFAULT_CONTENT_VERSION = '2026-12-20-v9';
+const CANVA_SELECTED_STORAGE_KEY = 'edu_canva_selected_achievement_v1';
+const CANVA_ACTIVE_STORAGE_KEY = 'edu_canva_active_achievement_v1';
+const CANVA_CATALOG_CACHE_KEY = 'edu_canva_catalog_cache_v2';
+
+let isDirty = false;
+let isPrintPreview = false;
+let previewZoomMode = 'fit';
+let isExportingPdf = false;
+let lastPdfBlobUrl = null;
+let appConfirmCallback = null;
+let activeSlotForUpload = null;
+let activeSlotForQr = null;
+let slotUploadWantsCrop = false;
+let canvaFetchedTemplates = [];
+let canvaSelectedCategory = 'all';
+let canvaCheckedIds = new Set();
+let canvaCollectedTemplates = [];
+let activeCanvaTemplate = null;
+let livePreviewCanvaId = null;
+
+try {
+  const savedCol = JSON.parse(localStorage.getItem(CANVA_SELECTED_STORAGE_KEY) || '[]');
+  if (Array.isArray(savedCol)) canvaCollectedTemplates = savedCol;
+} catch (e) {}
+
+const fmtBar = document.getElementById('fmtBar');
+const statusMsg = document.getElementById('statusMsg');
+
+function escAttr(str) {
+  return String(str || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function notifyParentToolState(extra) {
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage(Object.assign({
+        type: 'eduToolState',
+        tool: 'achievement_portfolio',
+        status: statusMsg ? statusMsg.textContent : '',
+        preview: isPrintPreview
+      }, extra || {}), '*');
+    }
+  } catch (e) {}
+}
+
+function setStatus(msg) {
+  if (statusMsg) statusMsg.textContent = msg;
+  notifyParentToolState({ status: msg });
+}
+
+function markUserEdited() {
+  isDirty = true;
+}
+
+function goBackToDashboard() {
+  if (window.history.length > 1) window.history.back();
+  else window.location.href = '/';
+}
+
+/* ============ نافذة التأكيد داخل التطبيق ============ */
+function showAppConfirm(title, message, onConfirm) {
+  appConfirmCallback = typeof onConfirm === 'function' ? onConfirm : null;
+  const t = document.getElementById('appConfirmTitle');
+  const m = document.getElementById('appConfirmMessage');
+  const ok = document.getElementById('appConfirmOkBtn');
+  if (t) t.textContent = title || 'تأكيد الإجراء';
+  if (m) m.textContent = message || '';
+  if (ok) ok.onclick = () => closeAppConfirm(true);
+  document.getElementById('appConfirmModal')?.classList.add('show');
+}
+
+function closeAppConfirm(confirmed) {
+  document.getElementById('appConfirmModal')?.classList.remove('show');
+  const cb = appConfirmCallback;
+  appConfirmCallback = null;
+  if (confirmed && cb) cb();
+}
+
+/* ============ معاينة الصور بحجم كامل ============ */
+function openImageLightbox(src) {
+  if (!src) return;
+  const img = document.getElementById('imgLightboxTarget');
+  if (img) img.src = src;
+  document.getElementById('imgLightboxModal')?.classList.add('show');
+}
+function closeImageLightbox() {
+  document.getElementById('imgLightboxModal')?.classList.remove('show');
+}
+
+/* ============ أدوات مساعدة للصور ============ */
+function readFileAsDataUrl(file) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+    reader.onerror = () => resolve('');
+    reader.readAsDataURL(file);
+  });
+}
+
+function compressDataUrl(dataUrl, maxDim = 1300, quality = 0.86) {
+  return new Promise((resolve) => {
+    if (!dataUrl || /^data:image\/svg\+xml/i.test(dataUrl)) return resolve(dataUrl);
+    const img = new Image();
+    img.onload = () => {
+      let w = img.naturalWidth || img.width;
+      let h = img.naturalHeight || img.height;
+      if (w > maxDim || h > maxDim) {
+        const ratio = Math.min(maxDim / w, maxDim / h);
+        w = Math.max(1, Math.round(w * ratio));
+        h = Math.max(1, Math.round(h * ratio));
+      }
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      try {
+        resolve(c.toDataURL('image/jpeg', quality));
+      } catch (e) {
+        resolve(dataUrl);
+      }
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
+
+/* ============ باركود QR ============ */
+function renderSlotQr(badgeEl) {
+  if (!badgeEl) return;
+  const url = badgeEl.dataset.qrUrl || '';
+  const target = badgeEl.querySelector('.slot-qr-canvas');
+  if (!target || !url) return;
+  target.innerHTML = '';
+  if (typeof window.QRCode === 'function') {
+    try {
+      new window.QRCode(target, {
+        text: url,
+        width: 52,
+        height: 52,
+        colorDark: '#0f172a',
+        colorLight: '#ffffff',
+        correctLevel: window.QRCode.CorrectLevel ? window.QRCode.CorrectLevel.M : 0
+      });
+    } catch (e) {}
+  }
+}
+
+function renderAllQrSlots(root = document) {
+  root.querySelectorAll('.slot-qr-badge').forEach(renderSlotQr);
+}
+
+/* ============ تهيئة صناديق الصور والشواهد التفاعلية ============ */
+function ensureSlotControls(box) {
+  if (!box) return;
+  const hasImg = Boolean(box.querySelector('img.slot-media-img'));
+  box.classList.toggle('has-media', hasImg);
+
+  let ph = box.querySelector('.slot-placeholder');
+  if (!hasImg && !ph) {
+    ph = document.createElement('div');
+    ph.className = 'slot-placeholder edit-only';
+    ph.innerHTML = '<span class="slot-ic">🖼️</span><span>اضغط لإضافة صورة شاهد</span>';
+    box.appendChild(ph);
+  } else if (hasImg && ph) {
+    ph.remove();
+  }
+
+  let actions = box.querySelector('.slot-actions');
+  if (!actions) {
+    actions = document.createElement('div');
+    actions.className = 'slot-actions edit-only';
+    actions.innerHTML = `
+      <button type="button" data-act="upload" title="رفع صورة">📤 رفع</button>
+      <button type="button" data-act="crop" title="رفع وقص">✂️ قص</button>
+      <button type="button" data-act="qr" title="إضافة رابط وباركود QR">🔗 QR</button>
+      <button type="button" data-act="zoom" title="معاينة الصورة">👁️</button>
+      <button type="button" data-act="del" class="s-del" title="حذف الصورة">🗑️</button>
+    `;
+    box.appendChild(actions);
+    actions.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('button[data-act]');
+      if (!btn) return;
+      ev.stopPropagation();
+      const act = btn.dataset.act;
+      if (act === 'upload') triggerSlotUpload(box, false);
+      else if (act === 'crop') triggerSlotUpload(box, true);
+      else if (act === 'qr') openSlotQrModal(box);
+      else if (act === 'zoom') {
+        const im = box.querySelector('img.slot-media-img');
+        if (im) openImageLightbox(im.src);
+      } else if (act === 'del') {
+        box.querySelectorAll('img.slot-media-img').forEach(n => n.remove());
+        ensureSlotControls(box);
+        markUserEdited();
+        setStatus('🗑️ تم حذف الصورة من الإطار');
+      }
+    });
+  }
+
+  if (!box.dataset.slotBound) {
+    box.dataset.slotBound = '1';
+    box.addEventListener('click', (ev) => {
+      if (document.body.classList.contains('print-preview-mode')) return;
+      if (ev.target.closest('.slot-actions') || ev.target.closest('.slot-qr-badge')) return;
+      const im = box.querySelector('img.slot-media-img');
+      if (im) openImageLightbox(im.src);
+      else triggerSlotUpload(box, false);
+    });
+  }
+}
+
+function triggerSlotUpload(box, wantsCrop) {
+  activeSlotForUpload = box;
+  slotUploadWantsCrop = Boolean(wantsCrop);
+  const inp = document.getElementById('slotHiddenFileInput');
+  if (inp) {
+    inp.value = '';
+    inp.click();
+  }
+}
+
+document.getElementById('slotHiddenFileInput')?.addEventListener('change', async (ev) => {
+  const file = ev.target.files && ev.target.files[0];
+  ev.target.value = '';
+  const box = activeSlotForUpload;
+  activeSlotForUpload = null;
+  if (!file || !box) return;
+
+  const insertImage = async (rawUrl) => {
+    const comp = await compressDataUrl(rawUrl, 1300, 0.86);
+    box.querySelectorAll('img.slot-media-img').forEach(n => n.remove());
+    const img = document.createElement('img');
+    img.className = 'slot-media-img';
+    img.src = comp;
+    img.alt = 'شاهد مصور';
+    box.insertBefore(img, box.firstChild);
+    ensureSlotControls(box);
+    markUserEdited();
+    setStatus('✅ تم إدراج الصورة في الإطار بنجاح');
+  };
+
+  if (slotUploadWantsCrop && window.EduImageCropper && typeof window.EduImageCropper.openQueue === 'function') {
+    window.EduImageCropper.openQueue([file], (croppedUrl) => {
+      insertImage(croppedUrl);
+    });
+  } else {
+    const raw = await readFileAsDataUrl(file);
+    if (raw) await insertImage(raw);
+  }
+});
+
+function openSlotQrModal(box) {
+  activeSlotForQr = box;
+  const badge = box.querySelector('.slot-qr-badge');
+  const urlInp = document.getElementById('slotQrUrlInput');
+  const titleInp = document.getElementById('slotQrTitleInput');
+  if (urlInp) urlInp.value = badge ? (badge.dataset.qrUrl || '') : '';
+  if (titleInp) titleInp.value = badge ? (badge.dataset.qrTitle || 'رابط الشاهد') : 'رابط الشاهد';
+  document.getElementById('slotQrModal')?.classList.add('show');
+}
+
+function closeSlotQrModal() {
+  document.getElementById('slotQrModal')?.classList.remove('show');
+  activeSlotForQr = null;
+}
+
+function saveSlotQr() {
+  if (!activeSlotForQr) return;
+  const url = (document.getElementById('slotQrUrlInput')?.value || '').trim();
+  const title = (document.getElementById('slotQrTitleInput')?.value || 'رابط الشاهد').trim();
+  if (!url) {
+    setStatus('⚠️ أدخل رابطاً صحيحاً أولاً');
+    return;
+  }
+  activeSlotForQr.querySelectorAll('.slot-qr-badge').forEach(n => n.remove());
+  const badge = document.createElement('div');
+  badge.className = 'slot-qr-badge';
+  badge.dataset.qrUrl = url;
+  badge.dataset.qrTitle = title;
+  badge.innerHTML = `<div class="slot-qr-canvas"></div><a href="${escAttr(url)}" target="_blank" rel="noopener noreferrer">${escAttr(title)}</a>`;
+  activeSlotForQr.appendChild(badge);
+  renderSlotQr(badge);
+  markUserEdited();
+  closeSlotQrModal();
+  setStatus('✅ تم إضافة باركود QR للشاهد');
+}
+
+function removeSlotQr() {
+  if (!activeSlotForQr) return;
+  activeSlotForQr.querySelectorAll('.slot-qr-badge').forEach(n => n.remove());
+  markUserEdited();
+  closeSlotQrModal();
+  setStatus('🗑️ تم حذف الباركود');
+}
+
+/* ============ شريط التحكم العائم في كل صفحة ============ */
+function refreshPageToolsBars() {
+  const pages = Array.from(document.querySelectorAll('#pagesWrap > .page'));
+  const total = pages.length;
+  pages.forEach((page, idx) => {
+    let bar = page.querySelector('.page-tools-bar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.className = 'page-tools-bar edit-only';
+      page.appendChild(bar);
+    }
+    bar.innerHTML = `
+      <span class="pt-num">صفحة ${idx + 1}/${total}</span>
+      <button type="button" data-pt="up" title="تحريك لأعلى" ${idx === 0 ? 'disabled style="opacity:.4"' : ''}>↑</button>
+      <button type="button" data-pt="down" title="تحريك لأسفل" ${idx === total - 1 ? 'disabled style="opacity:.4"' : ''}>↓</button>
+      <button type="button" data-pt="dup" title="تكرار الصفحة">⧉</button>
+      <button type="button" data-pt="replace" class="pt-replace" title="استبدال أو إدراج نموذج">🔄</button>
+      <button type="button" data-pt="del" class="pt-del" title="حذف الصفحة">✕</button>
+    `;
+    bar.onclick = (ev) => {
+      const btn = ev.target.closest('button[data-pt]');
+      if (!btn || btn.disabled) return;
+      ev.stopPropagation();
+      const wrap = document.getElementById('pagesWrap');
+      const act = btn.dataset.pt;
+      if (act === 'up' && page.previousElementSibling) {
+        wrap.insertBefore(page, page.previousElementSibling);
+        enhancePortfolioEditability();
+        markUserEdited();
+      } else if (act === 'down' && page.nextElementSibling) {
+        wrap.insertBefore(page.nextElementSibling, page);
+        enhancePortfolioEditability();
+        markUserEdited();
+      } else if (act === 'dup') {
+        const clone = page.cloneNode(true);
+        clone.querySelectorAll('.page-tools-bar').forEach(n => n.remove());
+        clone.querySelectorAll('[data-slot-bound]').forEach(n => delete n.dataset.slotBound);
+        wrap.insertBefore(clone, page.nextSibling);
+        enhancePortfolioEditability();
+        markUserEdited();
+        clone.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setStatus('⧉ تم تكرار الصفحة بنجاح');
+      } else if (act === 'replace') {
+        openModelUploadModal({ mode: 'replace-page', pageEl: page });
+      } else if (act === 'del') {
+        if (document.querySelectorAll('#pagesWrap > .page').length <= 1) {
+          setStatus('⚠️ لا يمكن حذف آخر صفحة في الملف');
+          return;
+        }
+        showAppConfirm('حذف الصفحة', 'هل تريد بالتأكيد حذف هذه الصفحة من ملف الإنجاز؟', () => {
+          page.remove();
+          enhancePortfolioEditability();
+          markUserEdited();
+          setStatus('🗑️ تم حذف الصفحة');
+        });
+      }
+    };
+  });
+  const counter = document.getElementById('previewPageCounter');
+  if (counter) counter.textContent = `إجمالي الصفحات: ${total} صفحة A4`;
+}
+
+function enhancePortfolioEditability() {
+  document.querySelectorAll('#pagesWrap .empty-box, #pagesWrap .large-box, #pagesWrap .tall-box').forEach(ensureSlotControls);
+  document.querySelectorAll('#pagesWrap .editable-area').forEach(el => {
+    if (!el.hasAttribute('contenteditable')) el.setAttribute('contenteditable', 'true');
+  });
+  refreshPageToolsBars();
+  renderAllQrSlots();
+}
+
+/* ============ شريط التنسيق العائم ============ */
+function execCmd(cmd, value) {
+  document.execCommand(cmd, false, value || null);
+  markUserEdited();
+}
+
+function changeSize(delta) {
+  const sel = window.getSelection();
+  if (!sel || !sel.rangeCount || sel.isCollapsed) return;
+  const node = sel.anchorNode && sel.anchorNode.nodeType === 3 ? sel.anchorNode.parentElement : sel.anchorNode;
+  if (!node) return;
+  const current = parseFloat(window.getComputedStyle(node).fontSize || '16');
+  const next = Math.max(10, Math.min(72, current + delta));
+  node.style.fontSize = next + 'px';
+  markUserEdited();
+}
+
+document.addEventListener('selectionchange', () => {
+  if (!fmtBar || document.body.classList.contains('print-preview-mode')) return;
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed || !sel.rangeCount) {
+    fmtBar.classList.remove('show');
+    return;
+  }
+  const anchor = sel.anchorNode && sel.anchorNode.nodeType === 3 ? sel.anchorNode.parentElement : sel.anchorNode;
+  if (!anchor || !anchor.closest('#pagesWrap [contenteditable="true"]')) {
+    fmtBar.classList.remove('show');
+    return;
+  }
+  const rect = sel.getRangeAt(0).getBoundingClientRect();
+  if (!rect || (!rect.width && !rect.height)) return;
+  fmtBar.style.top = Math.max(8, rect.top - 48) + 'px';
+  fmtBar.style.left = Math.max(8, Math.min(window.innerWidth - 310, rect.left + rect.width / 2 - 140)) + 'px';
+  fmtBar.classList.add('show');
+});
+
+document.addEventListener('input', (ev) => {
+  if (ev.target && ev.target.closest('#pagesWrap')) {
+    markUserEdited();
+  }
+});
+
+/* ============ الحفظ والاسترجاع وإعادة التعيين ============ */
+function saveData(silent) {
+  const wrap = document.getElementById('pagesWrap');
+  if (!wrap) return;
+  try {
+    const clone = wrap.cloneNode(true);
+    clone.querySelectorAll('.page-tools-bar, .slot-actions, .slot-placeholder, .preview-page-badge').forEach(n => n.remove());
+    clone.querySelectorAll('[data-slot-bound]').forEach(n => delete n.dataset.slotBound);
+    const payload = {
+      version: DEFAULT_CONTENT_VERSION,
+      savedAt: new Date().toISOString(),
+      html: clone.innerHTML
+    };
+    localStorage.setItem(ACHIEVEMENT_STORAGE_KEY, JSON.stringify(payload));
+    isDirty = false;
+    if (!silent) setStatus('✅ تم حفظ ملف الإنجاز بنجاح');
+  } catch (e) {
+    setStatus('⚠️ تعذر الحفظ (قد تكون الصور كبيرة جداً)');
+  }
+}
+
+function loadData(silent) {
+  const raw = localStorage.getItem(ACHIEVEMENT_STORAGE_KEY);
+  if (!raw) {
+    if (!silent) setStatus('ℹ️ لا توجد نسخة محفوظة مسبقاً');
+    return false;
+  }
+  try {
+    const data = JSON.parse(raw);
+    if (!data || !data.html) {
+      if (!silent) setStatus('ℹ️ النسخة المحفوظة غير صالحة');
+      return false;
+    }
+    if (silent && data.version !== DEFAULT_CONTENT_VERSION) {
+      try { localStorage.removeItem(ACHIEVEMENT_STORAGE_KEY); } catch (e) {}
+      return false;
+    }
+    const wrap = document.getElementById('pagesWrap');
+    if (!wrap) return false;
+    wrap.innerHTML = data.html;
+    enhancePortfolioEditability();
+    isDirty = false;
+    if (!silent) setStatus('✅ تم استرجاع النسخة المحفوظة');
+    return true;
+  } catch (e) {
+    if (!silent) setStatus('❌ تعذر استرجاع النسخة المحفوظة');
+    return false;
+  }
+}
+
+function resetAll() {
+  showAppConfirm(
+    'إعادة تعيين ملف الإنجاز',
+    'هل أنت متأكد من حذف جميع التعديلات والصور المضافة واستعادة النموذج الأصلي؟',
+    () => {
+      try { localStorage.removeItem(ACHIEVEMENT_STORAGE_KEY); } catch (e) {}
+      try { localStorage.removeItem(CANVA_ACTIVE_STORAGE_KEY); } catch (e) {}
+      window.location.reload();
+    }
+  );
+}
+
+/* ============ إضافة صفحة جديدة ============ */
+function addNewPage() {
+  openModelUploadModal({ mode: 'append-end', pageEl: null });
+}
+
+/* ============ معاينة قبل الطباعة ============ */
+function removePreviewBadges() {
+  document.querySelectorAll('.preview-page-badge').forEach(n => n.remove());
+}
+
+function renderPreviewBadges() {
+  removePreviewBadges();
+  const pages = Array.from(document.querySelectorAll('#pagesWrap > .page'));
+  const total = pages.length;
+  pages.forEach((p, idx) => {
+    const badge = document.createElement('div');
+    badge.className = 'preview-page-badge';
+    badge.textContent = `صفحة ${idx + 1} من ${total}`;
+    p.parentNode.insertBefore(badge, p);
+  });
+  const counter = document.getElementById('previewPageCounter');
+  if (counter) counter.textContent = `إجمالي الصفحات: ${total} صفحة A4`;
+}
+
+function applyPreviewZoom() {
+  const pages = document.querySelectorAll('#pagesWrap > .page');
+  pages.forEach(p => { p.style.transform = ''; p.style.marginBottom = ''; });
+  if (!isPrintPreview || previewZoomMode !== 'fit') return;
+  const availW = Math.max(280, window.innerWidth - 28);
+  pages.forEach(p => {
+    const w = p.offsetWidth || 794;
+    const h = p.offsetHeight || 1123;
+    const scale = Math.min(1, availW / w);
+    if (scale < 0.99) {
+      p.style.transform = `scale(${scale.toFixed(4)})`;
+      p.style.marginBottom = `${Math.round(-(h * (1 - scale)) + 16)}px`;
+    }
+  });
+}
+
+function setPreviewZoom(mode) {
+  previewZoomMode = mode;
+  document.getElementById('btnZoomFit')?.classList.toggle('active', mode === 'fit');
+  document.getElementById('btnZoomFull')?.classList.toggle('active', mode === 'full');
+  applyPreviewZoom();
+}
+
+function togglePrintPreview(forceState) {
+  const next = typeof forceState === 'boolean' ? forceState : !isPrintPreview;
+  isPrintPreview = next;
+  if (document.activeElement && typeof document.activeElement.blur === 'function') document.activeElement.blur();
+  fmtBar.classList.remove('show');
+  if (next) {
+    document.body.classList.add('print-preview-mode');
+    renderPreviewBadges();
+    applyPreviewZoom();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setStatus('👁️ وضع المعاينة قبل الطباعة');
+  } else {
+    document.body.classList.remove('print-preview-mode');
+    removePreviewBadges();
+    applyPreviewZoom();
+    setStatus('تمت العودة لوضع التعديل');
+  }
+  notifyParentToolState({ preview: next });
+}
+
+window.addEventListener('resize', () => {
+  if (isPrintPreview) applyPreviewZoom();
+});
+
+/* ============ الطباعة وتصدير HTML و PDF ============ */
+function buildParentPrintPayload() {
+  const styleTags = Array.from(document.querySelectorAll('link[rel="stylesheet"], style')).map(s => s.outerHTML).join('\n');
+  const pagesWrap = document.getElementById('pagesWrap');
+  if (!pagesWrap) return { stylesHtml: styleTags, bodyHtml: '' };
+  const clone = pagesWrap.cloneNode(true);
+  const srcCanvases = Array.from(pagesWrap.querySelectorAll('canvas'));
+  const dstCanvases = Array.from(clone.querySelectorAll('canvas'));
+  srcCanvases.forEach((cv, idx) => {
+    const dst = dstCanvases[idx];
+    if (!dst || !dst.parentNode) return;
+    try {
+      const img = document.createElement('img');
+      img.src = cv.toDataURL('image/png');
+      img.style.cssText = dst.style.cssText || 'display:block;';
+      dst.parentNode.replaceChild(img, dst);
+    } catch (_) {}
+  });
+  clone.querySelectorAll('.edit-only, .page-tools-bar, .slot-actions, .slot-placeholder, .preview-page-badge').forEach(n => n.remove());
+  clone.querySelectorAll('.page').forEach(p => { p.style.transform = ''; p.style.marginBottom = ''; });
+  clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+  return {
+    stylesHtml: styleTags,
+    bodyHtml: clone.outerHTML,
+    rootCssText: document.documentElement.style.cssText || '',
+    hostClassName: document.body.className || ''
+  };
+}
+
+function printDocument() {
+  if (document.activeElement && typeof document.activeElement.blur === 'function') document.activeElement.blur();
+  fmtBar.classList.remove('show');
+  document.querySelectorAll('#pagesWrap > .page').forEach(p => { p.style.transform = ''; p.style.marginBottom = ''; });
+
+  let parentCanPrint = false;
+  try {
+    parentCanPrint = Boolean(window.parent && window.parent !== window && typeof window.parent.printActivitiesViaParent === 'function');
+  } catch (e) {}
+
+  if (parentCanPrint) {
+    const payload = buildParentPrintPayload();
+    setStatus('🖨️ جاري فتح نافذة الطباعة لجميع الصفحات...');
+    window.parent.printActivitiesViaParent(payload.stylesHtml, payload.bodyHtml, () => { exportPDF(); }, {
+      rootCssText: payload.rootCssText,
+      hostClassName: payload.hostClassName
+    });
+    if (isPrintPreview) setTimeout(() => applyPreviewZoom(), 300);
+    return;
+  }
+
+  setStatus('جارٍ إرسال الملف للطباعة...');
+  setTimeout(() => {
+    try {
+      window.focus();
+      window.print();
+    } catch (e) {
+      setStatus('💡 تعذر فتح الطباعة التلقائية، استخدم زر "تصدير PDF"');
+    }
+    if (isPrintPreview) setTimeout(() => applyPreviewZoom(), 500);
+  }, 60);
+}
+
+async function exportHTML() {
+  const pagesWrap = document.getElementById('pagesWrap');
+  if (!pagesWrap || !window.EduHtmlExporter) {
+    setStatus('❌ أداة تصدير HTML غير متوفرة حالياً');
+    return;
+  }
+  setStatus('⏳ جاري تجهيز ملف HTML بنفس التصميم والألوان...');
+  try {
+    await window.EduHtmlExporter.exportHtmlDocument({
+      title: 'ملف_الإنجاز_المهني',
+      canvaName: activeCanvaTemplate && activeCanvaTemplate.name ? activeCanvaTemplate.name : '',
+      targetEl: pagesWrap,
+      extraCss: `
+        * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; letter-spacing: normal; }
+        body { padding: 18px 0 32px 0 !important; background: #e5e1d6 !important; }
+        .pages-wrap { margin-top: 0 !important; }
+        @media print {
+          @page { size: A4 portrait; margin: 0; }
+          html, body { padding: 0 !important; margin: 0 !important; background: #ffffff !important; width: 210mm !important; }
+          .page { width: 210mm !important; height: 297mm !important; min-height: 297mm !important; max-height: 297mm !important; margin: 0 !important; box-shadow: none !important; overflow: hidden !important; page-break-after: always !important; break-after: page !important; }
+          .page.cert-showcase, .page.closing-page { padding: 0 !important; display: block !important; }
+          .page:last-child { page-break-after: auto !important; break-after: auto !important; }
+        }
+      `,
+      onAfterClone: (clone) => {
+        clone.querySelectorAll('.edit-only, .page-tools-bar, .slot-actions, .slot-placeholder, .preview-page-badge').forEach(n => n.remove());
+        clone.querySelectorAll('.page').forEach(p => { p.style.transform = ''; p.style.marginBottom = ''; });
+      },
+      onStatus: (msg) => setStatus(msg)
+    });
+  } catch (e) {
+    setStatus('❌ تعذر تصدير HTML: ' + (e && e.message ? e.message : e));
+  }
+}
+
+function openLastPdfBlob() {
+  if (!lastPdfBlobUrl) return;
+  const a = document.getElementById('pdfDirectDownloadLink');
+  if (a) a.click();
+}
+function closePdfReadyBanner() {
+  document.getElementById('pdfReadyBanner')?.classList.remove('show');
+}
+
+async function ensureExportFontsLoaded() {
+  try {
+    const arSample = 'المملكة العربية السعودية وزارة التعليم ملف الإنجاز المهني أسماء ياسين الخيري ١٤٤٧ ٢٠٢٦';
+    if (document.fonts && typeof document.fonts.load === 'function') {
+      await Promise.allSettled([
+        document.fonts.load('400 16px Tajawal', arSample),
+        document.fonts.load('500 16px Tajawal', arSample),
+        document.fonts.load('700 16px Tajawal', arSample),
+        document.fonts.load('800 16px Tajawal', arSample),
+        document.fonts.load('900 16px Tajawal', arSample),
+        document.fonts.load('400 24px Amiri', arSample),
+        document.fonts.load('700 24px Amiri', arSample),
+        document.fonts.load('700 20px Tajawal', 'VISION 2030 MINISTRY OF EDUCATION')
+      ]);
+    }
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  } catch (e) {}
+}
+
+function appendCanvasProportionalToPdf(pdf, canvas, isFirstPage) {
+  const pageWmm = 210;
+  const pageHmm = 297;
+  const maxAspectRatio = pageHmm / pageWmm;
+  const canvasRatio = canvas.height / Math.max(1, canvas.width);
+
+  if (canvasRatio <= maxAspectRatio + 0.025) {
+    if (!isFirstPage) pdf.addPage('a4', 'p');
+    let renderW = pageWmm;
+    let renderH = canvasRatio * pageWmm;
+    if (renderH > pageHmm) { renderH = pageHmm; renderW = pageHmm / canvasRatio; }
+    const offsetX = Math.max(0, (pageWmm - renderW) / 2);
+    const offsetY = Math.max(0, (pageHmm - renderH) / 2);
+    pdf.addImage(canvas.toDataURL('image/jpeg', 0.86), 'JPEG', offsetX, offsetY, renderW, renderH, undefined, 'FAST');
+    return;
+  }
+
+  const sliceMaxPxH = Math.floor(pageHmm * (canvas.width / pageWmm));
+  let yPx = 0;
+  let firstSlice = true;
+  while (yPx < canvas.height) {
+    const sliceH = Math.min(sliceMaxPxH, canvas.height - yPx);
+    const sliceCanvas = document.createElement('canvas');
+    sliceCanvas.width = canvas.width;
+    sliceCanvas.height = sliceMaxPxH;
+    const ctx = sliceCanvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+    ctx.drawImage(canvas, 0, yPx, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
+    if (!isFirstPage || !firstSlice) pdf.addPage('a4', 'p');
+    pdf.addImage(sliceCanvas.toDataURL('image/jpeg', 0.86), 'JPEG', 0, 0, pageWmm, pageHmm, undefined, 'FAST');
+    yPx += sliceH;
+    firstSlice = false;
+  }
+}
+
+async function exportPDF() {
+  if (isExportingPdf) return;
+  if (!window.jspdf || !window.jspdf.jsPDF || typeof window.html2canvas !== 'function') {
+    setStatus('❌ مكتبة تصدير PDF غير محملة، جرب الطباعة المباشرة');
+    printDocument();
+    return;
+  }
+
+  isExportingPdf = true;
+  const wasPreview = isPrintPreview;
+  const overlay = document.getElementById('pdfProgressOverlay');
+  const titleEl = document.getElementById('pdfProgressTitle');
+  const subEl = document.getElementById('pdfProgressSub');
+  const fillEl = document.getElementById('pdfProgressFill');
+  const pctEl = document.getElementById('pdfProgressPct');
+
+  if (document.activeElement && typeof document.activeElement.blur === 'function') document.activeElement.blur();
+  fmtBar.classList.remove('show');
+  closePdfReadyBanner();
+  removePreviewBadges();
+  document.querySelectorAll('#pagesWrap > .page').forEach(p => { p.style.transform = ''; p.style.marginBottom = ''; });
+
+  if (overlay) overlay.classList.add('show');
+  if (titleEl) titleEl.textContent = 'جاري تجهيز ملف PDF...';
+  if (fillEl) fillEl.style.width = '5%';
+  if (pctEl) pctEl.textContent = '5%';
+
+  document.documentElement.classList.add('pdf-exporting');
+  document.body.classList.add('pdf-exporting');
+
+  const pruneClone = (clonedDoc) => {
+    try {
+      const srcTheme = document.getElementById('canvaDynamicThemeCss');
+      const dstTheme = clonedDoc.getElementById('canvaDynamicThemeCss');
+      if (srcTheme && dstTheme && srcTheme.textContent) dstTheme.textContent = srcTheme.textContent;
+    } catch (e) {}
+    clonedDoc.querySelectorAll('.toolbar, .preview-bar, .fmt-bar, .canva-hub-modal, .edu-modal-overlay, .img-lightbox-overlay, .pdf-overlay, .pdf-ready-banner, .preview-page-badge, .edit-only, .page-tools-bar, .slot-actions, .slot-placeholder').forEach(n => n.remove());
+    clonedDoc.querySelectorAll('[contenteditable]').forEach(n => n.removeAttribute('contenteditable'));
+  };
+
+  const pagesWrap = document.getElementById('pagesWrap');
+  let detachedPages = null;
+
+  try {
+    await ensureExportFontsLoaded();
+    const pages = Array.from(document.querySelectorAll('#pagesWrap > .page'));
+    if (!pages.length || !pagesWrap) throw new Error('لا توجد صفحات للتصدير');
+
+    const isCompact = window.innerWidth <= 900 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+    const exportScale = isCompact ? 1.3 : 1.5;
+
+    detachedPages = Array.from(pagesWrap.children);
+    pagesWrap.innerHTML = '';
+
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4', compress: true });
+    let isFirst = true;
+
+    for (let i = 0; i < pages.length; i++) {
+      const pageEl = pages[i];
+      const pct = Math.round(((i + 1) / pages.length) * 95);
+      if (subEl) subEl.textContent = `جاري تحويل الصفحة ${i + 1} من ${pages.length}...`;
+      if (fillEl) fillEl.style.width = `${pct}%`;
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      setStatus(`⏳ جاري تصدير PDF (${i + 1}/${pages.length})...`);
+
+      pagesWrap.appendChild(pageEl);
+      void pageEl.offsetHeight;
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      await new Promise(r => setTimeout(r, i === 0 ? 180 : 40));
+
+      const captureW = 794;
+      const captureH = Math.max(1123, pageEl.scrollHeight);
+      let canvas;
+      try {
+        canvas = await html2canvas(pageEl, {
+          scale: exportScale, useCORS: true, allowTaint: false, backgroundColor: '#ffffff',
+          width: captureW, height: captureH, windowWidth: captureW, windowHeight: captureH,
+          scrollX: 0, scrollY: 0, logging: false, onclone: pruneClone
+        });
+      } catch (err) {
+        canvas = await html2canvas(pageEl, {
+          scale: exportScale, useCORS: false, allowTaint: false, backgroundColor: '#ffffff',
+          width: captureW, height: captureH, windowWidth: captureW, windowHeight: captureH,
+          scrollX: 0, scrollY: 0, logging: false, onclone: pruneClone,
+          ignoreElements: (el) => el.tagName === 'IMG' && el.src && !el.src.startsWith('data:') && !el.src.startsWith(location.origin)
+        });
+      } finally {
+        if (pageEl.parentNode === pagesWrap) pagesWrap.removeChild(pageEl);
+      }
+
+      if (canvas) {
+        appendCanvasProportionalToPdf(pdf, canvas, isFirst);
+        isFirst = false;
+        try { canvas.width = 0; canvas.height = 0; } catch (_) {}
+      }
+    }
+
+    if (fillEl) fillEl.style.width = '100%';
+    if (pctEl) pctEl.textContent = '100%';
+
+    const filename = 'ملف_الإنجاز_المهني.pdf';
+    const pdfBlob = pdf.output('blob');
+    if (lastPdfBlobUrl) try { URL.revokeObjectURL(lastPdfBlobUrl); } catch (e) {}
+    lastPdfBlobUrl = URL.createObjectURL(pdfBlob);
+
+    const dlLink = document.getElementById('pdfDirectDownloadLink');
+    if (dlLink) { dlLink.href = lastPdfBlobUrl; dlLink.download = filename; }
+    document.getElementById('pdfReadyBanner')?.classList.add('show');
+
+    try { pdf.save(filename); } catch (e) { if (dlLink) dlLink.click(); }
+    setStatus(`✅ تم تصدير ملف PDF بنجاح (${pages.length} صفحة)`);
+  } catch (e) {
+    setStatus('❌ تعذر إنشاء PDF: ' + (e.message || e));
+  } finally {
+    if (detachedPages && pagesWrap) {
+      pagesWrap.innerHTML = '';
+      detachedPages.forEach(n => pagesWrap.appendChild(n));
+    }
+    document.documentElement.classList.remove('pdf-exporting');
+    document.body.classList.remove('pdf-exporting');
+    if (overlay) overlay.classList.remove('show');
+    if (wasPreview) { renderPreviewBadges(); applyPreviewZoom(); }
+    isExportingPdf = false;
+  }
+}
+
+/* ============ مركز رفع النماذج واستبدال/إضافة الصفحات ============ */
+let modelUploadTarget = { mode: 'append-end', pageEl: null };
+
+function openModelUploadModal(opts = {}) {
+  const mode = opts.mode || 'append-end';
+  const pageEl = opts.pageEl || null;
+  modelUploadTarget = { mode, pageEl };
+
+  const replaceWrap = document.getElementById('muModeReplaceWrap');
+  const afterWrap = document.getElementById('muModeInsertAfterWrap');
+  if (replaceWrap) replaceWrap.style.display = pageEl ? 'flex' : 'none';
+  if (afterWrap) afterWrap.style.display = pageEl ? 'flex' : 'none';
+
+  const targetMode = pageEl ? mode : 'append-end';
+  document.querySelectorAll('input[name="muInsertMode"]').forEach(r => { r.checked = (r.value === targetMode); });
+
+  const titleEl = document.getElementById('modelUploadModalTitle');
+  if (titleEl) {
+    titleEl.textContent = (targetMode === 'replace-page' && pageEl)
+      ? '🔄 استبدال الصفحة الحالية أو إدراج نموذج جديد'
+      : '📤 إضافة شاهد / رفع نموذج جديد (صورة / PDF / HTML / قالب)';
+  }
+  const prog = document.getElementById('muUploadProgress');
+  if (prog) { prog.style.display = 'none'; prog.textContent = ''; }
+  document.getElementById('modelUploadModal')?.classList.add('show');
+}
+
+function closeModelUploadModal() {
+  document.getElementById('modelUploadModal')?.classList.remove('show');
+}
+
+function insertOrReplacePages(newPages) {
+  if (!newPages || !newPages.length) return;
+  const wrap = document.getElementById('pagesWrap');
+  if (!wrap) return;
+  const chosenMode = document.querySelector('input[name="muInsertMode"]:checked')?.value || modelUploadTarget.mode || 'append-end';
+  const targetPage = modelUploadTarget.pageEl;
+
+  if (chosenMode === 'replace-page' && targetPage && targetPage.parentNode === wrap) {
+    const anchor = targetPage.nextSibling;
+    targetPage.remove();
+    newPages.forEach(p => wrap.insertBefore(p, anchor));
+    setStatus(`🔄 تم استبدال الصفحة بنجاح (${newPages.length} صفحة)`);
+  } else if (chosenMode === 'insert-after' && targetPage && targetPage.parentNode === wrap) {
+    const anchor = targetPage.nextSibling;
+    newPages.forEach(p => wrap.insertBefore(p, anchor));
+    setStatus(`➕ تم إدراج ${newPages.length} صفحة بعد الصفحة المحددة`);
+  } else {
+    newPages.forEach(p => wrap.appendChild(p));
+    setStatus(`➕ تمت إضافة ${newPages.length} صفحة إلى ملف الإنجاز`);
+  }
+
+  enhancePortfolioEditability();
+  if (activeCanvaTemplate) applyCanvaTemplateToContent(activeCanvaTemplate, false);
+  markUserEdited();
+  closeModelUploadModal();
+  newPages[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function createModelPageFromImage(dataUrl, index, totalCount) {
+  const styleMode = document.getElementById('muDisplayStyle')?.value || 'framed';
+  const rawTitle = (document.getElementById('muTitleInput')?.value || '').trim();
+  const caption = (document.getElementById('muCaptionInput')?.value || '').trim();
+  const title = rawTitle ? (totalCount > 1 ? `${rawTitle} (${index + 1})` : rawTitle) : `نموذج / شاهد مرفق ${totalCount > 1 ? `(${index + 1})` : ''}`;
+  const page = document.createElement('section');
+  page.className = 'page floral';
+
+  if (styleMode === 'fullbleed') {
+    page.innerHTML = `<div class="uploaded-model-page full-bleed-model"><div class="uploaded-model-frame"><img class="uploaded-model-img" src="${escAttr(dataUrl)}" alt="${escAttr(title)}"></div></div>`;
+  } else {
+    page.innerHTML = `
+      <div class="gold-frame">
+        <div class="uploaded-model-page">
+          <div class="uploaded-model-header">
+            <div class="uploaded-model-title editable-area" contenteditable="true">${escAttr(title)}</div>
+            <span class="uploaded-model-badge editable-area" contenteditable="true">شاهد معتمد</span>
+          </div>
+          <div class="uploaded-model-frame"><img class="uploaded-model-img" src="${escAttr(dataUrl)}" alt="${escAttr(title)}"></div>
+          <div class="uploaded-model-caption editable-area" contenteditable="true">${escAttr(caption || 'نموذج مرفق وموثق ضمن ملف الإنجاز المهني.')}</div>
+        </div>
+      </div>`;
+  }
+  return page;
+}
+
+async function handleModelUploadFiles(fileList) {
+  const files = Array.from(fileList || []);
+  const inp = document.getElementById('muFileInput');
+  if (inp) inp.value = '';
+  if (!files.length) return;
+
+  const prog = document.getElementById('muUploadProgress');
+  const setProg = (txt) => { if (prog) { prog.style.display = 'block'; prog.textContent = txt; } };
+  const collected = [];
+  const useCrop = Boolean(document.getElementById('muCropBeforeInsert')?.checked);
+
+  for (const file of files) {
+    const nameLower = (file.name || '').toLowerCase();
+    if (file.type === 'application/pdf' || nameLower.endsWith('.pdf')) {
+      if (!window.pdfjsLib) { setProg('⚠️ مكتبة PDF غير متوفرة حالياً — ارفع صور PNG/JPG'); continue; }
+      try {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        setProg(`⏳ جاري قراءة ملف PDF: ${file.name}...`);
+        const pdf = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+        for (let pNum = 1; pNum <= pdf.numPages; pNum++) {
+          setProg(`⏳ تحويل الصفحة ${pNum} من ${pdf.numPages}...`);
+          const pdfPage = await pdf.getPage(pNum);
+          const vp = pdfPage.getViewport({ scale: 1.7 });
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(vp.width);
+          canvas.height = Math.round(vp.height);
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          await pdfPage.render({ canvasContext: ctx, viewport: vp }).promise;
+          collected.push(createModelPageFromImage(canvas.toDataURL('image/jpeg', 0.86), pNum - 1, pdf.numPages));
+        }
+      } catch (err) { setProg('❌ تعذر قراءة PDF: ' + (err.message || err)); }
+    } else if (nameLower.endsWith('.html') || nameLower.endsWith('.htm') || file.type === 'text/html') {
+      try {
+        const text = await file.text();
+        const doc = new DOMParser().parseFromString(text, 'text/html');
+        doc.querySelectorAll('script, .edit-only, .toolbar, .preview-bar').forEach(n => n.remove());
+        const imported = Array.from(doc.querySelectorAll('.page'));
+        if (imported.length) {
+          imported.forEach(ip => {
+            const p = document.createElement('section');
+            p.className = ip.className || 'page';
+            p.innerHTML = ip.innerHTML;
+            collected.push(p);
+          });
+        } else {
+          const p = document.createElement('section');
+          p.className = 'page floral';
+          p.innerHTML = `<div class="gold-frame"><h2 class="page-heading editable-area" contenteditable="true">${escAttr(file.name.replace(/\.html?$/i, ''))}</h2><div class="panel editable-area" contenteditable="true">${doc.body ? doc.body.innerHTML : text}</div></div>`;
+          collected.push(p);
+        }
+      } catch (err) { setProg('❌ تعذر استيراد HTML: ' + (err.message || err)); }
+    } else if (file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|svg)$/i.test(nameLower)) {
+      if (useCrop && window.EduImageCropper && files.length === 1) {
+        window.EduImageCropper.openQueue([file], async (croppedUrl) => {
+          insertOrReplacePages([createModelPageFromImage(await compressDataUrl(croppedUrl, 1300, 0.86), 0, 1)]);
+        });
+        return;
+      }
+      const raw = await readFileAsDataUrl(file);
+      if (raw) collected.push(createModelPageFromImage(await compressDataUrl(raw, 1300, 0.86), collected.length, files.length));
+    }
+  }
+  if (collected.length) insertOrReplacePages(collected);
+}
+
+function applyBuiltInPageTemplate(tplType) {
+  const title = (document.getElementById('muTitleInput')?.value || '').trim();
+  const uid = 's-' + Date.now();
+  const page = document.createElement('section');
+
+  if (tplType === 'gallery-grid3') {
+    page.className = 'page floral';
+    page.innerHTML = `
+      <div class="gold-frame">
+        <h2 class="page-heading editable-area" contenteditable="true">${escAttr(title || 'شواهد ومنجزات إضافية')}</h2>
+        <div class="large-box" data-slot-id="${uid}-m"></div>
+        <div class="grid3">
+          <div class="slot-wrap"><div class="empty-box" data-slot-id="${uid}-1"></div><div class="small-label editable-area" contenteditable="true">شاهد 1</div></div>
+          <div class="slot-wrap"><div class="empty-box" data-slot-id="${uid}-2"></div><div class="small-label editable-area" contenteditable="true">شاهد 2</div></div>
+          <div class="slot-wrap"><div class="empty-box" data-slot-id="${uid}-3"></div><div class="small-label editable-area" contenteditable="true">شاهد 3</div></div>
+        </div>
+      </div>`;
+  } else if (tplType === 'rewards-list') {
+    page.className = 'page floral';
+    page.innerHTML = `
+      <div class="gold-frame">
+        <h2 class="page-heading editable-area" contenteditable="true">${escAttr(title || 'التحفيز والتكريم')}</h2>
+        <div class="reward-card"><div class="reward-medal">🥇</div><div class="reward-info"><h3 class="editable-area" contenteditable="true">تكريم طالب متميز / اسم</h3><p class="editable-area" contenteditable="true">اكتب تفاصيل التكريم هنا...</p></div></div>
+        <div class="reward-card"><div class="reward-medal">🏆</div><div class="reward-info"><h3 class="editable-area" contenteditable="true">تكريم إنجاز خاص</h3><p class="editable-area" contenteditable="true">اكتب تفاصيل الإنجاز هنا...</p></div></div>
+        <div class="reward-card"><div class="reward-medal">🌟</div><div class="reward-info"><h3 class="editable-area" contenteditable="true">تكريم مشاركة فاعلة</h3><p class="editable-area" contenteditable="true">اكتب تفاصيل المشاركة هنا...</p></div></div>
+      </div>`;
+  } else {
+    page.className = 'page floral';
+    page.innerHTML = `
+      <div class="gold-frame">
+        <h2 class="page-heading editable-area" contenteditable="true">${escAttr(title || 'صفحة جديدة في ملف الإنجاز')}</h2>
+        <div class="panel"><h3 class="editable-area" contenteditable="true">عنوان رئيسي</h3><p class="editable-area" contenteditable="true">اكتب المحتوى أو التوثيق هنا بحرية تامة...</p></div>
+        <div class="panel" style="flex:1;"><h3 class="editable-area" contenteditable="true">التفاصيل والمنجزات</h3><ul class="editable-area" contenteditable="true"><li>النقطة الأولى القابلة للتعديل</li><li>النقطة الثانية القابلة للتعديل</li></ul></div>
+      </div>`;
+  }
+  insertOrReplacePages([page]);
+}
+
+(function initModelDropZone() {
+  const dz = document.getElementById('muDropZone');
+  if (!dz) return;
+  dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+  dz.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dz.classList.remove('dragover');
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) handleModelUploadFiles(e.dataTransfer.files);
+  });
+})();
+
+/* ============ مركز قوالب كانفا ============ */
+async function fetchCanvaJson(url, options = {}, timeoutMs = 15000) {
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+  try {
+    const res = await fetch(url, Object.assign({}, options, { signal: ctrl ? ctrl.signal : options.signal }));
+    const text = await res.text();
+    let data = {};
+    try { data = text ? JSON.parse(text) : {}; } catch (e) { throw new Error(res.ok ? 'استجابة غير متوقعة' : `خطأ (${res.status})`); }
+    return { res, data };
+  } catch (err) {
+    if (err && err.name === 'AbortError') throw new Error('انتهت مهلة الاتصال بكانفا');
+    throw err;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+function buildLocalCanvaFallbackSvg(t) {
+  const c = (t && t.colors) || {};
+  const p = c.primary || '#0b6b3a';
+  const s = c.secondary || '#0b4f2a';
+  const a = c.accent || '#d4b06a';
+  const bg = c.bg || '#f8fbf7';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260"><rect width="400" height="260" fill="${bg}"/><rect x="14" y="14" width="372" height="232" rx="10" fill="none" stroke="${p}" stroke-width="3"/><rect x="30" y="28" width="340" height="58" rx="10" fill="${p}"/><circle cx="62" cy="57" r="14" fill="${a}"/><rect x="40" y="106" width="320" height="14" rx="4" fill="${s}" opacity="0.16"/><rect x="40" y="132" width="240" height="12" rx="4" fill="${p}" opacity="0.12"/></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+function getSafeCanvaThumbUrl(t) {
+  if (!t) return '';
+  if (t.safe_preview_data_url && /^data:image\/(jpeg|jpg|png|webp|gif)/i.test(t.safe_preview_data_url)) return t.safe_preview_data_url;
+  if (t.thumb_url) return t.thumb_url;
+  if (t.preview_image && /^https?:\/\//i.test(t.preview_image)) return '/api/edu/canva/proxy_img?url=' + encodeURIComponent(t.preview_image) + (t.id ? '&tid=' + encodeURIComponent(t.id) : '');
+  if (t.id) return '/api/edu/canva/thumb/' + encodeURIComponent(t.id);
+  return t.fallback_preview_data_url || buildLocalCanvaFallbackSvg(t);
+}
+
+function openCanvaHubModal() {
+  document.getElementById('canvaTemplatesModal')?.classList.add('show');
+  renderCollectedCanvaTemplates();
+  if (!canvaFetchedTemplates.length) {
+    try {
+      const cached = JSON.parse(localStorage.getItem(CANVA_CATALOG_CACHE_KEY) || 'null');
+      if (cached && Array.isArray(cached.templates) && cached.templates.length) {
+        canvaFetchedTemplates = cached.templates;
+        renderFetchedCanvaTemplates();
+        fetchCanvaInsideUI(false, true);
+        return;
+      }
+    } catch (e) {}
+    fetchCanvaInsideUI(false, false);
+  } else {
+    renderFetchedCanvaTemplates();
+  }
+}
+function closeCanvaHubModal() {
+  document.getElementById('canvaTemplatesModal')?.classList.remove('show');
+}
+function filterCanvaCategory(cat, btnEl) {
+  canvaSelectedCategory = cat || 'all';
+  document.querySelectorAll('#canvaCategoryChips .canva-cat-chip').forEach(b => b.classList.toggle('active', b === btnEl));
+  renderFetchedCanvaTemplates();
+}
+
+async function fetchCanvaInsideUI(forceLive = true, silent = false) {
+  const btn = document.getElementById('btnFetchCanvaInside');
+  const statusEl = document.getElementById('canvaHubStatus');
+  const q = (document.getElementById('canvaSearchInput')?.value || '').trim();
+  const isLive = Boolean(forceLive);
+  const orig = btn ? btn.innerHTML : '';
+  if (!silent) {
+    if (btn) { btn.disabled = true; btn.innerHTML = '⏳ جاري التحميل...'; }
+    if (statusEl) statusEl.textContent = '⏳ جاري جلب قوالب كانفا...';
+  }
+  try {
+    const { res, data: d } = await fetchCanvaJson('/api/edu/canva/browse', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ q, query: q, category: isLive ? canvaSelectedCategory : 'all', source: isLive ? 'live' : 'cached' })
+    }, isLive ? 15000 : 10000);
+    if (!res.ok || d.error) throw new Error(d.error || 'تعذر جلب القوالب');
+    canvaFetchedTemplates = Array.isArray(d.templates) ? d.templates : [];
+    const badge = document.getElementById('canvaGoogleActiveBadge');
+    if (badge && d.accounts) badge.textContent = d.accounts.active_email ? `حساب Google: ${d.accounts.active_email}` : 'حساب Google: متصل تلقائياً';
+    renderFetchedCanvaTemplates();
+    if (statusEl) statusEl.textContent = `✅ جاهز: ${canvaFetchedTemplates.length} قالب كانفا — اضغط للمعاينة أو التطبيق`;
+  } catch (e) {
+    if (!silent && statusEl) statusEl.textContent = '⚠️ ' + e.message;
+  } finally {
+    if (!silent && btn) { btn.disabled = false; btn.innerHTML = orig; }
+  }
+}
+
+async function importCanvaLinkInsideUI() {
+  const url = (document.getElementById('canvaImportUrlInput')?.value || '').trim();
+  const name = (document.getElementById('canvaImportNameInput')?.value || '').trim();
+  const statusEl = document.getElementById('canvaHubStatus');
+  if (!url) { if (statusEl) statusEl.textContent = '⚠️ الصق رابط كانفا أولاً.'; return; }
+  try {
+    const { res, data: d } = await fetchCanvaJson('/api/edu/canva/browse', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ canva_url: url, name, category: 'تصاميمي المجلوبة', source: 'cached' })
+    }, 18000);
+    if (!res.ok || d.error) throw new Error(d.error || 'فشل جلب الرابط');
+    canvaFetchedTemplates = Array.isArray(d.templates) ? d.templates : [];
+    if (d.imported_template?.id) { canvaCheckedIds.add(d.imported_template.id); previewCanvaTemplateInsideModal(d.imported_template.id); }
+    document.getElementById('canvaImportUrlInput').value = '';
+    document.getElementById('canvaImportNameInput').value = '';
+    renderFetchedCanvaTemplates();
+  } catch (e) { if (statusEl) statusEl.textContent = '❌ ' + e.message; }
+}
+
+async function syncCanvaTokenInsideUI() {
+  const token = (document.getElementById('canvaTokenInput')?.value || '').trim();
+  const statusEl = document.getElementById('canvaHubStatus');
+  if (!token) { if (statusEl) statusEl.textContent = '⚠️ أدخل Canva API Token أولاً.'; return; }
+  try {
+    const { res, data: d } = await fetchCanvaJson('/api/edu/canva/browse', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ access_token: token, source: 'live' })
+    }, 18000);
+    if (!res.ok || d.error) throw new Error(d.error || 'تعذر المزامنة');
+    canvaFetchedTemplates = Array.isArray(d.templates) ? d.templates : [];
+    renderFetchedCanvaTemplates();
+    if (statusEl) statusEl.textContent = d.api_error ? ('⚠️ ' + d.api_error) : '✅ تمت مزامنة تصاميمك من كانفا.';
+  } catch (e) { if (statusEl) statusEl.textContent = '❌ ' + e.message; }
+}
+
+function getFilteredFetchedCanva() {
+  const q = (document.getElementById('canvaSearchInput')?.value || '').trim().toLowerCase();
+  return canvaFetchedTemplates.filter(t => {
+    if (canvaSelectedCategory && canvaSelectedCategory !== 'all') {
+      if (canvaSelectedCategory === 'تصاميمي المجلوبة') {
+        const isMine = (t.category && t.category.includes('تصاميمي')) || (t.source && /مستورد|المتصل|مرفوع/.test(t.source));
+        if (!isMine) return false;
+      } else if (t.category !== canvaSelectedCategory && !(t.category || '').includes(canvaSelectedCategory)) {
+        return false;
+      }
+    }
+    if (q) {
+      const hay = `${t.name || ''} ${t.category || ''} ${t.description || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function toggleCheckCanvaCard(tid) {
+  if (canvaCheckedIds.has(tid)) canvaCheckedIds.delete(tid);
+  else canvaCheckedIds.add(tid);
+  renderFetchedCanvaTemplates();
+}
+function selectAllFetchedCanva(flag) {
+  getFilteredFetchedCanva().forEach(t => flag ? canvaCheckedIds.add(t.id) : canvaCheckedIds.delete(t.id));
+  renderFetchedCanvaTemplates();
+}
+
+function renderFetchedCanvaTemplates() {
+  const grid = document.getElementById('canvaFetchedGrid');
+  const countEl = document.getElementById('canvaCheckedCount');
+  if (countEl) countEl.textContent = String(canvaCheckedIds.size);
+  if (!grid) return;
+  const list = getFilteredFetchedCanva();
+  if (!list.length) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#64748b;padding:22px;font-size:13px;">لا توجد قوالب مطابقة حالياً</div>';
+    return;
+  }
+  grid.innerHTML = list.map(t => {
+    const isChecked = canvaCheckedIds.has(t.id);
+    const isPrev = livePreviewCanvaId === t.id;
+    const srcUrl = getSafeCanvaThumbUrl(t);
+    const fbUrl = t.fallback_preview_data_url || buildLocalCanvaFallbackSvg(t);
+    return `<div class="canva-tpl-card ${isChecked ? 'checked' : ''} ${isPrev ? 'previewing' : ''}" onclick="toggleCheckCanvaCard('${escAttr(t.id)}')">
+      <label class="canva-tpl-check" onclick="event.stopPropagation()"><input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCheckCanvaCard('${escAttr(t.id)}')"><span>${isChecked ? 'محدد ✓' : 'تحديد'}</span></label>
+      <div class="canva-tpl-thumb" onclick="event.stopPropagation(); previewCanvaTemplateInsideModal('${escAttr(t.id)}')">
+        <img class="canva-tpl-img" src="${escAttr(srcUrl)}" data-fb="${escAttr(fbUrl)}" onerror="if(this.dataset.fb&&this.src!==this.dataset.fb){this.src=this.dataset.fb;}" alt="${escAttr(t.name)}">
+      </div>
+      <div class="canva-tpl-body">
+        <div style="font-size:13px;font-weight:800;color:#0f172a;">${escAttr(t.name)}</div>
+        <div style="display:flex;gap:5px;margin-top:6px;">
+          <button type="button" onclick="event.stopPropagation(); previewCanvaTemplateInsideModal('${escAttr(t.id)}')" style="background:#0f766e;color:#fff;border:none;padding:6px 8px;border-radius:7px;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;">👁️ معاينة</button>
+          <button type="button" onclick="event.stopPropagation(); quickCollectAndPreview('${escAttr(t.id)}')" style="flex:1;background:#5b21b6;color:#fff;border:none;padding:6px 8px;border-radius:7px;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;">✨ تطبيق</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function previewCanvaTemplateInsideModal(tid) {
+  const tpl = canvaFetchedTemplates.find(x => x.id === tid) || canvaCollectedTemplates.find(x => x.id === tid);
+  if (!tpl) return;
+  livePreviewCanvaId = tpl.id;
+  const c = tpl.colors || {};
+  const p = c.primary || '#0b6b3a';
+  const s = c.secondary || '#0b4f2a';
+  const a = c.accent || '#d4b06a';
+  const bg = c.bg || '#f8fbf7';
+  const stage = document.getElementById('canvaLivePreviewStage');
+  const body = document.getElementById('canvaLivePreviewBody');
+  const meta = document.getElementById('canvaLivePreviewMeta');
+  if (!stage || !body) return;
+  if (meta) meta.innerHTML = `<strong>${escAttr(tpl.name)}</strong> — <span style="color:#5b21b6;font-weight:800;">${escAttr(tpl.category || 'Canva')}</span>`;
+  body.innerHTML = `
+    <div class="canva-mini-a4" style="border:2px solid ${p};background:linear-gradient(160deg,${bg},#fff);">
+      <div style="text-align:center;color:${p};font-weight:900;font-size:12px;border-bottom:2px solid ${p};padding-bottom:6px;">ملف الإنجاز المهني</div>
+      <div style="background:linear-gradient(135deg,${p},${s});color:#fff;padding:18px;border-radius:10px;text-align:center;font-size:18px;font-weight:900;border-top:3px solid ${a};border-bottom:3px solid ${a};">ملف الإنجاز المهني</div>
+      <div style="text-align:center;font-size:12px;font-weight:800;color:${s};">أ. أسماء ياسين الخيري · ١٤٤٧ - ١٤٤٨ هـ</div>
+    </div>
+    <div class="canva-mini-a4" style="border:2px solid ${a};background:${bg};">
+      <div style="border:2px solid ${a};border-radius:10px;padding:12px;background:#fff;flex:1;">
+        <div style="text-align:center;font-weight:900;color:${p};border-bottom:2px solid ${a};padding-bottom:5px;margin-bottom:8px;">معاينة الصفحات الداخلية</div>
+        <div style="border-right:4px solid ${a};background:${p}10;padding:8px;border-radius:6px;font-size:11px;font-weight:700;color:#1e293b;">الرؤية والرسالة والقيم — الأهداف العامة — الشهادات الموثّقة</div>
+      </div>
+    </div>`;
+  document.getElementById('btnLiveCollectTpl').onclick = () => {
+    if (!canvaCollectedTemplates.some(x => x.id === tpl.id)) {
+      canvaCollectedTemplates.unshift(tpl);
+      try { localStorage.setItem(CANVA_SELECTED_STORAGE_KEY, JSON.stringify(canvaCollectedTemplates)); } catch (e) {}
+      renderCollectedCanvaTemplates();
+    }
+    setStatus(`✅ تم حفظ قالب "${tpl.name}"`);
+  };
+  document.getElementById('btnLiveApplyTpl').onclick = () => quickCollectAndPreview(tpl.id);
+  document.getElementById('btnLivePrintTpl').onclick = () => { quickCollectAndPreview(tpl.id); setTimeout(() => printDocument(), 380); };
+  stage.style.display = 'flex';
+  renderFetchedCanvaTemplates();
+}
+function closeCanvaLivePreview() {
+  livePreviewCanvaId = null;
+  document.getElementById('canvaLivePreviewStage').style.display = 'none';
+  renderFetchedCanvaTemplates();
+}
+function collectSelectedCanvaTemplates() {
+  if (!canvaCheckedIds.size) { setStatus('⚠️ حدّد قالباً واحداً على الأقل'); return; }
+  const map = new Map(canvaCollectedTemplates.map(x => [x.id, x]));
+  canvaFetchedTemplates.forEach(t => { if (canvaCheckedIds.has(t.id)) map.set(t.id, t); });
+  canvaCollectedTemplates = Array.from(map.values());
+  try { localStorage.setItem(CANVA_SELECTED_STORAGE_KEY, JSON.stringify(canvaCollectedTemplates)); } catch (e) {}
+  renderCollectedCanvaTemplates();
+  setStatus(`✅ تم جلب ${canvaCheckedIds.size} قالب`);
+}
+function quickCollectAndPreview(tid) {
+  const tpl = canvaFetchedTemplates.find(x => x.id === tid) || canvaCollectedTemplates.find(x => x.id === tid);
+  if (!tpl) return;
+  if (!canvaCollectedTemplates.some(x => x.id === tpl.id)) {
+    canvaCollectedTemplates.unshift(tpl);
+    try { localStorage.setItem(CANVA_SELECTED_STORAGE_KEY, JSON.stringify(canvaCollectedTemplates)); } catch (e) {}
+  }
+  applyCanvaTemplateToContent(tpl, true);
+}
+function removeCollectedCanvaTemplate(tid) {
+  canvaCollectedTemplates = canvaCollectedTemplates.filter(x => x.id !== tid);
+  try { localStorage.setItem(CANVA_SELECTED_STORAGE_KEY, JSON.stringify(canvaCollectedTemplates)); } catch (e) {}
+  renderCollectedCanvaTemplates();
+}
+function renderCollectedCanvaTemplates() {
+  const grid = document.getElementById('canvaSelectedGrid');
+  const counter = document.getElementById('canvaSelectedCounter');
+  if (counter) counter.textContent = `${canvaCollectedTemplates.length} قالب جاهز للتطبيق`;
+  if (!grid) return;
+  if (!canvaCollectedTemplates.length) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#64748b;padding:18px;font-size:13px;">حدد القوالب من القائمة أعلاه لتطبيقها على ملف الإنجاز.</div>';
+    return;
+  }
+  grid.innerHTML = canvaCollectedTemplates.map(t => {
+    const isApplied = activeCanvaTemplate && activeCanvaTemplate.id === t.id;
+    return `<div class="canva-tpl-card ${isApplied ? 'applied' : ''}">
+      <button type="button" onclick="removeCollectedCanvaTemplate('${escAttr(t.id)}')" style="position:absolute;top:8px;left:8px;z-index:4;background:#ef4444;color:#fff;border:none;width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:11px;font-weight:900;">✕</button>
+      <div class="canva-tpl-thumb" onclick="previewCanvaTemplateInsideModal('${escAttr(t.id)}')"><img class="canva-tpl-img" src="${escAttr(getSafeCanvaThumbUrl(t))}" alt="${escAttr(t.name)}"></div>
+      <div class="canva-tpl-body">
+        <div style="font-size:13px;font-weight:800;">${escAttr(t.name)} ${isApplied ? '<span style="color:#d97706;">(مطبق)</span>' : ''}</div>
+        <div style="display:flex;gap:5px;margin-top:6px;">
+          <button type="button" onclick="applyCanvaTemplateToContent(canvaCollectedTemplates.find(x=>x.id==='${escAttr(t.id)}'), true)" style="flex:1;background:#0f766e;color:#fff;border:none;padding:6px;border-radius:7px;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;">✨ تطبيق ومعاينة</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function applyCanvaTemplateToContent(tpl, openPreview = true) {
+  if (!tpl || !tpl.colors) return;
+  activeCanvaTemplate = tpl;
+  try { localStorage.setItem(CANVA_ACTIVE_STORAGE_KEY, JSON.stringify(tpl)); } catch (e) {}
+  const c = tpl.colors;
+  const p = c.primary || '#0b6b3a';
+  const s = c.secondary || '#0b4f2a';
+  const a = c.accent || '#d4b06a';
+  const bg = c.bg || '#f8fbf7';
+
+  document.documentElement.style.setProperty('--ach-green', p);
+  document.documentElement.style.setProperty('--ach-green-dark', s);
+  document.documentElement.style.setProperty('--ach-gold', a);
+  document.documentElement.style.setProperty('--ach-gold-soft', a);
+  document.documentElement.style.setProperty('--ach-rose', p);
+  document.documentElement.style.setProperty('--ach-rose-dark', s);
+
+  const styleEl = document.getElementById('canvaDynamicThemeCss');
+  if (styleEl) {
+    styleEl.textContent = `
+      .page.cover { border-top-color: ${p} !important; border-bottom-color: ${a} !important; background: linear-gradient(160deg, #fff 0%, ${bg} 100%) !important; }
+      .page.floral { background: radial-gradient(circle at 0% 0%, ${a}28 0%, transparent 28%), radial-gradient(circle at 100% 100%, ${p}1e 0%, transparent 28%), linear-gradient(180deg, #fff 0%, ${bg} 55%, #fff 100%) !important; }
+      .gold-frame { border-color: ${a} !important; }
+      .page-heading { color: ${s} !important; border-bottom-color: ${a} !important; }
+      .panel { border-right-color: ${p} !important; border-color: ${a}99 !important; }
+      .panel h3 { color: ${p} !important; }
+      .small-label { background: ${p}18 !important; border-color: ${p}55 !important; color: ${s} !important; }
+      .vision-badge { background: linear-gradient(135deg, ${p}, ${s}) !important; border-color: ${a} !important; }
+    `;
+  }
+  const n1 = document.getElementById('toolbarCanvaName');
+  const n2 = document.getElementById('previewCanvaName');
+  if (n1) n1.textContent = tpl.name || 'Canva';
+  if (n2) n2.textContent = tpl.name || 'Canva';
+  document.getElementById('toolbarCanvaBadge')?.classList.add('show');
+  document.getElementById('previewCanvaBadge')?.classList.add('show');
+  const rst = document.getElementById('btnResetCanvaPreview');
+  if (rst) rst.style.display = 'inline-block';
+  renderCollectedCanvaTemplates();
+  closeCanvaHubModal();
+  if (openPreview) togglePrintPreview(true);
+  setStatus(`🎨 تم تطبيق قالب كانفا: ${tpl.name}`);
+}
+
+function resetCanvaTemplate() {
+  activeCanvaTemplate = null;
+  try { localStorage.removeItem(CANVA_ACTIVE_STORAGE_KEY); } catch (e) {}
+  ['--ach-green','--ach-green-dark','--ach-gold','--ach-gold-soft','--ach-rose','--ach-rose-dark'].forEach(v => document.documentElement.style.removeProperty(v));
+  const styleEl = document.getElementById('canvaDynamicThemeCss');
+  if (styleEl) styleEl.textContent = '';
+  document.getElementById('toolbarCanvaBadge')?.classList.remove('show');
+  document.getElementById('previewCanvaBadge')?.classList.remove('show');
+  const rst = document.getElementById('btnResetCanvaPreview');
+  if (rst) rst.style.display = 'none';
+  renderCollectedCanvaTemplates();
+  setStatus('↩️ تمت استعادة التصميم الأصلي لملف الإنجاز');
+}
+
+/* ============ كشف الدوال على window لاستدعائها من البوابة ============ */
+Object.assign(window, {
+  saveData, loadData, addNewPage, openModelUploadModal, openCanvaHubModal,
+  togglePrintPreview, setPreviewZoom, exportPDF, exportHTML, printDocument,
+  resetAll, resetCanvaTemplate
+});
+
+/* ============ التشغيل الأولي ============ */
+(function initAchievementPortfolio() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('standalone') === '1') {
+    const back = document.getElementById('btnBackHome');
+    if (back) back.style.display = 'inline-block';
+  }
+  loadData(true);
+  enhancePortfolioEditability();
+  try {
+    const savedTheme = JSON.parse(localStorage.getItem(CANVA_ACTIVE_STORAGE_KEY) || 'null');
+    if (savedTheme && savedTheme.colors) applyCanvaTemplateToContent(savedTheme, false);
+  } catch (e) {}
+  setInterval(() => {
+    if (isDirty && !isExportingPdf) saveData(true);
+  }, 30000);
+  const count = document.querySelectorAll('#pagesWrap > .page').length;
+  setStatus(`جاهز للتعديل — ${count} صفحة`);
+})();
+</script>
+</body>
+</html>

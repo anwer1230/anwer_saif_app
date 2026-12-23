@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🤖 AI Doc Chat — RAG</title>
+  <link rel="stylesheet" href="/static/css/ai_doc_chat_rag.css">
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>🤖 AI Doc Chat <span class="badge">RAG</span></h1>
+      <div id="status" class="status">جاري التحميل...</div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="docs">📁 المستندات</button>
+      <button class="tab" data-tab="chat">💬 المحادثة</button>
+      <button class="tab" data-tab="keys">🔑 الحالة</button>
+    </nav>
+
+    <section id="docs-tab" class="panel active">
+      <div class="card">
+        <h3>📤 رفع ملفات</h3>
+        <input type="file" id="file-input" multiple
+               accept=".txt,.md,.pdf,.docx,.doc,.csv,.json,.html,.xml">
+        <label for="file-input" class="upload-label">
+          اضغط لاختيار ملفات<br>
+          <small>الحد: 20,000 كلمة/ملف — سيتم التقطيع والتضمين تلقائياً</small>
+        </label>
+        <div id="upload-status"></div>
+      </div>
+
+      <div class="card">
+        <h3>📝 لصق نص</h3>
+        <input type="text" id="paste-name" placeholder="اسم المستند (اختياري)">
+        <textarea id="paste-text" placeholder="الصق النص هنا..." rows="6"></textarea>
+        <button id="paste-btn" class="btn-primary">حفظ النص</button>
+      </div>
+
+      <div class="card">
+        <h3>📚 المستندات المحفوظة</h3>
+        <div id="stats-bar"></div>
+        <div id="docs-list"></div>
+      </div>
+    </section>
+
+    <section id="chat-tab" class="panel">
+      <div class="chat-mode-bar">
+        <label class="mode-option">
+          <input type="radio" name="mode" value="grounded" checked>
+          <span>🎯 من المستندات (RAG)</span>
+        </label>
+        <label class="mode-option">
+          <input type="radio" name="mode" value="general">
+          <span>🌍 محادثة عامة</span>
+        </label>
+        <button id="clear-chat" class="btn-secondary">🗑️ مسح</button>
+      </div>
+
+      <div id="chat-messages"></div>
+
+      <div class="chat-input-bar">
+        <textarea id="chat-input" placeholder="اكتب سؤالك..." rows="2"></textarea>
+        <button id="send-btn" class="btn-primary">إرسال</button>
+      </div>
+    </section>
+
+    <section id="keys-tab" class="panel">
+      <div class="card">
+        <h3>🔑 حالة المفاتيح</h3>
+        <div id="keys-list">جاري التحميل...</div>
+      </div>
+      <div class="card">
+        <h3>📊 الإحصائيات</h3>
+        <div id="stats-detail"></div>
+      </div>
+    </section>
+  </div>
+  <script src="/static/js/ai_doc_chat_rag.js"></script>
+</body>
+</html>

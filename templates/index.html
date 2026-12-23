@@ -1615,6 +1615,13 @@
                                     <i class="fas fa-film me-1"></i> محول HTML إلى فيديو MP4
                                 </button>
                             </div>
+                            <div class="col-12">
+                                <button type="button" id="btnOpenAiDocChatRag" class="btn w-100 py-2 small fw-bold d-flex align-items-center justify-content-center gap-2 shadow-sm" onclick="openAiDocChatRag()" style="background:linear-gradient(135deg,#0f172a,#1e293b);color:#f8fafc;border:1px solid #10b981;border-radius:10px;" title="AI Doc Chat — النسخة الكاملة بـ RAG + Streaming + عرض المصادر + قاعدة SQLite للمتجهات">
+                                    <i class="fas fa-robot text-success"></i>
+                                    <span>AI Doc Chat — محادثة المستندات</span>
+                                    <span class="badge bg-success text-white rounded-pill px-2 py-0" style="font-size:0.68rem;">RAG</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -5839,7 +5846,44 @@
         </div>
       </div>
     </div>
+    <div class="modal fade" id="aiDocChatRagModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content" style="display:flex;flex-direction:column;background:#0b1120;">
+          <div class="edu-unified-header" style="background:linear-gradient(135deg,#0f172a,#1e293b);border-bottom:1px solid #334155;">
+            <div class="edu-uh-top">
+              <div class="edu-uh-title-wrap">
+                <h5 class="edu-uh-title text-white"><i class="fas fa-robot text-success me-1"></i> AI Doc Chat <span class="badge bg-success ms-1" style="font-size:0.65rem;">RAG</span></h5>
+              </div>
+              <div class="edu-uh-win-controls">
+                <a href="/ai_doc_chat_rag?standalone=1" target="_blank" rel="noopener noreferrer"
+                   onclick="return openEduStandalone('/ai_doc_chat_rag', event)"
+                   class="edu-uh-standalone" title="فتح في تبويب مستقل">
+                  <i class="fas fa-external-link-alt"></i> تبويب مستقل
+                </a>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+              </div>
+            </div>
+          </div>
+          <div class="modal-body p-0 flex-grow-1" style="overflow:hidden;min-height:0;">
+            <iframe id="aiDocChatRagFrame" src="about:blank"
+              allow="fullscreen"
+              style="width:100%;height:100%;border:none;display:block;background:#0b1120;"
+              title="AI Doc Chat — RAG"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
     <script>
+      function openAiDocChatRag() {
+        const frame = document.getElementById('aiDocChatRagFrame');
+        if (frame && (!frame.getAttribute('src') || frame.getAttribute('src') === 'about:blank')) {
+          frame.src = '/ai_doc_chat_rag';
+        }
+        const modalEl = document.getElementById('aiDocChatRagModal');
+        if (modalEl && window.bootstrap) {
+          bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        }
+      }
       function openAchievementPortfolio() {
         const eduEl = document.getElementById('eduServicesModal');
         if (eduEl && window.bootstrap) {

@@ -21849,6 +21849,14 @@ try:
 except Exception as _e_speed:
     logger.error(f"❌ خطأ في تسجيل مسارات مساعد سرعة إنجاز: {_e_speed}")
 
+# ── تسجيل مسارات AI Doc Chat — النسخة الكاملة بـ RAG + Streaming ──
+try:
+    from ai_doc_chat_rag import ai_doc_chat_rag_bp
+    app.register_blueprint(ai_doc_chat_rag_bp)
+    logger.info("✅ تم تسجيل مسارات AI Doc Chat RAG + Streaming بنجاح")
+except Exception as _e_rag_chat:
+    logger.error(f"❌ خطأ في تسجيل مسارات AI Doc Chat RAG: {_e_rag_chat}")
+
 # ── تسجيل مسارات محرك الذكاء الاصطناعي و RAG (Groq Hybrid AI Engine) ──
 try:
     from ai_engine import (

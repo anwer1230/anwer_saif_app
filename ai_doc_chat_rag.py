@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-🤖 AI Doc Chat — النسخة الكاملة بـ RAG + Streaming + كل التحسينات
-Python/Flask Blueprint mirroring the exact architecture, limits, SQLite schema,
-key rotation, chunking, embeddings, cosine retrieval, Smart Context, and SSE streaming.
+🤖 AI Doc Chat — النسخة الكاملة بـ RAG + Streaming + SSE Progress + Toast
+Python/Flask Blueprint implementing chunking, embeddings (gemini-embedding-001),
+SQLite vector store, cosine similarity retrieval, Smart Context, fast key rotation,
+and real-time SSE progress for upload, paste, and chat.
 """
 
 import io
@@ -17,13 +18,12 @@ import struct
 import threading
 import time
 from datetime import datetime, timezone
-from typing import Any, Dict, Generator, List, Optional, Tuple
+from typing import Any, Callable, Dict, Generator, List, Optional, Tuple
 
 import requests
 from flask import (
     Blueprint,
     Response,
-    current_app,
     jsonify,
     render_template,
     request,
@@ -31,8 +31,26 @@ from flask import (
 )
 
 # ============ الإعدادات والنماذج ============
-CHAT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.0-flash").strip() or "gemini-2.0-flash"
-EMBED_MODEL = os.environ.get("GEMINI_EMBED_MODEL", "text-embedding-004").strip() or "text-embedding-004"
+CHAT_MODEL = (
+    os.environ.get("GEMINI_MODEL", "gemini-flash-lite-latest").strip()
+    or "gemini-flash-lite-latest"
+)
+EMBED_MODEL = (
+    os.environ.get("GEMINI_EMBED_MODEL", "gemini-embedding-001").strip()
+    or "gemini-embedding-001"
+)
+CHAT_FALLBACK_MODELS = [
+    m
+    for i, m in enumerate(
+        [CHAT_MODEL, "gemini-3.1-flash-lite", "gemini-3-flash-preview"]
+    )
+    if m and m not in [CHAT_MODEL, "gemini-3.1-flash-lite", "gemini-3-flash-preview"][:i]
+]
+EMBED_FALLBACK_MODELS = [
+    m
+    for i, m in enumerate([EMBED_MODEL, "gemini-embedding-2"])
+    if m and m not in [EMBED_MODEL, "gemini-embedding-2"][:i]
+]
 GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta"
 
 # ============ الحدود ============
@@ -40,6 +58,7 @@ MAX_WORDS_PER_FILE = 20000
 MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024
 CHUNK_WORDS = 500        # حجم المقطع
 CHUNK_OVERLAP = 50       # تداخل بين المقاطع
+EMBED_BATCH_SIZE = 25    # أصغر لعرض تقدم أكثر تفصيلاً أثناء التضمين
 TOP_K_CHUNKS = 8         # عدد المقاطع المسترجعة
 SMALL_CONTEXT_THRESHOLD = 80000  # أحرف — أقل من هذا نرسل النص كاملاً
 KEY_COOLDOWN_SECONDS = 3600      # ساعة واحدة لإعادة تفعيل المفتاح المستنفد
@@ -96,7 +115,7 @@ def _init_db() -> None:
 _init_db()
 
 
-# ============ إدارة المفاتيح ============
+# ============ إدارة المفاتيح الذكية ============
 _KEY_LOCK = threading.RLock()
 
 
@@ -120,12 +139,12 @@ def _load_api_keys() -> List[str]:
                 seen.add(k)
                 keys.append(k)
 
-    # 1. متغير البيئة GEMINI_KEYS (الأولوية الأولى كما في المواصفة)
+    # 1. متغير البيئة GEMINI_KEYS (الأولوية الأولى)
     env_keys = os.environ.get("GEMINI_KEYS", "")
     if env_keys:
         _add_many(env_keys.split(","))
 
-    # 2. المفاتيح الموحدة من config.py (تشمل GEMINI_API_KEYS و GEMINI_API_KEY والمفاتيح الدائمة)
+    # 2. المفاتيح الموحدة من config.py (دائمة ومشفرة/مخزنة مركزياً)
     try:
         import config
         if hasattr(config, "get_all_gemini_keys"):
@@ -134,10 +153,9 @@ def _load_api_keys() -> List[str]:
         pass
 
     # 3. احتياط من متغيرات البيئة القياسية
-    for env_name in ("GEMINI_API_KEYS",):
-        raw = os.environ.get(env_name, "")
-        if raw:
-            _add_many(raw.split(","))
+    env_csv = os.environ.get("GEMINI_API_KEYS", "")
+    if env_csv:
+        _add_many(env_csv.split(","))
     for env_name in ("GEMINI_API_KEY", "GOOGLE_API_KEY"):
         raw = os.environ.get(env_name, "")
         if raw:
@@ -167,9 +185,10 @@ def _ensure_keys_loaded() -> None:
                 ]
 
 
-def _get_active_key() -> Optional[Dict[str, Any]]:
+def _get_active_key(skip_indices: Optional[set] = None) -> Optional[Dict[str, Any]]:
     global _current_key_index
     _ensure_keys_loaded()
+    skip = skip_indices or set()
     with _KEY_LOCK:
         if not _KEY_STATE:
             return None
@@ -180,10 +199,20 @@ def _get_active_key() -> Optional[Dict[str, Any]]:
         n = len(_KEY_STATE)
         for i in range(n):
             idx = (_current_key_index + i) % n
+            if idx in skip:
+                continue
             if not _KEY_STATE[idx]["exhausted"]:
-                _current_key_index = idx
                 return {**_KEY_STATE[idx], "idx": idx}
         return None
+
+
+def _mark_key_success(idx: int) -> None:
+    global _current_key_index
+    with _KEY_LOCK:
+        if 0 <= idx < len(_KEY_STATE):
+            _KEY_STATE[idx]["lastUsed"] = time.time()
+            _KEY_STATE[idx]["exhausted"] = False
+            _current_key_index = idx
 
 
 def _mark_exhausted(idx: int, reason: str = "") -> None:
@@ -193,7 +222,7 @@ def _mark_exhausted(idx: int, reason: str = "") -> None:
             _KEY_STATE[idx]["exhausted"] = True
             _KEY_STATE[idx]["exhaustedAt"] = time.time()
             _current_key_index = (idx + 1) % len(_KEY_STATE)
-            print(f"[AI Doc Chat RAG] المفتاح #{idx} مستنفد ({reason})")
+            print(f"[AI Doc Chat RAG] المفتاح #{idx + 1} مستنفد ({reason})")
 
 
 # ============ أدوات النص ============
@@ -240,7 +269,6 @@ def extract_text(raw_bytes: bytes, filename: str) -> str:
     ext = os.path.splitext(filename or "")[1].lower()
     try:
         if ext == ".pdf":
-            # pypdf -> PyPDF2 -> pdfplumber fallback chain
             try:
                 from pypdf import PdfReader
                 reader = PdfReader(io.BytesIO(raw_bytes))
@@ -304,61 +332,80 @@ def cosine_sim(a: Tuple[float, ...], b: Tuple[float, ...]) -> float:
     return dot / (math.sqrt(na) * math.sqrt(nb))
 
 
-# ============ Embeddings ============
+# ============ Embeddings مع callback للتقدم وتجاوز المفاتيح الفاشلة فوراً ============
 def _embed_batch(texts: List[str]) -> List[List[float]]:
     _ensure_keys_loaded()
-    max_attempts = max(len(_KEY_STATE) * 2, 1)
+    tried_keys = set()
     last_error: Optional[Exception] = None
 
-    for attempt in range(max_attempts):
-        k = _get_active_key()
+    while True:
+        k = _get_active_key(skip_indices=tried_keys)
         if not k:
-            raise RuntimeError("جميع المفاتيح مستنفدة")
+            break
+        tried_keys.add(k["idx"])
 
-        try:
-            url = f"{GEMINI_BASE}/models/{EMBED_MODEL}:batchEmbedContents"
-            payload = {
-                "requests": [
-                    {
-                        "model": f"models/{EMBED_MODEL}",
-                        "content": {"parts": [{"text": t}]},
-                    }
-                    for t in texts
-                ]
-            }
-            res = requests.post(
-                url,
-                headers={"Content-Type": "application/json", "X-goog-api-key": k["key"]},
-                json=payload,
-                timeout=60,
-            )
+        for model_name in EMBED_FALLBACK_MODELS:
+            try:
+                url = f"{GEMINI_BASE}/models/{model_name}:batchEmbedContents"
+                payload = {
+                    "requests": [
+                        {
+                            "model": f"models/{model_name}",
+                            "content": {"parts": [{"text": t}]},
+                        }
+                        for t in texts
+                    ]
+                }
+                res = requests.post(
+                    url,
+                    headers={
+                        "Content-Type": "application/json",
+                        "X-goog-api-key": k["key"],
+                    },
+                    json=payload,
+                    timeout=30,
+                )
 
-            if res.status_code in (429, 401, 403):
-                _mark_exhausted(k["idx"], f"embed {res.status_code}")
-                last_error = RuntimeError(f"Key #{k['idx']} embed failed: {res.status_code}")
-                continue
-            if not res.ok:
-                raise RuntimeError(f"Embed API {res.status_code}: {res.text[:200]}")
+                if res.status_code in (429, 401, 403):
+                    _mark_exhausted(k["idx"], f"embed {res.status_code}")
+                    last_error = RuntimeError(
+                        f"المفتاح #{k['idx'] + 1} مرفوض للتضمين ({res.status_code})"
+                    )
+                    break  # انتقل مباشرة للمفتاح التالي دون إعادة التجربة
+                if res.status_code == 404:
+                    last_error = RuntimeError(
+                        f"نموذج التضمين {model_name} غير متاح (404)"
+                    )
+                    continue  # جرّب النموذج الاحتياطي
+                if not res.ok:
+                    raise RuntimeError(
+                        f"Embed API {res.status_code}: {res.text[:200]}"
+                    )
 
-            data = res.json()
-            with _KEY_LOCK:
-                _KEY_STATE[k["idx"]]["lastUsed"] = time.time()
-            return [e["values"] for e in data.get("embeddings", [])]
+                data = res.json()
+                _mark_key_success(k["idx"])
+                return [e["values"] for e in data.get("embeddings", [])]
 
-        except Exception as err:
-            last_error = err
-            if attempt == max_attempts - 1:
-                raise err
+            except Exception as err:
+                last_error = err
 
-    raise last_error or RuntimeError("embed failed")
+    raise last_error or RuntimeError(
+        "جميع المفاتيح غير متاحة أو مستنفدة لتوليد Embeddings."
+    )
 
 
-def embed_texts(texts: List[str]) -> List[List[float]]:
+def embed_texts(
+    texts: List[str],
+    on_progress: Optional[Callable[[int, int], None]] = None,
+) -> List[List[float]]:
     results: List[List[float]] = []
-    for i in range(0, len(texts), 100):
-        batch = texts[i : i + 100]
+    total = len(texts)
+    for i in range(0, total, EMBED_BATCH_SIZE):
+        batch = texts[i : i + EMBED_BATCH_SIZE]
         embeddings = _embed_batch(batch)
         results.extend(embeddings)
+        if on_progress:
+            on_progress(min(i + EMBED_BATCH_SIZE, total), total)
     return results
 
 
@@ -369,12 +416,11 @@ def _make_doc_id() -> str:
     return f"{ms}-{rand}"
 
 
-def save_document_with_embeddings(doc_data: Dict[str, Any]) -> int:
-    chunks = chunk_text(doc_data["text"])
-    if not chunks:
-        raise RuntimeError("المستند لا يحتوي على نص قابل للتقطيع")
-
-    embeddings = embed_texts([c["text"] for c in chunks])
+def _persist_document_and_chunks(
+    doc_data: Dict[str, Any],
+    chunks: List[Dict[str, Any]],
+    embeddings: List[List[float]],
+) -> None:
     if len(embeddings) != len(chunks):
         raise RuntimeError("عدم تطابق عدد المتجهات مع عدد المقاطع")
 
@@ -420,8 +466,6 @@ def save_document_with_embeddings(doc_data: Dict[str, Any]) -> int:
         finally:
             conn.close()
 
-    return len(chunks)
-
 
 # ============ استرجاع المقاطع ذات الصلة ============
 def retrieve_chunks(
@@ -466,53 +510,70 @@ def retrieve_chunks(
 
 
 # ============ استدعاء Gemini للتوليد (بدون streaming) ============
-def call_gemini(prompt: str, temperature: float = 0.7, max_tokens: int = 2048) -> Tuple[str, int]:
+def call_gemini(
+    prompt: str,
+    temperature: float = 0.7,
+    max_tokens: int = 2048,
+) -> Tuple[str, int]:
     _ensure_keys_loaded()
-    max_attempts = max(len(_KEY_STATE) * 2, 1)
+    tried_keys = set()
     last_error: Optional[Exception] = None
 
-    for attempt in range(max_attempts):
-        k = _get_active_key()
+    while True:
+        k = _get_active_key(skip_indices=tried_keys)
         if not k:
-            raise RuntimeError("جميع المفاتيح مستنفدة")
+            break
+        tried_keys.add(k["idx"])
 
-        try:
-            url = f"{GEMINI_BASE}/models/{CHAT_MODEL}:generateContent"
-            res = requests.post(
-                url,
-                headers={"Content-Type": "application/json", "X-goog-api-key": k["key"]},
-                json={
-                    "contents": [{"parts": [{"text": prompt}]}],
-                    "generationConfig": {
-                        "temperature": temperature,
-                        "maxOutputTokens": max_tokens,
-                        "topP": 0.95,
+        for model_name in CHAT_FALLBACK_MODELS:
+            try:
+                url = f"{GEMINI_BASE}/models/{model_name}:generateContent"
+                res = requests.post(
+                    url,
+                    headers={
+                        "Content-Type": "application/json",
+                        "X-goog-api-key": k["key"],
                     },
-                },
-                timeout=120,
-            )
+                    json={
+                        "contents": [{"parts": [{"text": prompt}]}],
+                        "generationConfig": {
+                            "temperature": temperature,
+                            "maxOutputTokens": max_tokens,
+                            "topP": 0.95,
+                        },
+                    },
+                    timeout=90,
+                )
 
-            if res.status_code in (429, 401, 403):
-                _mark_exhausted(k["idx"], f"chat {res.status_code}")
-                last_error = RuntimeError(f"Key #{k['idx']} failed: {res.status_code}")
-                continue
-            if not res.ok:
-                raise RuntimeError(f"Gemini {res.status_code}: {res.text[:200]}")
+                if res.status_code in (429, 401, 403):
+                    _mark_exhausted(k["idx"], f"chat {res.status_code}")
+                    last_error = RuntimeError(
+                        f"المفتاح #{k['idx'] + 1} غير متاح ({res.status_code})"
+                    )
+                    break
+                if res.status_code in (404, 503):
+                    last_error = RuntimeError(
+                        f"النموذج {model_name} غير متاح مؤقتاً ({res.status_code})"
+                    )
+                    continue
+                if not res.ok:
+                    raise RuntimeError(f"Gemini {res.status_code}: {res.text[:200]}")
 
-            data = res.json()
-            candidates = data.get("candidates") or []
-            parts = (candidates[0].get("content", {}).get("parts") or []) if candidates else []
-            text = "".join(p.get("text", "") for p in parts if isinstance(p, dict))
-            with _KEY_LOCK:
-                _KEY_STATE[k["idx"]]["lastUsed"] = time.time()
-            return text, k["idx"]
+                data = res.json()
+                candidates = data.get("candidates") or []
+                parts = (
+                    (candidates[0].get("content", {}).get("parts") or [])
+                    if candidates
+                    else []
+                )
+                text = "".join(p.get("text", "") for p in parts if isinstance(p, dict))
+                _mark_key_success(k["idx"])
+                return text, k["idx"]
 
-        except Exception as err:
-            last_error = err
-            if attempt == max_attempts - 1:
-                raise err
+            except Exception as err:
+                last_error = err
 
-    raise last_error or RuntimeError("فشلت جميع المحاولات")
+    raise last_error or RuntimeError("فشلت جميع المحاولات — تحقق من المفاتيح.")
 
 
 # ============ استدعاء Gemini مع Streaming (SSE) ============
@@ -521,77 +582,105 @@ def call_gemini_stream(
     temperature: float = 0.7,
     max_tokens: int = 2048,
 ) -> Generator[Tuple[str, Any], None, None]:
-    """
-    Yields ('delta', text_piece) while streaming, and finally ('done', (full_text, key_idx)).
-    """
     _ensure_keys_loaded()
-    max_attempts = max(len(_KEY_STATE) * 2, 1)
+    tried_keys = set()
     last_error: Optional[Exception] = None
 
-    for attempt in range(max_attempts):
-        k = _get_active_key()
+    while True:
+        k = _get_active_key(skip_indices=tried_keys)
         if not k:
-            raise RuntimeError("جميع المفاتيح مستنفدة")
+            break
+        tried_keys.add(k["idx"])
 
-        try:
-            url = f"{GEMINI_BASE}/models/{CHAT_MODEL}:streamGenerateContent?alt=sse"
-            with requests.post(
-                url,
-                headers={"Content-Type": "application/json", "X-goog-api-key": k["key"]},
-                json={
-                    "contents": [{"parts": [{"text": prompt}]}],
-                    "generationConfig": {
-                        "temperature": temperature,
-                        "maxOutputTokens": max_tokens,
-                        "topP": 0.95,
+        for model_name in CHAT_FALLBACK_MODELS:
+            try:
+                url = f"{GEMINI_BASE}/models/{model_name}:streamGenerateContent?alt=sse"
+                with requests.post(
+                    url,
+                    headers={
+                        "Content-Type": "application/json",
+                        "X-goog-api-key": k["key"],
                     },
-                },
-                stream=True,
-                timeout=(15, 180),
-            ) as res:
-                if res.status_code in (429, 401, 403):
-                    _mark_exhausted(k["idx"], f"stream {res.status_code}")
-                    last_error = RuntimeError(f"Key #{k['idx']} stream failed: {res.status_code}")
-                    continue
-                if not res.ok:
-                    raise RuntimeError(f"Gemini stream {res.status_code}: {res.text[:200]}")
-
-                with _KEY_LOCK:
-                    _KEY_STATE[k["idx"]]["lastUsed"] = time.time()
-
-                full_text = ""
-                for raw_line in res.iter_lines(decode_unicode=True):
-                    if not raw_line:
-                        continue
-                    if not raw_line.startswith("data:"):
-                        continue
-                    json_str = raw_line[5:].strip()
-                    if not json_str or json_str == "[DONE]":
-                        continue
-                    try:
-                        data = json.loads(json_str)
-                        candidates = data.get("candidates") or []
-                        parts = (
-                            (candidates[0].get("content", {}).get("parts") or [])
-                            if candidates
-                            else []
+                    json={
+                        "contents": [{"parts": [{"text": prompt}]}],
+                        "generationConfig": {
+                            "temperature": temperature,
+                            "maxOutputTokens": max_tokens,
+                            "topP": 0.95,
+                        },
+                    },
+                    stream=True,
+                    timeout=(15, 180),
+                ) as res:
+                    if res.status_code in (429, 401, 403):
+                        _mark_exhausted(k["idx"], f"stream {res.status_code}")
+                        last_error = RuntimeError(
+                            f"المفتاح #{k['idx'] + 1} مرفوض ({res.status_code})"
                         )
-                        text_piece = "".join(p.get("text", "") for p in parts if isinstance(p, dict))
-                        if text_piece:
-                            full_text += text_piece
-                            yield ("delta", text_piece)
-                    except Exception:
+                        break
+                    if res.status_code in (404, 503):
+                        last_error = RuntimeError(
+                            f"النموذج {model_name} غير متاح مؤقتاً ({res.status_code})"
+                        )
                         continue
+                    if not res.ok:
+                        raise RuntimeError(
+                            f"Gemini stream {res.status_code}: {res.text[:200]}"
+                        )
 
-                yield ("done", (full_text, k["idx"]))
-                return
+                    _mark_key_success(k["idx"])
+                    res.encoding = "utf-8"
 
-        except Exception as err:
-            last_error = err
-            if attempt == max_attempts - 1:
-                raise err
+                    full_text = ""
+                    for raw_bytes_line in res.iter_lines(decode_unicode=False):
+                        if not raw_bytes_line:
+                            continue
+                        raw_line = raw_bytes_line.decode("utf-8", errors="replace")
+                        if not raw_line.startswith("data:"):
+                            continue
+                        json_str = raw_line[5:].strip()
+                        if not json_str or json_str == "[DONE]":
+                            continue
+                        try:
+                            data = json.loads(json_str)
+                            candidates = data.get("candidates") or []
+                            parts = (
+                                (candidates[0].get("content", {}).get("parts") or [])
+                                if candidates
+                                else []
+                            )
+                            text_piece = "".join(
+                                p.get("text", "") for p in parts if isinstance(p, dict)
+                            )
+                            if text_piece:
+                                full_text += text_piece
+                                yield ("delta", text_piece)
+                        except Exception:
+                            continue
 
-    raise last_error or RuntimeError("streaming failed")
+                    yield ("done", (full_text, k["idx"]))
+                    return
+
+            except Exception as err:
+                last_error = err
+
+    raise last_error or RuntimeError("فشل البث المباشر — تحقق من المفاتيح.")
+
+
+# ============ أدوات SSE ============
+def _sse_line(obj: Dict[str, Any]) -> str:
+    return f"data: {json.dumps(obj, ensure_ascii=False)}\n\n"
+
+
+def _sse_response(generator: Generator[str, None, None]) -> Response:
+    resp = Response(
+        stream_with_context(generator),
+        mimetype="text/event-stream",
+    )
+    resp.headers["Cache-Control"] = "no-cache"
+    resp.headers["Connection"] = "keep-alive"
+    resp.headers["X-Accel-Buffering"] = "no"
+    return resp
 
 
 # ============ بناء Prompt ============
@@ -618,7 +707,6 @@ def build_prompt(
         prefix = f"{hist}\n" if hist else ""
         return f"{prefix}المستخدم: {message}\n\nالمساعد:", []
 
-    # grounded mode
     safe_ids = [str(x) for x in (document_ids or []) if x]
     with _DB_LOCK:
         conn = _get_db()
@@ -640,7 +728,6 @@ def build_prompt(
             sources: List[Dict[str, Any]] = []
 
             if total_chars <= SMALL_CONTEXT_THRESHOLD:
-                # صغير: أرسل النص الكامل
                 blocks = []
                 for d in docs:
                     chunk_rows = conn.execute(
@@ -655,7 +742,6 @@ def build_prompt(
             conn.close()
 
     if total_chars > SMALL_CONTEXT_THRESHOLD:
-        # كبير: استخدم RAG
         chunks = retrieve_chunks(message, [d["id"] for d in docs], TOP_K_CHUNKS)
         doc_map = {d["id"]: d["name"] for d in docs}
         blocks = []
@@ -709,110 +795,259 @@ def page_ai_doc_chat_rag():
 
 @ai_doc_chat_rag_bp.route("/api/doc_chat_rag/upload", methods=["POST"])
 def api_upload():
-    try:
-        files = request.files.getlist("files")
-        if not files:
-            return jsonify({"error": "لم يتم رفع أي ملف"}), 400
+    files = request.files.getlist("files")
+    if not files:
+        def _empty() -> Generator[str, None, None]:
+            yield _sse_line({"type": "error", "error": "لم يتم رفع أي ملف"})
+        return _sse_response(_empty())
 
-        accepted = []
-        rejected = []
+    # اقرأ الملفات داخل سياق الطلب قبل بدء الـ stream
+    loaded_files: List[Tuple[str, str, bytes]] = []
+    for f in files[:20]:
+        filename = os.path.basename(f.filename or "file.txt")
+        mimetype = f.mimetype or "application/octet-stream"
+        raw = f.read(MAX_FILE_SIZE_BYTES + 1)
+        loaded_files.append((filename, mimetype, raw))
 
-        for f in files[:20]:
-            filename = os.path.basename(f.filename or "file.txt")
+    def _generate() -> Generator[str, None, None]:
+        total_files = len(loaded_files)
+        yield _sse_line({"type": "start", "totalFiles": total_files})
+
+        accepted: List[Dict[str, Any]] = []
+        rejected: List[Dict[str, Any]] = []
+
+        for idx, (filename, mimetype, raw) in enumerate(loaded_files, start=1):
+            t0 = time.time()
+            yield _sse_line(
+                {
+                    "type": "file-start",
+                    "file": filename,
+                    "fileIndex": idx,
+                    "totalFiles": total_files,
+                }
+            )
+
             try:
-                raw = f.read(MAX_FILE_SIZE_BYTES + 1)
                 if len(raw) > MAX_FILE_SIZE_BYTES:
-                    rejected.append(
-                        {"name": filename, "reason": "حجم الملف يتجاوز الحد الأقصى 50MB"}
+                    reason = "حجم الملف يتجاوز الحد الأقصى 50MB"
+                    rejected.append({"name": filename, "reason": reason})
+                    yield _sse_line(
+                        {"type": "file-error", "file": filename, "error": reason}
                     )
                     continue
 
+                # 1. استخراج النص
+                yield _sse_line(
+                    {
+                        "type": "stage",
+                        "stage": "extracting",
+                        "file": filename,
+                        "fileIndex": idx,
+                        "totalFiles": total_files,
+                    }
+                )
                 text = extract_text(raw, filename)
                 word_count = count_words(text)
 
                 if word_count == 0:
-                    rejected.append({"name": filename, "reason": "لا يحتوي على نص"})
-                    continue
-                if word_count > MAX_WORDS_PER_FILE:
-                    rejected.append(
-                        {
-                            "name": filename,
-                            "reason": f"{word_count:,} كلمة > الحد {MAX_WORDS_PER_FILE:,}",
-                        }
+                    reason = "لا يحتوي على نص"
+                    rejected.append({"name": filename, "reason": reason})
+                    yield _sse_line(
+                        {"type": "file-error", "file": filename, "error": reason}
                     )
                     continue
 
+                if word_count > MAX_WORDS_PER_FILE:
+                    reason = f"{word_count:,} كلمة > {MAX_WORDS_PER_FILE:,}"
+                    rejected.append({"name": filename, "reason": reason})
+                    yield _sse_line(
+                        {"type": "file-error", "file": filename, "error": reason}
+                    )
+                    continue
+
+                # 2. تقطيع النص
+                chunks = chunk_text(text)
+                yield _sse_line(
+                    {
+                        "type": "stage",
+                        "stage": "chunking",
+                        "file": filename,
+                        "chunkCount": len(chunks),
+                        "fileIndex": idx,
+                        "totalFiles": total_files,
+                    }
+                )
+
+                # 3. توليد Embeddings على دفعات مع بث النسبة المئوية
+                total_chunks = len(chunks)
+                yield _sse_line(
+                    {
+                        "type": "stage",
+                        "stage": "embedding",
+                        "file": filename,
+                        "done": 0,
+                        "total": total_chunks,
+                        "fileIndex": idx,
+                        "totalFiles": total_files,
+                    }
+                )
+
+                embeddings: List[List[float]] = []
+                chunk_texts = [c["text"] for c in chunks]
+                for i in range(0, total_chunks, EMBED_BATCH_SIZE):
+                    batch = chunk_texts[i : i + EMBED_BATCH_SIZE]
+                    batch_embs = _embed_batch(batch)
+                    embeddings.extend(batch_embs)
+                    done_count = min(i + EMBED_BATCH_SIZE, total_chunks)
+                    percent = round((done_count / total_chunks) * 100) if total_chunks else 100
+                    yield _sse_line(
+                        {
+                            "type": "embed-progress",
+                            "file": filename,
+                            "done": done_count,
+                            "total": total_chunks,
+                            "fileIndex": idx,
+                            "totalFiles": total_files,
+                            "percent": percent,
+                        }
+                    )
+
+                # 4. حفظ في SQLite
                 doc_data = {
                     "id": _make_doc_id(),
                     "name": filename,
                     "size": len(raw),
-                    "type": f.mimetype or "application/octet-stream",
-                    "text": text,
+                    "type": mimetype,
                     "charCount": len(text),
                     "wordCount": word_count,
-                    "createdAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+                    "createdAt": datetime.now(timezone.utc)
+                    .isoformat()
+                    .replace("+00:00", "Z"),
                 }
+                _persist_document_and_chunks(doc_data, chunks, embeddings)
 
-                chunk_count = save_document_with_embeddings(doc_data)
+                duration_ms = int((time.time() - t0) * 1000)
                 accepted.append(
                     {
                         "id": doc_data["id"],
                         "name": doc_data["name"],
                         "charCount": doc_data["charCount"],
                         "wordCount": word_count,
-                        "chunkCount": chunk_count,
+                        "chunkCount": total_chunks,
                     }
                 )
+                yield _sse_line(
+                    {
+                        "type": "file-done",
+                        "file": filename,
+                        "chunkCount": total_chunks,
+                        "wordCount": word_count,
+                        "duration": duration_ms,
+                        "fileIndex": idx,
+                        "totalFiles": total_files,
+                    }
+                )
+
             except Exception as err:
                 rejected.append({"name": filename, "reason": str(err)})
+                yield _sse_line(
+                    {"type": "file-error", "file": filename, "error": str(err)}
+                )
 
-        return jsonify({"ok": True, "documents": accepted, "rejected": rejected})
-    except Exception as err:
-        return jsonify({"error": str(err)}), 500
+        yield _sse_line(
+            {
+                "type": "done",
+                "documents": accepted,
+                "rejected": rejected,
+                "totalAccepted": len(accepted),
+                "totalRejected": len(rejected),
+            }
+        )
+
+    return _sse_response(_generate())
 
 
 @ai_doc_chat_rag_bp.route("/api/doc_chat_rag/paste", methods=["POST"])
 def api_paste():
-    try:
-        body = request.get_json(silent=True) or {}
-        name = str(body.get("name") or "").strip()
-        text = str(body.get("text") or "")
+    body = request.get_json(silent=True) or {}
+    name = str(body.get("name") or "").strip()
+    text = str(body.get("text") or "")
 
-        if not text.strip():
-            return jsonify({"error": "النص فارغ"}), 400
+    def _generate() -> Generator[str, None, None]:
+        try:
+            if not text.strip():
+                yield _sse_line({"type": "error", "error": "النص فارغ"})
+                return
 
-        word_count = count_words(text)
-        if word_count > MAX_WORDS_PER_FILE:
-            return jsonify(
-                {"error": f"{word_count:,} كلمة > الحد {MAX_WORDS_PER_FILE:,}"}
-            ), 400
+            word_count = count_words(text)
+            if word_count > MAX_WORDS_PER_FILE:
+                yield _sse_line(
+                    {
+                        "type": "error",
+                        "error": f"{word_count:,} كلمة > الحد {MAX_WORDS_PER_FILE:,}",
+                    }
+                )
+                return
 
-        doc_data = {
-            "id": _make_doc_id(),
-            "name": name or f"نص {datetime.now().strftime('%Y-%m-%d %H:%M')}",
-            "size": len(text.encode("utf-8")),
-            "type": "text/plain",
-            "text": text,
-            "charCount": len(text),
-            "wordCount": word_count,
-            "createdAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
-        }
+            yield _sse_line({"type": "stage", "stage": "chunking"})
+            chunks = chunk_text(text)
+            total_chunks = len(chunks)
 
-        chunk_count = save_document_with_embeddings(doc_data)
-        return jsonify(
-            {
-                "ok": True,
-                "document": {
-                    "id": doc_data["id"],
-                    "name": doc_data["name"],
-                    "charCount": doc_data["charCount"],
-                    "wordCount": word_count,
-                    "chunkCount": chunk_count,
-                },
+            yield _sse_line(
+                {
+                    "type": "stage",
+                    "stage": "embedding",
+                    "done": 0,
+                    "total": total_chunks,
+                }
+            )
+
+            embeddings: List[List[float]] = []
+            chunk_texts = [c["text"] for c in chunks]
+            for i in range(0, total_chunks, EMBED_BATCH_SIZE):
+                batch = chunk_texts[i : i + EMBED_BATCH_SIZE]
+                batch_embs = _embed_batch(batch)
+                embeddings.extend(batch_embs)
+                done_count = min(i + EMBED_BATCH_SIZE, total_chunks)
+                percent = round((done_count / total_chunks) * 100) if total_chunks else 100
+                yield _sse_line(
+                    {
+                        "type": "embed-progress",
+                        "done": done_count,
+                        "total": total_chunks,
+                        "percent": percent,
+                    }
+                )
+
+            doc_data = {
+                "id": _make_doc_id(),
+                "name": name or f"نص {datetime.now().strftime('%Y-%m-%d %H:%M')}",
+                "size": len(text.encode("utf-8")),
+                "type": "text/plain",
+                "charCount": len(text),
+                "wordCount": word_count,
+                "createdAt": datetime.now(timezone.utc)
+                .isoformat()
+                .replace("+00:00", "Z"),
             }
-        )
-    except Exception as err:
-        return jsonify({"error": str(err)}), 500
+            _persist_document_and_chunks(doc_data, chunks, embeddings)
+
+            yield _sse_line(
+                {
+                    "type": "done",
+                    "document": {
+                        "id": doc_data["id"],
+                        "name": doc_data["name"],
+                        "charCount": doc_data["charCount"],
+                        "wordCount": word_count,
+                        "chunkCount": total_chunks,
+                    },
+                }
+            )
+        except Exception as err:
+            yield _sse_line({"type": "error", "error": str(err)})
+
+    return _sse_response(_generate())
 
 
 @ai_doc_chat_rag_bp.route("/api/doc_chat_rag/documents", methods=["GET"])
@@ -901,19 +1136,16 @@ def api_chat_stream():
     if mode not in ("grounded", "general"):
         mode = "grounded"
 
-    def _sse(obj: Dict[str, Any]) -> str:
-        return f"data: {json.dumps(obj, ensure_ascii=False)}\n\n"
-
     def _generate() -> Generator[str, None, None]:
         try:
             if not message:
-                yield _sse({"type": "error", "error": "الرسالة فارغة"})
+                yield _sse_line({"type": "error", "error": "الرسالة فارغة"})
                 return
 
-            yield _sse({"type": "stage", "stage": "retrieving"})
+            yield _sse_line({"type": "stage", "stage": "retrieving"})
             prompt, sources = build_prompt(message, mode, document_ids, history)
-            yield _sse({"type": "sources", "sources": sources})
-            yield _sse({"type": "stage", "stage": "generating"})
+            yield _sse_line({"type": "sources", "sources": sources})
+            yield _sse_line({"type": "stage", "stage": "generating"})
 
             full_text = ""
             used_key_index = -1
@@ -922,24 +1154,17 @@ def api_chat_stream():
             ):
                 if kind == "delta":
                     full_text += payload
-                    yield _sse({"type": "delta", "text": payload})
+                    yield _sse_line({"type": "delta", "text": payload})
                 elif kind == "done":
                     full_text, used_key_index = payload
 
-            yield _sse(
+            yield _sse_line(
                 {"type": "done", "fullText": full_text, "usedKeyIndex": used_key_index}
             )
         except Exception as err:
-            yield _sse({"type": "error", "error": str(err)})
+            yield _sse_line({"type": "error", "error": str(err)})
 
-    resp = Response(
-        stream_with_context(_generate()),
-        mimetype="text/event-stream",
-    )
-    resp.headers["Cache-Control"] = "no-cache"
-    resp.headers["Connection"] = "keep-alive"
-    resp.headers["X-Accel-Buffering"] = "no"
-    return resp
+    return _sse_response(_generate())
 
 
 @ai_doc_chat_rag_bp.route("/api/doc_chat_rag/status", methods=["GET"])
@@ -955,12 +1180,16 @@ def api_status():
                 "index": i,
                 "exhausted": k["exhausted"],
                 "exhaustedAt": (
-                    datetime.fromtimestamp(k["exhaustedAt"], tz=timezone.utc).isoformat().replace("+00:00", "Z")
+                    datetime.fromtimestamp(k["exhaustedAt"], tz=timezone.utc)
+                    .isoformat()
+                    .replace("+00:00", "Z")
                     if k["exhausted"]
                     else None
                 ),
                 "lastUsed": (
-                    datetime.fromtimestamp(k["lastUsed"], tz=timezone.utc).isoformat().replace("+00:00", "Z")
+                    datetime.fromtimestamp(k["lastUsed"], tz=timezone.utc)
+                    .isoformat()
+                    .replace("+00:00", "Z")
                     if k["lastUsed"]
                     else None
                 ),
@@ -973,8 +1202,12 @@ def api_status():
     with _DB_LOCK:
         conn = _get_db()
         try:
-            doc_count = conn.execute("SELECT COUNT(*) as c FROM documents").fetchone()["c"]
-            chunk_count = conn.execute("SELECT COUNT(*) as c FROM chunks").fetchone()["c"]
+            doc_count = conn.execute(
+                "SELECT COUNT(*) as c FROM documents"
+            ).fetchone()["c"]
+            chunk_count = conn.execute(
+                "SELECT COUNT(*) as c FROM chunks"
+            ).fetchone()["c"]
         finally:
             conn.close()
 
@@ -983,12 +1216,14 @@ def api_status():
             "totalKeys": total_keys,
             "activeKeys": active_keys,
             "exhaustedKeys": total_keys - active_keys,
+            "models": {"chat": CHAT_MODEL, "embed": EMBED_MODEL},
             "stats": {"documents": doc_count, "chunks": chunk_count},
             "limits": {
                 "maxWordsPerFile": MAX_WORDS_PER_FILE,
                 "chunkWords": CHUNK_WORDS,
                 "topKChunks": TOP_K_CHUNKS,
                 "smallContextThreshold": SMALL_CONTEXT_THRESHOLD,
+                "embedBatchSize": EMBED_BATCH_SIZE,
             },
             "keys": keys_snapshot,
         }

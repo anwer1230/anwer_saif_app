@@ -3,68 +3,304 @@ let allDocuments = [];
 const API_BASE = '/api/doc_chat_rag';
 
 // ============ التبويبات ============
+function switchToTab(tabName) {
+  const targetBtn = document.querySelector(`.tab[data-tab="${tabName}"]`);
+  const targetPanel = document.getElementById(tabName + '-tab');
+  if (!targetBtn || !targetPanel) return;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  targetBtn.classList.add('active');
+  targetPanel.classList.add('active');
+  if (tabName === 'keys') loadStatus();
+}
+
 document.querySelectorAll('.tab').forEach(tab => {
-  tab.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    tab.classList.add('active');
-    document.getElementById(tab.dataset.tab + '-tab').classList.add('active');
-    if (tab.dataset.tab === 'keys') loadStatus();
-  });
+  tab.addEventListener('click', () => switchToTab(tab.dataset.tab));
 });
 
-// ============ رفع الملفات ============
+// ==================== 🍞 نظام Toast ====================
+function ensureToastContainer() {
+  let c = document.getElementById('toast-container');
+  if (!c) {
+    c = document.createElement('div');
+    c.id = 'toast-container';
+    c.className = 'toast-container';
+    document.body.appendChild(c);
+  }
+  return c;
+}
+
+function showToast(html, type = 'info', duration = 5000) {
+  const container = ensureToastContainer();
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  toast.innerHTML = html;
+  container.appendChild(toast);
+
+  requestAnimationFrame(() => toast.classList.add('toast-in'));
+
+  if (duration > 0) {
+    setTimeout(() => removeToast(toast), duration);
+  }
+  return toast;
+}
+
+function removeToast(toast) {
+  if (!toast) return;
+  toast.classList.remove('toast-in');
+  toast.classList.add('toast-out');
+  setTimeout(() => toast.remove(), 350);
+}
+
+// ==================== 📊 Progress Toast ====================
+function createProgressToast(title) {
+  const container = ensureToastContainer();
+  const toast = document.createElement('div');
+  toast.className = 'toast toast-progress toast-in';
+  toast.innerHTML = `
+    <div class="progress-header">
+      <span class="progress-title">${escapeHtml(title)}</span>
+      <span class="progress-percent">0%</span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" style="width:0%"></div>
+    </div>
+    <div class="progress-detail">جاري التحضير...</div>
+  `;
+  container.appendChild(toast);
+
+  let closed = false;
+  return {
+    el: toast,
+    update(newTitle, percent, detail) {
+      if (closed) return;
+      const safePct = Math.max(0, Math.min(100, percent));
+      toast.querySelector('.progress-title').textContent = newTitle;
+      toast.querySelector('.progress-percent').textContent = `${safePct}%`;
+      toast.querySelector('.progress-bar-fill').style.width = `${safePct}%`;
+      toast.querySelector('.progress-detail').textContent = detail || '';
+    },
+    finish(successHtml, onAfter) {
+      closed = true;
+      toast.classList.remove('toast-progress');
+      toast.classList.add('toast-success');
+      toast.innerHTML = successHtml;
+      if (typeof onAfter === 'function') onAfter(toast);
+      setTimeout(() => removeToast(toast), 6500);
+    },
+    fail(errorHtml) {
+      closed = true;
+      toast.classList.remove('toast-progress');
+      toast.classList.add('toast-error');
+      toast.innerHTML = errorHtml;
+      setTimeout(() => removeToast(toast), 7500);
+    },
+    isClosed() {
+      return closed;
+    }
+  };
+}
+
+// ==================== SSE Reader ====================
+async function readSSE(response, onEvent) {
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const events = buffer.split('\n\n');
+    buffer = events.pop();
+    for (const evt of events) {
+      const dataLine = evt.split('\n').find(l => l.startsWith('data:'));
+      if (!dataLine) continue;
+      try {
+        const data = JSON.parse(dataLine.slice(5).trim());
+        onEvent(data);
+      } catch (e) { /* skip malformed line */ }
+    }
+  }
+}
+
+// ==================== 📤 رفع الملفات (مع SSE Progress) ====================
 document.getElementById('file-input').addEventListener('change', async (e) => {
-  const files = e.target.files;
+  const files = Array.from(e.target.files);
   if (!files.length) return;
+
   const formData = new FormData();
   for (const f of files) formData.append('files', f);
 
-  const status = document.getElementById('upload-status');
-  status.innerHTML = '⏳ جاري الرفع + التقطيع + التضمين... (قد يستغرق وقتاً)';
+  const uploadStatus = document.getElementById('upload-status');
+  uploadStatus.innerHTML = '⏳ جاري رفع الملفات وتجهيزها...';
+  const progress = createProgressToast(`⏳ جاري رفع ${files.length} ملف...`);
+  e.target.value = '';
 
   try {
     const res = await fetch(`${API_BASE}/upload`, { method: 'POST', body: formData });
-    const data = await res.json();
-    let html = '';
-    if (data.documents?.length) {
-      html += `✅ ${data.documents.length} ملف قبل:<br>`;
-      html += data.documents.map(d =>
-        `&nbsp;&nbsp;• <b>${escapeHtml(d.name)}</b> — ${d.wordCount.toLocaleString()} كلمة → ${d.chunkCount} مقطع`
+
+    if (!res.ok || !res.body) {
+      const err = await res.json().catch(() => ({ error: 'فشل الاتصال' }));
+      const msg = `❌ ${escapeHtml(err.error || 'خطأ غير معروف')}`;
+      uploadStatus.innerHTML = msg;
+      progress.fail(msg);
+      return;
+    }
+
+    let totalFiles = files.length;
+    let streamError = null;
+    const accepted = [];
+    const rejected = [];
+
+    await readSSE(res, (data) => {
+      switch (data.type) {
+        case 'start':
+          totalFiles = data.totalFiles;
+          progress.update(`⏳ معالجة ${totalFiles} ملف...`, 5, '');
+          break;
+
+        case 'file-start': {
+          const basePercent = ((data.fileIndex - 1) / totalFiles) * 100;
+          progress.update(
+            `📄 ملف ${data.fileIndex}/${data.totalFiles}: ${data.file}`,
+            Math.round(basePercent),
+            'جاري البدء...'
+          );
+          break;
+        }
+
+        case 'stage': {
+          const basePercent = ((data.fileIndex - 1) / totalFiles) * 100;
+          const fileWeight = 100 / totalFiles;
+          if (data.stage === 'extracting') {
+            progress.update(
+              `📄 ${data.fileIndex}/${data.totalFiles}: ${data.file}`,
+              Math.round(basePercent + fileWeight * 0.1),
+              '🔍 استخراج النص...'
+            );
+          } else if (data.stage === 'chunking') {
+            progress.update(
+              `📄 ${data.fileIndex}/${data.totalFiles}: ${data.file}`,
+              Math.round(basePercent + fileWeight * 0.2),
+              `✂️ تقطيع إلى ${data.chunkCount} مقطع`
+            );
+          } else if (data.stage === 'embedding') {
+            progress.update(
+              `📄 ${data.fileIndex}/${data.totalFiles}: ${data.file}`,
+              Math.round(basePercent + fileWeight * 0.3),
+              `🧠 توليد Embeddings (0/${data.total})`
+            );
+          }
+          break;
+        }
+
+        case 'embed-progress': {
+          const basePercent = ((data.fileIndex - 1) / totalFiles) * 100;
+          const fileWeight = 100 / totalFiles;
+          const embedProgress = 0.3 + (data.percent / 100) * 0.65;
+          progress.update(
+            `📄 ${data.fileIndex}/${data.totalFiles}: ${data.file}`,
+            Math.round(basePercent + fileWeight * embedProgress),
+            `🧠 توليد Embeddings (${data.done}/${data.total})`
+          );
+          break;
+        }
+
+        case 'file-done':
+          accepted.push(data);
+          break;
+
+        case 'file-error':
+          rejected.push({ name: data.file, reason: data.error });
+          break;
+
+        case 'done':
+          if (Array.isArray(data.documents)) {
+            accepted.length = 0;
+            accepted.push(...data.documents);
+          }
+          if (Array.isArray(data.rejected)) {
+            rejected.length = 0;
+            rejected.push(...data.rejected);
+          }
+          break;
+
+        case 'error':
+          streamError = data.error || 'خطأ غير معروف';
+          break;
+      }
+    });
+
+    if (streamError && accepted.length === 0) {
+      const html = `❌ <b>فشل الرفع:</b> ${escapeHtml(streamError)}`;
+      uploadStatus.innerHTML = html;
+      progress.fail(html);
+      return;
+    }
+
+    if (accepted.length > 0) {
+      let html = `🎉 <b>تم رفع ${accepted.length} ملف بنجاح!</b><br>`;
+      html += `<small>✅ تم التقطيع والتضمين وإيصاله للذكاء الاصطناعي — جاهز للأسئلة</small><br><br>`;
+      html += accepted.map(d =>
+        `&nbsp;• <b>${escapeHtml(d.name)}</b> — ${d.wordCount.toLocaleString()} كلمة → ${d.chunkCount} مقطع`
       ).join('<br>');
-    }
-    if (data.rejected?.length) {
-      html += `<br>⚠️ مرفوض:<br>` + data.rejected.map(r =>
-        `&nbsp;&nbsp;• ${escapeHtml(r.name)}: ${escapeHtml(r.reason)}`
+
+      if (rejected.length > 0) {
+        html += `<br><br>⚠️ <b>ملفات مرفوضة (${rejected.length}):</b><br>`;
+        html += rejected.map(r =>
+          `&nbsp;• ${escapeHtml(r.name)}: ${escapeHtml(r.reason || r.error)}`
+        ).join('<br>');
+      }
+      html += `<div class="toast-actions"><button type="button" class="toast-action-btn" data-go-chat="1">💬 اذهب للمحادثة الآن</button></div>`;
+      uploadStatus.innerHTML = `✅ تم رفع ${accepted.length} ملف بنجاح — جاهز للرد على أسئلتك.`;
+      progress.finish(html, (toastEl) => {
+        const goBtn = toastEl.querySelector('[data-go-chat]');
+        if (goBtn) {
+          goBtn.addEventListener('click', () => {
+            switchToTab('chat');
+            removeToast(toastEl);
+          });
+        }
+      });
+    } else {
+      let html = `❌ <b>لم يُرفع أي ملف</b><br>`;
+      html += rejected.map(r =>
+        `• ${escapeHtml(r.name)}: ${escapeHtml(r.reason || r.error)}`
       ).join('<br>');
+      uploadStatus.innerHTML = html;
+      progress.fail(html);
     }
-    if (data.error && !html) {
-      html = `❌ ${escapeHtml(data.error)}`;
-    }
-    status.innerHTML = html;
-    e.target.value = '';
+
     await loadDocuments();
     await loadStatus();
+
   } catch (err) {
-    status.innerHTML = `❌ ${escapeHtml(err.message)}`;
+    const html = `❌ ${escapeHtml(err.message)}`;
+    uploadStatus.innerHTML = html;
+    progress.fail(html);
   }
 });
 
-// ============ لصق ============
+// ==================== 📝 لصق نص (مع SSE Progress) ====================
 document.getElementById('paste-btn').addEventListener('click', async () => {
-  const name = document.getElementById('paste-name').value;
-  const text = document.getElementById('paste-text').value;
-  const statusEl = document.getElementById('upload-status');
+  const nameInput = document.getElementById('paste-name');
+  const textInput = document.getElementById('paste-text');
+  const name = nameInput.value;
+  const text = textInput.value;
+
   if (!text.trim()) {
-    statusEl.innerHTML = '⚠️ الصق نصاً أولاً';
+    showToast('⚠️ الصق نصاً أولاً', 'info', 3000);
     return;
   }
 
   const words = text.trim().split(/\s+/).filter(Boolean).length;
   if (words > 20000) {
-    statusEl.innerHTML = `❌ ${words.toLocaleString()} كلمة > 20,000`;
+    showToast(`❌ ${words.toLocaleString()} كلمة > الحد 20,000`, 'error', 5000);
     return;
   }
+
+  const progress = createProgressToast('📝 جاري حفظ النص...');
 
   try {
     const res = await fetch(`${API_BASE}/paste`, {
@@ -72,21 +308,90 @@ document.getElementById('paste-btn').addEventListener('click', async () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, text })
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error);
-    document.getElementById('paste-name').value = '';
-    document.getElementById('paste-text').value = '';
-    wordCounter.textContent = '📊 0 / 20,000 كلمة';
-    wordCounter.style.color = '#94a3b8';
-    await loadDocuments();
-    await loadStatus();
-    statusEl.innerHTML = `✅ حُفظ: <b>${escapeHtml(data.document.name)}</b> — ${data.document.wordCount.toLocaleString()} كلمة → ${data.document.chunkCount} مقطع`;
+
+    if (!res.ok || !res.body) {
+      const err = await res.json().catch(() => ({ error: 'فشل الاتصال' }));
+      progress.fail(`❌ ${escapeHtml(err.error || 'خطأ غير معروف')}`);
+      return;
+    }
+
+    let docData = null;
+    let streamError = null;
+
+    await readSSE(res, (data) => {
+      switch (data.type) {
+        case 'stage':
+          if (data.stage === 'chunking') {
+            progress.update('📝 جاري حفظ النص...', 20, '✂️ تقطيع النص...');
+          } else if (data.stage === 'embedding') {
+            progress.update(
+              '📝 جاري حفظ النص...',
+              30,
+              `🧠 توليد Embeddings (0/${data.total})`
+            );
+          }
+          break;
+
+        case 'embed-progress':
+          progress.update(
+            '📝 جاري حفظ النص...',
+            Math.round(30 + (data.percent / 100) * 65),
+            `🧠 توليد Embeddings (${data.done}/${data.total})`
+          );
+          break;
+
+        case 'done':
+          docData = data.document;
+          break;
+
+        case 'error':
+          streamError = data.error || 'خطأ غير معروف';
+          break;
+      }
+    });
+
+    if (streamError) {
+      progress.fail(`❌ ${escapeHtml(streamError)}`);
+      return;
+    }
+
+    if (docData) {
+      nameInput.value = '';
+      textInput.value = '';
+      wordCounter.textContent = '📊 0 / 20,000 كلمة';
+      wordCounter.style.color = '#94a3b8';
+
+      const inlinePasteMsg = document.getElementById('paste-status');
+      if (inlinePasteMsg) {
+        inlinePasteMsg.innerHTML = `✅ تم حفظ <b>${escapeHtml(docData.name)}</b> وإيصاله للذكاء الاصطناعي (${docData.wordCount.toLocaleString()} كلمة → ${docData.chunkCount} مقطع) — جاهز للأسئلة!`;
+      }
+
+      progress.finish(`
+        🎉 <b>تم حفظ النص بنجاح!</b><br>
+        <small>✅ تم إيصال النص وتجهيزه للذكاء الاصطناعي — جاهز للرد على أي سؤال من هذا النص</small><br><br>
+        📄 <b>${escapeHtml(docData.name)}</b><br>
+        📊 ${docData.wordCount.toLocaleString()} كلمة → ${docData.chunkCount} مقطع
+        <div class="toast-actions"><button type="button" class="toast-action-btn" data-go-chat="1">💬 اذهب للمحادثة واسأل أي شيء</button></div>
+      `, (toastEl) => {
+        const goBtn = toastEl.querySelector('[data-go-chat]');
+        if (goBtn) {
+          goBtn.addEventListener('click', () => {
+            switchToTab('chat');
+            removeToast(toastEl);
+          });
+        }
+      });
+
+      await loadDocuments();
+      await loadStatus();
+    }
+
   } catch (err) {
-    statusEl.innerHTML = '❌ ' + escapeHtml(err.message);
+    progress.fail(`❌ ${escapeHtml(err.message)}`);
   }
 });
 
-// ============ المستندات ============
+// ==================== المستندات ====================
 async function loadDocuments() {
   const res = await fetch(`${API_BASE}/documents`);
   const data = await res.json();
@@ -135,11 +440,12 @@ async function loadDocuments() {
       await fetch(`${API_BASE}/documents/` + encodeURIComponent(btn.dataset.id), { method: 'DELETE' });
       await loadDocuments();
       await loadStatus();
+      showToast('🗑️ تم حذف المستند', 'info', 2500);
     });
   });
 }
 
-// ============ المحادثة مع Streaming ============
+// ==================== المحادثة مع Streaming ====================
 document.getElementById('send-btn').addEventListener('click', sendMessage);
 document.getElementById('chat-input').addEventListener('keydown', e => {
   if (e.key === 'Enter' && !e.shiftKey) {
@@ -150,6 +456,7 @@ document.getElementById('chat-input').addEventListener('keydown', e => {
 document.getElementById('clear-chat').addEventListener('click', () => {
   chatHistory = [];
   document.getElementById('chat-messages').innerHTML = '';
+  showToast('🗑️ تم مسح المحادثة', 'info', 2000);
 });
 
 async function sendMessage() {
@@ -178,52 +485,27 @@ async function sendMessage() {
       return;
     }
 
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = '';
     let fullText = '';
-
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-
-      buffer += decoder.decode(value, { stream: true });
-      const events = buffer.split('\n\n');
-      buffer = events.pop();
-
-      for (const evt of events) {
-        const dataLine = evt.split('\n').find(l => l.startsWith('data:'));
-        if (!dataLine) continue;
-        try {
-          const data = JSON.parse(dataLine.slice(5).trim());
-
-          if (data.type === 'delta') {
-            fullText += data.text;
-            assistantEl.textContent = fullText;
-            assistantEl.classList.remove('loading');
-            scrollToBottom();
-          }
-          else if (data.type === 'stage') {
-            if (!fullText) {
-              assistantEl.textContent = data.stage === 'retrieving'
-                ? '🔍 جاري البحث في المستندات...'
-                : '💭 جاري التوليد...';
-            }
-          }
-          else if (data.type === 'sources') {
-            renderSources(sourcesEl, data.sources);
-          }
-          else if (data.type === 'error') {
-            assistantEl.textContent = (fullText ? fullText + '\n\n' : '') + `❌ ${data.error}`;
-            assistantEl.classList.remove('loading');
-          }
-          else if (data.type === 'done') {
-            assistantEl.textContent = data.fullText || fullText;
-            assistantEl.classList.remove('loading');
-          }
-        } catch (e) { /* ignore */ }
+    await readSSE(res, (data) => {
+      if (data.type === 'delta') {
+        fullText += data.text;
+        assistantEl.textContent = fullText;
+        assistantEl.classList.remove('loading');
+        scrollToBottom();
+      } else if (data.type === 'stage' && !fullText) {
+        assistantEl.textContent = data.stage === 'retrieving'
+          ? '🔍 جاري البحث في المستندات...'
+          : '💭 جاري التوليد...';
+      } else if (data.type === 'sources') {
+        renderSources(sourcesEl, data.sources);
+      } else if (data.type === 'error') {
+        assistantEl.textContent = (fullText ? fullText + '\n\n' : '') + `❌ ${data.error}`;
+        assistantEl.classList.remove('loading');
+      } else if (data.type === 'done') {
+        assistantEl.textContent = data.fullText || fullText;
+        assistantEl.classList.remove('loading');
       }
-    }
+    });
 
     chatHistory.push({ role: 'user', content: message });
     chatHistory.push({ role: 'assistant', content: fullText });
@@ -280,7 +562,7 @@ function renderSources(container, sources) {
       <span class="source-score">${(s.score * 100).toFixed(0)}%</span>
     </div>
   `).join('');
-  container.innerHTML = `<div class="sources-label">📎 المصادر المسترجعة:</div>${html}`;
+  container.innerHTML = `<div class="sources-label">📎 المصادر:</div>${html}`;
 }
 
 function scrollToBottom() {
@@ -288,7 +570,7 @@ function scrollToBottom() {
   c.scrollTop = c.scrollHeight;
 }
 
-// ============ الحالة ============
+// ==================== الحالة ====================
 async function loadStatus() {
   try {
     const res = await fetch(`${API_BASE}/status`);
@@ -317,18 +599,27 @@ async function loadStatus() {
     `).join('');
 
     const detail = document.getElementById('stats-detail');
+    const batchLine = data.limits.embedBatchSize
+      ? `<div class="stat-row">📦 حجم الدفعة: <b>${data.limits.embedBatchSize} مقطع</b></div>`
+      : '';
+    const modelsLine = data.models
+      ? `<div class="stat-row">🤖 نموذج المحادثة: <b>${escapeHtml(data.models.chat)}</b></div>
+         <div class="stat-row">🧠 نموذج التضمين: <b>${escapeHtml(data.models.embed)}</b></div>`
+      : '';
     detail.innerHTML = `
       <div class="stat-row">📄 المستندات: <b>${data.stats.documents}</b></div>
-      <div class="stat-row">✂️ المقاطع (Chunks): <b>${data.stats.chunks}</b></div>
-      <div class="stat-row">📏 الحد لكل ملف: <b>${data.limits.maxWordsPerFile.toLocaleString()} كلمة</b></div>
+      <div class="stat-row">✂️ المقاطع: <b>${data.stats.chunks}</b></div>
+      <div class="stat-row">📏 الحد: <b>${data.limits.maxWordsPerFile.toLocaleString()} كلمة/ملف</b></div>
       <div class="stat-row">🧩 حجم المقطع: <b>${data.limits.chunkWords} كلمة</b></div>
       <div class="stat-row">🎯 Top-K: <b>${data.limits.topKChunks}</b></div>
       <div class="stat-row">📊 عتبة السياق الكامل: <b>${data.limits.smallContextThreshold.toLocaleString()} حرف</b></div>
+      ${batchLine}
+      ${modelsLine}
     `;
   } catch (err) { console.error(err); }
 }
 
-// ============ أدوات ============
+// ==================== أدوات ====================
 function escapeHtml(str) {
   const div = document.createElement('div');
   div.textContent = str || '';
@@ -340,7 +631,7 @@ function formatSize(bytes) {
   return (bytes / 1048576).toFixed(1) + ' MB';
 }
 
-// ============ عداد الكلمات ============
+// ==================== عداد الكلمات + مكان إشعار لصق النص ====================
 const pasteTextArea = document.getElementById('paste-text');
 const wordCounter = document.createElement('div');
 wordCounter.className = 'word-counter';
@@ -352,7 +643,13 @@ pasteTextArea.addEventListener('input', () => {
   wordCounter.style.color = words > 20000 ? '#f87171' : '#94a3b8';
 });
 
-// ============ التهيئة ============
+const pasteBtn = document.getElementById('paste-btn');
+const pasteStatusEl = document.createElement('div');
+pasteStatusEl.id = 'paste-status';
+pasteStatusEl.className = 'paste-status';
+pasteBtn.parentNode.insertBefore(pasteStatusEl, pasteBtn.nextSibling);
+
+// ==================== التهيئة ====================
 loadDocuments();
 loadStatus();
 setInterval(loadStatus, 30000);

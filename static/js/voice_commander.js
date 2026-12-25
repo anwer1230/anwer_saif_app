@@ -1463,12 +1463,15 @@
             }
         }
 
-        // ======================= إدارة الواجهة والزر القابل للتحريك =======================
+        // ======================= إدارة الواجهة (الاكتفاء بالأيقونة الثابتة) =======================
 
         setupDraggable() {
-            const btn = document.getElementById('floatingVoiceBtn');
-            const container = document.getElementById('voiceCommanderContainer');
-            if (!btn || !container) return;
+            // تم إزالة أيقونة التحكم الصوتي المتحركة بناءً على طلب المستخدم والاكتفاء بالأيقونة الثابتة أعلى الصفحة
+            try {
+                localStorage.removeItem('voice_hub_left');
+                localStorage.removeItem('voice_hub_top');
+            } catch (e) {}
+            return;
 
             let isDragging = false;
             let startX = 0, startY = 0;
@@ -1629,18 +1632,20 @@
         }
 
         updateUIState(active) {
-            const btn = document.getElementById('floatingVoiceBtn');
+            const headerBtn = document.getElementById('headerVoiceToggleBtn');
+            const headerBadge = document.getElementById('headerVoiceStatusBadge');
+            const headerWave = document.getElementById('headerVoiceWave');
             const hud = document.getElementById('voiceCommanderHud');
             const wave = document.getElementById('voiceWaveIndicator');
 
-            if (btn) {
-                if (active) {
-                    btn.classList.add('voice-active');
-                    btn.setAttribute('aria-pressed', 'true');
-                } else {
-                    btn.classList.remove('voice-active');
-                    btn.setAttribute('aria-pressed', 'false');
-                }
+            if (headerBtn) {
+                headerBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+            }
+            if (headerBadge) {
+                headerBadge.textContent = active ? 'جارٍ الاستماع...' : 'انقر للتحدث';
+            }
+            if (headerWave) {
+                headerWave.style.display = active ? 'inline-flex' : 'none';
             }
 
             if (hud) {
@@ -1695,20 +1700,20 @@
             const style = document.createElement('style');
             style.id = 'voiceCommanderStyles';
             style.textContent = `
-                /* زر الميكروفون العائم القابل للتحريك */
+                /* شريط عرض النص والردود الصوتية (بدون أيقونة عائمة متحركة) */
                 .floating-voice-hub {
                     position: fixed;
-                    bottom: 24px;
-                    left: 24px;
+                    bottom: 20px;
+                    left: 20px;
                     z-index: 99999;
                     display: flex;
                     flex-direction: column;
                     align-items: flex-start;
                     gap: 12px;
                     pointer-events: none;
-                    touch-action: none;
                 }
                 .floating-voice-btn {
+                    display: none !important;
                     pointer-events: auto;
                     width: 60px;
                     height: 60px;
@@ -1896,11 +1901,6 @@
                         تحدث بأمرك الآن... (مثال: سجل الدخول بحساب لميس، ابدأ المراقبة، أضف كلمة مراقبة، ابدأ الإرسال)
                     </div>
                 </div>
-
-                <button type="button" class="floating-voice-btn" id="floatingVoiceBtn" title="التحكم الصوتي بالتطبيق (اسحب للتحريك / اضغط للتحدث)">
-                    <span class="voice-pulse-ring"></span>
-                    <i class="fas fa-microphone" id="floatingVoiceIcon"></i>
-                </button>
             `;
             document.body.appendChild(container);
 
@@ -1985,7 +1985,7 @@
                             </div>
                         </div>
                         <div class="modal-footer bg-white border-top-0 d-flex justify-content-between">
-                            <span class="text-muted small"><i class="fas fa-arrows-alt text-primary me-1"></i> يمكنك سحب أيقونة الميكروفون وتحريكها بحرية في أي مكان على الشاشة</span>
+                            <span class="text-muted small"><i class="fas fa-microphone text-primary me-1"></i> يمكنك تشغيل أو إيقاف التحكم الصوتي عبر الأيقونة الثابتة أعلى الصفحة</span>
                             <button type="button" class="btn btn-primary px-4" data-bs-dismiss="modal">جاهز للتجربة</button>
                         </div>
                     </div>

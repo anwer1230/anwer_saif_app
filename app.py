@@ -16420,6 +16420,165 @@ def api_pptx_redesign_pptx():
         return jsonify({'error': str(e)}), 500
 
 
+# ── مسارات الترقية الموحّدة لمنشئ العروض (PDF↔PPTX، معاينة، قوالب مخصصة) ──
+@app.route('/api/pptx/pdf_to_pptx', methods=['POST'])
+def api_pptx_pdf_to_pptx():
+    try:
+        from pptx_app.modules import studio_upgrades as _su
+        f = request.files.get('file')
+        if not f or not f.filename:
+            return jsonify({'error': 'يرجى اختيار ملف PDF'}), 400
+        mode = (request.form.get('mode') or 'editable').strip().lower()
+        theme_name = (request.form.get('theme') or 'emerald').strip().lower()
+        raw = f.read()
+        fname = f"pdf2pptx_{uuid.uuid4().hex[:8]}.pptx"
+        out_path = _su.OUTPUTS_DIR / fname
+        meta = _su.convert_pdf_to_pptx(raw, f.filename, out_path, mode=mode, theme_name=theme_name)
+        return jsonify({
+            'success': True,
+            'filename': fname,
+            'download_url': f'/api/pptx/download/{fname}',
+            **meta,
+        })
+    except ValueError as ve:
+        return jsonify({'error': str(ve)}), 400
+    except Exception as e:
+        logger.error(f"pdf_to_pptx error: {e}", exc_info=True)
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/pptx/slides_to_pdf', methods=['POST'])
+def api_pptx_slides_to_pdf():
+    try:
+        from pptx_app.modules import studio_upgrades as _su
+        import tempfile as _tf
+        fname = f"slides2pdf_{uuid.uuid4().hex[:8]}.pdf"
+        out_path = _su.OUTPUTS_DIR / fname
+        f = request.files.get('file')
+        if f and f.filename:
+            raw = f.read()
+            if not raw or len(raw) > _su.MAX_PPTX_UPLOAD_BYTES:
+                return jsonify({'error': 'حجم ملف .pptx غير صالح'}), 400
+            with _tf.NamedTemporaryFile(suffix='.pptx', delete=True) as tmp:
+                tmp.write(raw)
+                tmp.flush()
+                meta = _su.convert_slides_to_pdf(out_path, pptx_path=Path(tmp.name))
+        else:
+            body = request.get_json(silent=True) or {}
+            deck = body.get('deck')
+            if not isinstance(deck, dict):
+                return jsonify({'error': 'يرجى رفع ملف .pptx أو إرسال بيانات الشرائح JSON'}), 400
+            meta = _su.convert_slides_to_pdf(out_path, deck=deck)
+        return jsonify({
+            'success': True,
+            'filename': fname,
+            'download_url': f'/api/pptx/download/{fname}',
+            **meta,
+        })
+    except ValueError as ve:
+        return jsonify({'error': str(ve)}), 400
+    except Exception as e:
+        logger.error(f"slides_to_pdf error: {e}", exc_info=True)
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/pptx/view_pptx', methods=['POST'])
+def api_pptx_view_pptx():
+    try:
+        from pptx_app.modules import studio_upgrades as _su
+        import tempfile as _tf
+        import zipfile as _zf
+        f = request.files.get('file')
+        if not f or not f.filename:
+            return jsonify({'error': 'يرجى اختيار ملف .pptx للمعاينة'}), 400
+        raw = f.read()
+        if not raw or len(raw) > _su.MAX_PPTX_UPLOAD_BYTES or not _zf.is_zipfile(io.BytesIO(raw)):
+            return jsonify({'error': 'ملف .pptx غير صالح أو تجاوز الحجم المسموح'}), 400
+        with _tf.NamedTemporaryFile(suffix='.pptx', delete=True) as tmp:
+            tmp.write(raw)
+            tmp.flush()
+            report = _su.inspect_pptx_file(Path(tmp.name), include_images=True)
+        report['filename'] = Path(f.filename).name[:120]
+        return jsonify({'success': True, **report})
+    except Exception as e:
+        logger.error(f"view_pptx error: {e}", exc_info=True)
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/pptx/upload_template', methods=['POST'])
+def api_pptx_upload_template():
+    try:
+        from pptx_app.modules import studio_upgrades as _su
+        f = request.files.get('file')
+        if not f or not f.filename:
+            return jsonify({'error': 'يرجى اختيار ملف قالب .pptx'}), 400
+        label = (request.form.get('label') or '').strip()
+        meta = _su.save_uploaded_template(f.read(), f.filename, label=label)
+        return jsonify({'success': True, 'template': meta})
+    except ValueError as ve:
+        return jsonify({'error': str(ve)}), 400
+    except Exception as e:
+        logger.error(f"upload_template error: {e}", exc_info=True)
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/pptx/uploaded_templates', methods=['GET'])
+def api_pptx_list_uploaded_templates():
+    try:
+        from pptx_app.modules import studio_upgrades as _su
+        return jsonify({'success': True, 'templates': _su.list_uploaded_templates()})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/pptx/uploaded_templates/<tid>', methods=['DELETE'])
+def api_pptx_delete_uploaded_template(tid: str):
+    try:
+        from pptx_app.modules import studio_upgrades as _su
+        ok = _su.delete_uploaded_template(tid)
+        if not ok:
+            return jsonify({'error': 'القالب غير موجود'}), 404
+        return jsonify({'success': True})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/pptx/uploaded_templates/<tid>/thumb/<int:page>', methods=['GET'])
+def api_pptx_uploaded_template_thumb(tid: str, page: int):
+    try:
+        from pptx_app.modules import studio_upgrades as _su
+        p = _su.get_template_thumb_path(tid, page)
+        if not p:
+            return jsonify({'error': 'الصورة غير موجودة'}), 404
+        return send_file(str(p), mimetype='image/png')
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/pptx/uploaded_templates/<tid>/apply', methods=['POST'])
+def api_pptx_apply_uploaded_template(tid: str):
+    try:
+        from pptx_app.modules import studio_upgrades as _su
+        body = request.get_json(silent=True) or {}
+        deck = body.get('deck') or _su.convert_text_to_slideforge_deck(
+            str(body.get('text') or ''),
+            title=str(body.get('title') or ''),
+        )
+        fname = f"tpl_{uuid.uuid4().hex[:8]}.pptx"
+        out_path = _su.OUTPUTS_DIR / fname
+        _su.apply_uploaded_template(tid, deck, out_path)
+        return jsonify({
+            'success': True,
+            'filename': fname,
+            'download_url': f'/api/pptx/download/{fname}',
+        })
+    except ValueError as ve:
+        return jsonify({'error': str(ve)}), 400
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+
 alert_queue.start()
 # تهيئة الحلقة المشتركة مبكراً قبل أي اتصالات gevent
 _ensure_shared_login_loop()
@@ -21856,6 +22015,22 @@ try:
     logger.info("✅ تم تسجيل مسارات AI Doc Chat RAG + Streaming بنجاح")
 except Exception as _e_rag_chat:
     logger.error(f"❌ خطأ في تسجيل مسارات AI Doc Chat RAG: {_e_rag_chat}")
+
+# ── تسجيل مسارات إكسل برو الذكي (Excel Pro) ──
+try:
+    from excel_pro import excel_pro_bp
+    app.register_blueprint(excel_pro_bp)
+    logger.info("✅ تم تسجيل مسارات إكسل برو الذكي (Excel Pro) بنجاح")
+except Exception as _e_excel_pro:
+    logger.error(f"❌ خطأ في تسجيل مسارات إكسل برو الذكي: {_e_excel_pro}")
+
+# ── تسجيل مسارات استوديو شرائح (SlideForge) ──
+try:
+    from slideforge_bp import slideforge_bp
+    app.register_blueprint(slideforge_bp)
+    logger.info("✅ تم تسجيل مسارات SlideForge / شرائح بنجاح")
+except Exception as _e_slideforge:
+    logger.error(f"❌ خطأ في تسجيل مسارات SlideForge: {_e_slideforge}")
 
 # ── تسجيل مسارات محرك الذكاء الاصطناعي و RAG (Groq Hybrid AI Engine) ──
 try:

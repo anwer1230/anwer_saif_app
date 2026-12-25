@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إكسل برو الذكي — Excel Pro</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/excel_pro.css">
+</head>
+<body>
+  <header class="ep-header">
+    <div class="ep-brand">
+      <div class="ep-logo"><i class="fas fa-table"></i></div>
+      <div>
+        <h1>إكسل برو الذكي <span class="ep-badge">PRO</span></h1>
+        <p>استخراج الجداول من الصور والنصوص وتحريرها وتصدير ملفات Excel منسقة RTL</p>
+      </div>
+    </div>
+    <div class="ep-header-actions">
+      <select id="epTheme" class="ep-select" title="سمة الألوان">
+        <option value="emerald">زمردي أكاديمي</option>
+        <option value="royal">أزرق ملكي</option>
+        <option value="slate">داكن رسمي</option>
+        <option value="crimson">قرمزي تنفيذي</option>
+        <option value="gold">ذهبي فاخر</option>
+      </select>
+      <label class="ep-check"><input type="checkbox" id="epRtl" checked> اتجاه RTL</label>
+      <label class="ep-check"><input type="checkbox" id="epTotals" checked> صف إجمالي تلقائي</label>
+      <button type="button" id="epExportBtn" class="ep-btn ep-btn-primary">
+        <i class="fas fa-file-excel"></i> تصدير .xlsx منسق
+      </button>
+    </div>
+  </header>
+
+  <main class="ep-main">
+    <section class="ep-grid-top">
+      <!-- Image to Excel -->
+      <div class="ep-card">
+        <h3><i class="fas fa-camera"></i> استخراج جدول من صورة (AI Vision)</h3>
+        <label class="ep-dropzone" for="epImageInput">
+          <i class="fas fa-cloud-upload-alt"></i>
+          <span id="epImageLabel">اختر صورة جدول (PNG / JPG / WebP) حتى 15MB</span>
+          <input type="file" id="epImageInput" accept="image/*" hidden>
+        </label>
+        <input type="text" id="epImageNote" class="ep-input" placeholder="ملاحظة اختيارية للذكاء الاصطناعي (مثال: تجاهل الترويسة)...">
+        <button type="button" id="epExtractImgBtn" class="ep-btn ep-btn-accent">
+          <i class="fas fa-wand-magic-sparkles"></i> استخراج الجدول من الصورة
+        </button>
+      </div>
+
+      <!-- Text to Excel -->
+      <div class="ep-card">
+        <h3><i class="fas fa-align-right"></i> تحويل نص / CSV / Markdown إلى Excel</h3>
+        <textarea id="epTextInput" class="ep-textarea" rows="4" placeholder="الصق بيانات CSV أو جدول Markdown أو وصفاً نصياً مثل: قائمة بـ 4 منتجات مع السعر والكمية..."></textarea>
+        <div class="ep-row-actions">
+          <button type="button" id="epExtractTextBtn" class="ep-btn ep-btn-dark">
+            <i class="fas fa-bolt"></i> تحويل تلقائي
+          </button>
+          <button type="button" id="epExtractAiBtn" class="ep-btn ep-btn-outline">
+            <i class="fas fa-robot"></i> تحليل بـ AI
+          </button>
+          <button type="button" id="epDemoBtn" class="ep-btn ep-btn-outline">نموذج جاهز</button>
+        </div>
+      </div>
+
+      <!-- Import XLSX/CSV -->
+      <div class="ep-card">
+        <h3><i class="fas fa-file-import"></i> استيراد ملف .xlsx / .csv</h3>
+        <label class="ep-dropzone" for="epImportInput">
+          <i class="fas fa-folder-open"></i>
+          <span id="epImportLabel">اختر ملف Excel أو CSV للتعديل وإعادة التنسيق</span>
+          <input type="file" id="epImportInput" accept=".xlsx,.csv" hidden>
+        </label>
+        <div class="ep-row-actions">
+          <button type="button" id="epImportBtn" class="ep-btn ep-btn-dark">
+            <i class="fas fa-upload"></i> استيراد للجدول التفاعلي
+          </button>
+          <button type="button" id="epAddSheetBtn" class="ep-btn ep-btn-outline">
+            <i class="fas fa-plus"></i> ورقة جديدة
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sheet Tabs & Editor -->
+    <section class="ep-card ep-editor-card">
+      <div class="ep-sheet-bar">
+        <div id="epSheetTabs" class="ep-tabs"></div>
+        <div class="ep-editor-tools">
+          <button type="button" id="epAddRowBtn" class="ep-btn ep-btn-sm ep-btn-outline"><i class="fas fa-plus"></i> صف</button>
+          <button type="button" id="epAddColBtn" class="ep-btn ep-btn-sm ep-btn-outline"><i class="fas fa-columns"></i> عمود</button>
+          <button type="button" id="epDelSheetBtn" class="ep-btn ep-btn-sm ep-btn-danger-outline"><i class="fas fa-trash"></i> حذف الورقة</button>
+        </div>
+      </div>
+      <div id="epTableWrap" class="ep-table-wrap"></div>
+    </section>
+  </main>
+
+  <div id="epToastHost" class="ep-toast-host" aria-live="polite"></div>
+  <script src="/static/js/excel_pro.js"></script>
+</body>
+</html>

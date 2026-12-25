@@ -1622,6 +1622,18 @@
                                     <span class="badge bg-success text-white rounded-pill px-2 py-0" style="font-size:0.68rem;">RAG</span>
                                 </button>
                             </div>
+                            <div class="col-6">
+                                <button type="button" id="btnOpenSlideForge" class="btn w-100 py-2 small fw-bold d-flex align-items-center justify-content-center gap-2 shadow-sm" onclick="openSlideForge()" style="background:linear-gradient(135deg,#0f172a,#134e4a);color:#f8fafc;border:1px solid #2dd4bf;border-radius:10px;" title="شرائح SlideForge — محرر JSON، معالجة RTL/LTR، أيقونات SVG ومعاينة PPTX">
+                                    <i class="fas fa-layer-group text-info"></i>
+                                    <span>شرائح SlideForge</span>
+                                </button>
+                            </div>
+                            <div class="col-6">
+                                <button type="button" id="btnOpenExcelPro" class="btn w-100 py-2 small fw-bold d-flex align-items-center justify-content-center gap-2 shadow-sm" onclick="openExcelPro()" style="background:linear-gradient(135deg,#064e3b,#047857);color:#f8fafc;border:1px solid #6ee7b7;border-radius:10px;" title="إكسل برو الذكي — استخراج الجداول من الصور والنصوص وتصدير xlsx منسق">
+                                    <i class="fas fa-table text-warning"></i>
+                                    <span>إكسل برو الذكي</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -5873,6 +5885,60 @@
         </div>
       </div>
     </div>
+    <div class="modal fade" id="slideforgeModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content" style="display:flex;flex-direction:column;background:#0f172a;">
+          <div class="edu-unified-header" style="background:linear-gradient(135deg,#020617,#0f172a);border-bottom:1px solid #334155;">
+            <div class="edu-uh-top">
+              <div class="edu-uh-title-wrap">
+                <h5 class="edu-uh-title text-white"><i class="fas fa-layer-group text-info me-1"></i> شرائح — SlideForge Studio</h5>
+              </div>
+              <div class="edu-uh-win-controls">
+                <a href="/slideforge?standalone=1" target="_blank" rel="noopener noreferrer"
+                   onclick="return openEduStandalone('/slideforge', event)"
+                   class="edu-uh-standalone" title="فتح في تبويب مستقل">
+                  <i class="fas fa-external-link-alt"></i> تبويب مستقل
+                </a>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+              </div>
+            </div>
+          </div>
+          <div class="modal-body p-0 flex-grow-1" style="overflow:hidden;min-height:0;">
+            <iframe id="slideforgeFrame" src="about:blank"
+              allow="fullscreen"
+              style="width:100%;height:100%;border:none;display:block;background:#0f172a;"
+              title="SlideForge Studio"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal fade" id="excelProModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content" style="display:flex;flex-direction:column;background:#f1f5f9;">
+          <div class="edu-unified-header" style="background:linear-gradient(135deg,#064e3b,#047857);border-bottom:1px solid #065f46;">
+            <div class="edu-uh-top">
+              <div class="edu-uh-title-wrap">
+                <h5 class="edu-uh-title text-white"><i class="fas fa-table text-warning me-1"></i> إكسل برو الذكي — Excel Pro</h5>
+              </div>
+              <div class="edu-uh-win-controls">
+                <a href="/excel_pro?standalone=1" target="_blank" rel="noopener noreferrer"
+                   onclick="return openEduStandalone('/excel_pro', event)"
+                   class="edu-uh-standalone" title="فتح في تبويب مستقل">
+                  <i class="fas fa-external-link-alt"></i> تبويب مستقل
+                </a>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+              </div>
+            </div>
+          </div>
+          <div class="modal-body p-0 flex-grow-1" style="overflow:hidden;min-height:0;">
+            <iframe id="excelProFrame" src="about:blank"
+              allow="fullscreen"
+              style="width:100%;height:100%;border:none;display:block;background:#f1f5f9;"
+              title="Excel Pro"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
     <script>
       function openAiDocChatRag() {
         const frame = document.getElementById('aiDocChatRagFrame');
@@ -5880,6 +5946,26 @@
           frame.src = '/ai_doc_chat_rag';
         }
         const modalEl = document.getElementById('aiDocChatRagModal');
+        if (modalEl && window.bootstrap) {
+          bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        }
+      }
+      function openSlideForge() {
+        const frame = document.getElementById('slideforgeFrame');
+        if (frame && (!frame.getAttribute('src') || frame.getAttribute('src') === 'about:blank')) {
+          frame.src = '/slideforge';
+        }
+        const modalEl = document.getElementById('slideforgeModal');
+        if (modalEl && window.bootstrap) {
+          bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        }
+      }
+      function openExcelPro() {
+        const frame = document.getElementById('excelProFrame');
+        if (frame && (!frame.getAttribute('src') || frame.getAttribute('src') === 'about:blank')) {
+          frame.src = '/excel_pro';
+        }
+        const modalEl = document.getElementById('excelProModal');
         if (modalEl && window.bootstrap) {
           bootstrap.Modal.getOrCreateInstance(modalEl).show();
         }
@@ -6221,8 +6307,13 @@
                 </button>
               </li>
               <li class="nav-item" role="presentation">
-                <button class="nav-link fw-bold small" id="pptxTabAnalyzeBtn" data-bs-toggle="tab" data-bs-target="#pptxTabAnalyze" type="button" role="tab">
-                  <i class="fas fa-file-upload me-1"></i>تحليل وتحديث .pptx ذكياً
+                <button class="nav-link fw-bold small" id="pptxTabPdfWordBtn" data-bs-toggle="tab" data-bs-target="#pptxTabPdfWord" type="button" role="tab">
+                  <i class="fas fa-table me-1"></i>PDF → Word (جداول)
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link fw-bold small" id="pptxTabAnalyzeBtn" data-bs-toggle="tab" data-bs-target="#pptxTabAnalyze" type="button" role="tab" onclick="pptxLoadUploadedTemplates()">
+                  <i class="fas fa-file-upload me-1"></i>تحليل وقوالب .pptx
                 </button>
               </li>
               <li class="nav-item" role="presentation">
@@ -6438,6 +6529,32 @@
                       <div class="small text-muted text-center"><i class="fas fa-spinner fa-spin me-1"></i>جاري فحص شرائح ملف PowerPoint وتوليد توصيات الذكاء الاصطناعي...</div>
                     </div>
                     <div id="pptxAnalyzeError" class="alert alert-danger mt-2 mb-0 small py-2" style="display:none;"></div>
+                  </div>
+                </div>
+
+                <!-- رفع وإدارة قوالب .pptx خاصة + تصدير PPTX -> PDF -->
+                <div class="card border-info border-opacity-25 bg-light mb-3">
+                  <div class="card-body py-3">
+                    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-2 mb-2">
+                      <div>
+                        <h6 class="fw-bold mb-0 text-dark"><i class="fas fa-folder-plus text-info me-2"></i>قوالب .pptx الخاصة ومعاينة / تصدير PDF</h6>
+                        <small class="text-muted">ارفع قالب .pptx مخصص ليُحفظ مع صور معاينة وألوان مستخرجة تلقائياً، أو صدّر أي عرض إلى PDF.</small>
+                      </div>
+                      <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <input type="text" id="pptxCustomTplLabel" class="form-control form-control-sm" placeholder="اسم القالب (اختياري)" style="max-width:160px;">
+                        <input type="file" id="pptxCustomTplFile" class="form-control form-control-sm" accept=".pptx" style="max-width:210px;">
+                        <button type="button" id="pptxUploadTplBtn" class="btn btn-info btn-sm fw-bold text-white" onclick="pptxUploadCustomTemplate()">
+                          <i class="fas fa-upload me-1"></i>رفع القالب
+                        </button>
+                        <button type="button" id="pptxToPdfDirectBtn" class="btn btn-outline-danger btn-sm fw-bold" onclick="studioConvertSlidesToPdf()">
+                          <i class="fas fa-file-pdf me-1"></i>PPTX → PDF
+                        </button>
+                        <button type="button" class="btn btn-outline-dark btn-sm fw-bold" onclick="openSlideForge()">
+                          <i class="fas fa-eye me-1"></i>عارض PPTX التفاعلي
+                        </button>
+                      </div>
+                    </div>
+                    <div id="pptxUploadedTemplatesList" class="row g-2 mt-1"></div>
                   </div>
                 </div>
 
@@ -6711,6 +6828,42 @@
                 </div>
               </div>
 
+              <!-- ===== التاب 7 المخصص: تحويل PDF إلى Word مع التركيز على الجداول ===== -->
+              <div class="tab-pane fade" id="pptxTabPdfWord" role="tabpanel">
+                <div class="card border-success border-opacity-25 bg-light mb-3">
+                  <div class="card-body py-3">
+                    <h6 class="fw-bold text-success mb-2">
+                      <i class="fas fa-table me-2"></i>تحويل PDF إلى Word (.docx) مع حفظ الجداول والتنسيق
+                    </h6>
+                    <p class="small text-muted mb-3">مسار مخصص وسريع لفصل تحويل ملفات PDF الغنية بالجداول إلى Word عن بقية أدوات HTML، مع خيارات الخط والهوامش.</p>
+                    <div class="row g-2 align-items-end">
+                      <div class="col-md-5">
+                        <label class="form-label fw-bold small mb-1">اختر ملف PDF:</label>
+                        <input type="file" id="studioPdfTablesFile" class="form-control form-control-sm" accept=".pdf">
+                      </div>
+                      <div class="col-6 col-md-3">
+                        <label class="form-label fw-bold small mb-1">الخط:</label>
+                        <select id="studioPdfTablesFont" class="form-select form-select-sm">
+                          <option value="Cairo">Cairo</option>
+                          <option value="Traditional Arabic">Traditional Arabic</option>
+                          <option value="Arial">Arial</option>
+                          <option value="Times New Roman">Times New Roman</option>
+                        </select>
+                      </div>
+                      <div class="col-6 col-md-2">
+                        <label class="form-label fw-bold small mb-1">الحجم:</label>
+                        <input type="number" id="studioPdfTablesFontSize" class="form-control form-control-sm" value="12" min="8" max="24">
+                      </div>
+                      <div class="col-12 col-md-2">
+                        <button type="button" id="studioPdfTablesBtn" class="btn btn-success btn-sm fw-bold w-100" onclick="studioConvertPdfTablesToWord()">
+                          <i class="fas fa-file-word me-1"></i>تحويل الآن
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               <!-- ===== التاب 2: محوّل PDF و HTML الموحد (Word / Excel / PPTX + Gemini AI + Chart.js) ===== -->
               <div class="tab-pane fade" id="pptxTabDocs" role="tabpanel">
                 <!-- القسم أ: تحويل PDF إلى Word أو PowerPoint -->
@@ -6749,16 +6902,23 @@
                         </div>
                       </div>
                     </div>
-                    <div class="d-flex flex-wrap gap-2 mt-3">
+                    <div class="d-flex flex-wrap gap-2 mt-3 align-items-center">
                       <button type="button" id="studioPdfToWordBtn" class="btn btn-primary btn-sm fw-bold px-3" onclick="studioConvertPdfToWord()">
                         <i class="fas fa-file-word me-1"></i>تحويل PDF إلى Word (.docx)
                       </button>
+                      <select id="studioPdfPptxMode" class="form-select form-select-sm" style="width:auto;" title="وضع تحويل PDF إلى PowerPoint">
+                        <option value="editable">PPTX قابل للتعديل (نصوص + جداول)</option>
+                        <option value="visual">PPTX بدقة بصرية عالية (صور + ملاحظات)</option>
+                      </select>
                       <button type="button" id="studioPdfToPptxBtn" class="btn btn-outline-danger btn-sm fw-bold px-3" onclick="studioConvertPdfToPptx()">
-                        <i class="fas fa-file-powerpoint me-1"></i>استخراج PDF وتحويله إلى PowerPoint (.pptx)
+                        <i class="fas fa-file-powerpoint me-1"></i>PDF → PowerPoint (.pptx)
                       </button>
                     </div>
                   </div>
                 </div>
+
+                <!-- تبويب مخصص منفصل للوصول السريع: PDF إلى Word (جداول) -->
+                <div class="d-none" id="pptxTabPdfWordMarker"></div>
 
                 <!-- القسم ب: استوديو HTML المتكامل (معاينة حية + Gemini AI + Chart.js -> Word / Excel / PPTX) -->
                 <div class="card border-primary border-opacity-25 shadow-sm">
@@ -7479,6 +7639,7 @@
         const tabMap = {
           text: 'pptxTabTextBtn',
           docs: 'pptxTabDocsBtn',
+          pdfword: 'pptxTabPdfWordBtn',
           html: 'pptxTabDocsBtn',
           video: 'pptxTabVideoBtn',
           analyze: 'pptxTabAnalyzeBtn',
@@ -8105,44 +8266,177 @@
         }
         const btn = document.getElementById('studioPdfToPptxBtn');
         const orig = btn ? btn.innerHTML : '';
-        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>جاري الاستخراج والبناء...'; }
-        studioPipelineStart('استخراج PDF وتحويله إلى PowerPoint...', 0);
+        const mode = (document.getElementById('studioPdfPptxMode')?.value || 'editable');
+        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>جاري التحويل المباشر...'; }
+        studioPipelineStart('تحويل PDF إلى PowerPoint مباشرة...', 0);
         try {
           const fd = new FormData();
           fd.append('file', fileIn.files[0]);
-          const exRes = await fetch('/api/pptx/extract_file', { method: 'POST', body: fd });
-          const exData = await exRes.json();
-          if (!exRes.ok || exData.error) throw new Error(exData.error || 'تعذر قراءة PDF');
-          if (exData.pipeline_metrics) studioPipelineComplete(exData.pipeline_metrics);
-          _pptxExtractedTables = exData.tables || [];
-          document.getElementById('pptxText').value = exData.full_text || '';
-          studioPipelineStart('بناء شرائح PowerPoint من PDF...', 1);
-          const genRes = await fetch('/api/pptx/generate', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              text: exData.full_text || '',
-              title: (fileIn.files[0].name || 'PDF').replace(/\.pdf$/i, ''),
-              num_slides: Math.min(14, Math.max(6, Math.ceil((exData.word_count || 300) / 110))),
-              ptype: 'educational',
-              inc_tables: _pptxExtractedTables.length > 0,
-              inc_charts: document.getElementById('studioPdfSmartDraw').checked,
-              theme_color: _pptxSelectedTheme,
-              canva_template_id: _pptxSelectedTheme.startsWith('canva_') ? _pptxSelectedTheme : undefined,
-              font_name: document.getElementById('pptxFontName').value,
-              body_font_size: parseInt(document.getElementById('pptxFontSize').value, 10) || 22,
-              extracted_tables: _pptxExtractedTables
-            })
-          });
-          const genData = await genRes.json();
-          if (!genRes.ok || genData.error) throw new Error(genData.error || 'فشل بناء PPTX');
-          pptxRenderResultAndSlides(genData, _pptxSelectedThemeLabel);
+          fd.append('mode', mode);
+          fd.append('theme', typeof _pptxSelectedTheme === 'string' && !_pptxSelectedTheme.startsWith('canva_') ? _pptxSelectedTheme : 'emerald');
+          const res = await fetch('/api/pptx/pdf_to_pptx', { method: 'POST', body: fd });
+          const data = await res.json();
+          if (!res.ok || data.error) throw new Error(data.error || 'فشل تحويل PDF إلى PowerPoint');
+          const a = document.createElement('a');
+          a.href = data.download_url;
+          a.download = data.filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          studioRenderPipeline({ status: 'success', operation: `تم تحويل PDF إلى ${data.slide_count} شريحة (${data.mode_used})` });
         } catch(e) {
           studioRenderPipeline({ status: 'error', operation: 'تعذّر تحويل PDF إلى PowerPoint' });
           pptxShowError(e.message);
         } finally {
           if (btn) { btn.disabled = false; btn.innerHTML = orig; }
         }
+      }
+
+      async function studioConvertPdfTablesToWord() {
+        pptxClearMessages();
+        const fileIn = document.getElementById('studioPdfTablesFile');
+        if (!fileIn || !fileIn.files || !fileIn.files.length) {
+          pptxShowError('يرجى اختيار ملف PDF أولاً.');
+          return;
+        }
+        const btn = document.getElementById('studioPdfTablesBtn');
+        const orig = btn ? btn.innerHTML : '';
+        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>'; }
+        try {
+          const fd = new FormData();
+          fd.append('file', fileIn.files[0]);
+          fd.append('font_name', document.getElementById('studioPdfTablesFont')?.value || 'Cairo');
+          fd.append('font_size', document.getElementById('studioPdfTablesFontSize')?.value || '12');
+          fd.append('margin', '0.8');
+          fd.append('smart_draw', '1');
+          const res = await fetch('/api/studio/pdf_to_word', { method: 'POST', body: fd });
+          const data = await res.json();
+          if (!res.ok || data.error) throw new Error(data.error || 'تعذر تحويل PDF إلى Word');
+          const dl = data.download_url || ('/api/studio/download/' + encodeURIComponent(data.filename || ''));
+          const a = document.createElement('a');
+          a.href = dl;
+          a.download = data.filename || 'document.docx';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          studioRenderPipeline({ status: 'success', operation: 'تم تحويل جداول PDF إلى Word بنجاح' });
+        } catch (e) {
+          pptxShowError(e.message);
+        } finally {
+          if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+        }
+      }
+
+      async function studioConvertSlidesToPdf() {
+        const fileIn = document.getElementById('pptxCustomTplFile')?.files?.[0] || document.getElementById('pptxAnalyzeFile')?.files?.[0];
+        if (!fileIn) {
+          pptxShowError('اختر ملف .pptx أولاً لتصديره إلى PDF.');
+          return;
+        }
+        const btn = document.getElementById('pptxToPdfDirectBtn');
+        const orig = btn ? btn.innerHTML : '';
+        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>'; }
+        try {
+          const fd = new FormData();
+          fd.append('file', fileIn);
+          const res = await fetch('/api/pptx/slides_to_pdf', { method: 'POST', body: fd });
+          const data = await res.json();
+          if (!res.ok || data.error) throw new Error(data.error || 'فشل تصدير PDF');
+          const a = document.createElement('a');
+          a.href = data.download_url;
+          a.download = data.filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        } catch (e) {
+          pptxShowError(e.message);
+        } finally {
+          if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+        }
+      }
+
+      async function pptxLoadUploadedTemplates() {
+        const wrap = document.getElementById('pptxUploadedTemplatesList');
+        if (!wrap) return;
+        try {
+          const res = await fetch('/api/pptx/uploaded_templates');
+          const data = await res.json();
+          const list = (data && data.templates) || [];
+          wrap.innerHTML = '';
+          if (!list.length) {
+            wrap.innerHTML = '<div class="col-12 small text-muted">لا توجد قوالب .pptx خاصة مرفوعة بعد.</div>';
+            return;
+          }
+          list.forEach((tpl) => {
+            const col = document.createElement('div');
+            col.className = 'col-6 col-md-4 col-lg-3';
+            const card = document.createElement('div');
+            card.className = 'border rounded-3 bg-white p-2 h-100 d-flex flex-column gap-1 shadow-sm';
+            if (tpl.thumbs && tpl.thumbs.length) {
+              const img = document.createElement('img');
+              img.src = tpl.thumbs[0];
+              img.alt = tpl.label || tpl.filename || 'template';
+              img.className = 'img-fluid rounded border';
+              img.style.aspectRatio = '16/9';
+              img.style.objectFit = 'cover';
+              card.appendChild(img);
+            }
+            const title = document.createElement('div');
+            title.className = 'fw-bold small text-truncate';
+            title.textContent = tpl.label || tpl.filename || tpl.id;
+            const meta = document.createElement('div');
+            meta.className = 'text-muted';
+            meta.style.fontSize = '11px';
+            meta.textContent = `${tpl.slide_count || 0} شريحة`;
+            const actions = document.createElement('div');
+            actions.className = 'd-flex gap-1 mt-auto';
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn btn-outline-danger btn-sm py-0 px-2 ms-auto';
+            delBtn.innerHTML = '<i class="fas fa-trash"></i>';
+            delBtn.onclick = () => pptxDeleteCustomTemplate(tpl.id);
+            actions.appendChild(delBtn);
+            card.append(title, meta, actions);
+            col.appendChild(card);
+            wrap.appendChild(col);
+          });
+        } catch (e) {
+          wrap.innerHTML = '<div class="col-12 small text-danger">تعذر تحميل قائمة القوالب.</div>';
+        }
+      }
+
+      async function pptxUploadCustomTemplate() {
+        const fileIn = document.getElementById('pptxCustomTplFile');
+        if (!fileIn || !fileIn.files || !fileIn.files.length) {
+          pptxShowError('اختر ملف قالب .pptx أولاً.');
+          return;
+        }
+        const btn = document.getElementById('pptxUploadTplBtn');
+        const orig = btn ? btn.innerHTML : '';
+        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>'; }
+        try {
+          const fd = new FormData();
+          fd.append('file', fileIn.files[0]);
+          fd.append('label', (document.getElementById('pptxCustomTplLabel')?.value || '').trim());
+          const res = await fetch('/api/pptx/upload_template', { method: 'POST', body: fd });
+          const data = await res.json();
+          if (!res.ok || data.error) throw new Error(data.error || 'فشل رفع القالب');
+          fileIn.value = '';
+          const lbl = document.getElementById('pptxCustomTplLabel');
+          if (lbl) lbl.value = '';
+          await pptxLoadUploadedTemplates();
+        } catch (e) {
+          pptxShowError(e.message);
+        } finally {
+          if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+        }
+      }
+
+      async function pptxDeleteCustomTemplate(tid) {
+        try {
+          const res = await fetch(`/api/pptx/uploaded_templates/${encodeURIComponent(tid)}`, { method: 'DELETE' });
+          if (res.ok) await pptxLoadUploadedTemplates();
+        } catch (e) {}
       }
 
       function studioLoadDemoHtml() {
@@ -18363,7 +18657,7 @@ window.addEventListener('drop', (e) => {
     }
 });
 </script>
-<script src="/static/js/voice_commander.js?v=v3_turbo"></script>
+<script src="/static/js/voice_commander.js?v=v4_fixed_only"></script>
 <script type="module" src="/static/js/firebase_client.js?v=1"></script>
 </body>
 </html>

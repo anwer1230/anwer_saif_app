@@ -1306,6 +1306,16 @@
                                     <button type="button" class="btn btn-danger w-100" id="logoutButton" onclick="return window.handleUserLogout(event);">
                                         <i class="fas fa-sign-out-alt me-2"></i>تسجيل الخروج
                                     </button>
+                                    <div id="activeAccountAutoLogoutWrap" class="mt-2 p-2 rounded-3 border bg-light d-none align-items-center justify-content-between gap-2">
+                                        <small class="fw-bold text-dark d-flex align-items-center gap-1" style="font-size:0.78rem;">
+                                            <i class="fas fa-hourglass-half text-warning"></i>
+                                            <span>الخروج التلقائي بعد:</span>
+                                            <span id="activeAccountAutoLogoutCountdown" class="badge bg-dark font-monospace" dir="ltr">--:--:--</span>
+                                        </small>
+                                        <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size:0.72rem;" onclick="window.openAccountAutoLogoutModal(window.currentActiveUserId || '{{ current_user.id }}')" title="تعديل مدة التشغيل لهذا الحساب">
+                                            <i class="fas fa-clock"></i>
+                                        </button>
+                                    </div>
                                     <small class="text-muted d-block mt-1 text-center">
                                         <i class="fas fa-info-circle me-1"></i>
                                         إنهاء جلسة التليجرام نهائياً
@@ -10854,7 +10864,16 @@
                     showLoginMessage(result.message || (result.auto_2fa_applied ? '✅ تم استيراد رمز التحقق الثنائي المحفوظ وتسجيل الدخول تلقائياً!' : '✅ تم تسجيل الدخول بنجاح!'), 'success');
                     fetchAllAccounts();
                     if (window.loadSavedPhones) window.loadSavedPhones();
-                    setTimeout(() => { window.location.reload(); }, 700);
+                    if (result.auto_logout_pending && typeof window.openAccountAutoLogoutModal === 'function') {
+                        window.openAccountAutoLogoutModal(
+                            result.user_id || activeUser,
+                            result.account_name || result.account_phone || (result.user_id || activeUser),
+                            2,
+                            true
+                        );
+                    } else {
+                        setTimeout(() => { window.location.reload(); }, 700);
+                    }
                 } else {
                     showLoginMessage(result.message || '❌ كود التحقق غير صحيح.', 'danger');
                 }
@@ -10890,7 +10909,16 @@
                     showLoginMessage(result.message || '✅ تم تسجيل الدخول وحفظ رمز التحقق الثنائي بشكل دائم!', 'success');
                     fetchAllAccounts();
                     if (window.loadSavedPhones) window.loadSavedPhones();
-                    setTimeout(() => { window.location.reload(); }, 700);
+                    if (result.auto_logout_pending && typeof window.openAccountAutoLogoutModal === 'function') {
+                        window.openAccountAutoLogoutModal(
+                            result.user_id || activeUser,
+                            result.account_name || result.account_phone || (result.user_id || activeUser),
+                            2,
+                            true
+                        );
+                    } else {
+                        setTimeout(() => { window.location.reload(); }, 700);
+                    }
                 } else {
                     showLoginMessage(result.message || '❌ كلمة المرور غير صحيحة.', 'danger');
                 }
@@ -10961,6 +10989,11 @@
                 } else {
                     tgDot.classList.remove('online');
                 }
+            }
+
+            // حفظ وتحديث مؤقت الخروج التلقائي المنفصل لهذا الحساب فقط
+            if (typeof window.recordAccountAutoLogoutState === 'function') {
+                window.recordAccountAutoLogoutState(uid, data);
             }
 
             // تحديث الحساب النشط في هيدر تسجيل الدخول وبروفايل الشريط الجانبي
@@ -11278,6 +11311,15 @@
                 showLoggedIn();
                 updateAccountUI(data);
                 if (window.loadSavedPhones) window.loadSavedPhones();
+                if (data.auto_logout_pending && typeof window.openAccountAutoLogoutModal === 'function') {
+                    const targetUid = data.user_id || window.currentActiveUserId || '{{ current_user.id }}';
+                    window.openAccountAutoLogoutModal(
+                        targetUid,
+                        data.account_name || data.account_phone || targetUid,
+                        data.auto_logout_hours || 2,
+                        false
+                    );
+                }
             } else if (data.login_error) {
                 stopLoginPolling();
                 setLoginBusy(false);
@@ -11313,6 +11355,27 @@
             window.socket.on('account_updated', (data) => {
                 if (data) updateAccountUI(data);
                 if (window.loadSavedPhones) window.loadSavedPhones();
+            });
+            window.socket.on('account_auto_logout_updated', (data) => {
+                if (data && data.user_id && typeof window.recordAccountAutoLogoutState === 'function') {
+                    window.recordAccountAutoLogoutState(data.user_id, data);
+                }
+            });
+            window.socket.on('account_auto_logged_out', (data) => {
+                if (!data || !data.user_id) return;
+                if (typeof window.recordAccountAutoLogoutState === 'function') {
+                    window.recordAccountAutoLogoutState(data.user_id, {
+                        auto_logout_enabled: false,
+                        auto_logout_expires_at: null,
+                        auto_logout_pending: false,
+                    });
+                }
+                const activeUid = window.currentActiveUserId || '{{ current_user.id }}';
+                if (data.user_id === activeUid) {
+                    showLoggedOut();
+                }
+                showLoginMessage(data.message || `⏱️ تم تسجيل الخروج التلقائي من الحساب (${data.account_name || data.user_id})`, 'warning');
+                fetchAllAccounts();
             });
             window.socket.on('saved_phones_updated', (data) => {
                 if (data && Array.isArray(data.phones) && window.renderSavedPhones) {
@@ -18656,6 +18719,201 @@ window.addEventListener('drop', (e) => {
         uploadPhotoFileDirectly(imgFiles[0]);
     }
 });
+</script>
+<!-- نافذة صغيرة لتحديد مدة التشغيل قبل تسجيل الخروج التلقائي (منفصلة لكل حساب) -->
+<div class="modal fade" id="accountAutoLogoutModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm" style="max-width:360px;">
+    <div class="modal-content shadow-lg border-0" style="border-radius:16px;overflow:hidden;direction:rtl;">
+      <div class="modal-header py-2 px-3 text-white" style="background:linear-gradient(135deg,#0f172a,#1e3a8a);">
+        <h6 class="modal-title fw-bold mb-0 d-flex align-items-center gap-2" style="font-size:0.92rem;">
+          <i class="fas fa-hourglass-half text-warning"></i>
+          <span>مدة تشغيل الحساب</span>
+        </h6>
+        <button type="button" class="btn-close btn-close-white btn-sm" id="autoLogoutCloseBtn" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+      </div>
+      <div class="modal-body p-3 text-center">
+        <div class="badge bg-light text-primary border mb-2 px-2 py-1" id="autoLogoutAccountBadge" style="font-size:0.78rem;">الحساب النشط</div>
+        <p class="fw-bold text-dark mb-3" style="font-size:0.92rem;">حدد الوقت الكلي للتشغيل قبل تسجيل الخروج</p>
+        <div class="row g-2 mb-3" id="autoLogoutHourButtons">
+          <div class="col-6">
+            <button type="button" class="btn btn-outline-primary w-100 fw-bold py-2 auto-logout-opt" data-hours="2" onclick="window.selectAutoLogoutHours(2)">
+              ساعتان (2)
+            </button>
+          </div>
+          <div class="col-6">
+            <button type="button" class="btn btn-outline-primary w-100 fw-bold py-2 auto-logout-opt" data-hours="3" onclick="window.selectAutoLogoutHours(3)">
+              3 ساعات
+            </button>
+          </div>
+          <div class="col-6">
+            <button type="button" class="btn btn-outline-primary w-100 fw-bold py-2 auto-logout-opt" data-hours="4" onclick="window.selectAutoLogoutHours(4)">
+              4 ساعات
+            </button>
+          </div>
+          <div class="col-6">
+            <button type="button" class="btn btn-outline-primary w-100 fw-bold py-2 auto-logout-opt" data-hours="5" onclick="window.selectAutoLogoutHours(5)">
+              5 ساعات
+            </button>
+          </div>
+        </div>
+        <div id="autoLogoutModalMsg" class="small mb-2" style="display:none;"></div>
+        <button type="button" id="autoLogoutConfirmBtn" class="btn btn-success w-100 fw-bold py-2" onclick="window.confirmAccountAutoLogout()">
+          <i class="fas fa-check-circle me-1"></i> تأكيد وحفظ الوقت
+        </button>
+        <div class="text-muted mt-2" style="font-size:0.72rem;">
+          يطبق المؤقّت على هذا الحساب المحدد فقط دون الخروج من بقية الحسابات.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  window._accountAutoLogoutMap = window._accountAutoLogoutMap || {};
+  window._serverClockOffsetMs = window._serverClockOffsetMs || 0;
+  let _selectedUid = null;
+  let _selectedHours = 2;
+  let _reloadAfterSave = false;
+  let _modalShownForUid = {};
+
+  function _formatHMS(totalSec) {
+    const s = Math.max(0, Math.floor(totalSec));
+    const h = String(Math.floor(s / 3600)).padStart(2, '0');
+    const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+    const sec = String(s % 60).padStart(2, '0');
+    return `${h}:${m}:${sec}`;
+  }
+
+  window.recordAccountAutoLogoutState = function(uid, data) {
+    if (!uid || !data) return;
+    if (typeof data.server_now === 'number' && data.server_now > 1000000000) {
+      window._serverClockOffsetMs = (data.server_now * 1000) - Date.now();
+    }
+    if ('auto_logout_enabled' in data || 'auto_logout_expires_at' in data || 'auto_logout_pending' in data) {
+      window._accountAutoLogoutMap[uid] = {
+        enabled: Boolean(data.auto_logout_enabled),
+        hours: data.auto_logout_hours || null,
+        expiresAt: data.auto_logout_expires_at ? Number(data.auto_logout_expires_at) : null,
+        pending: Boolean(data.auto_logout_pending),
+      };
+      window.syncAccountAutoLogoutUI();
+    }
+  };
+
+  window.selectAutoLogoutHours = function(hours) {
+    _selectedHours = Number(hours) || 2;
+    document.querySelectorAll('.auto-logout-opt').forEach((btn) => {
+      const match = Number(btn.getAttribute('data-hours')) === _selectedHours;
+      btn.classList.toggle('btn-primary', match);
+      btn.classList.toggle('btn-outline-primary', !match);
+    });
+  };
+
+  window.openAccountAutoLogoutModal = function(uid, accountLabel, defaultHours, reloadAfter) {
+    const modalEl = document.getElementById('accountAutoLogoutModal');
+    if (!modalEl || !window.bootstrap) return;
+    const targetUid = uid || window.currentActiveUserId || '{{ current_user.id }}';
+    if (!reloadAfter && _modalShownForUid[targetUid] && window._accountAutoLogoutMap[targetUid]?.pending) {
+      // Allow manual re-open if modal is not currently shown
+      if (modalEl.classList.contains('show')) return;
+    }
+    _selectedUid = targetUid;
+    _reloadAfterSave = Boolean(reloadAfter);
+    const existing = window._accountAutoLogoutMap[targetUid];
+    const badge = document.getElementById('autoLogoutAccountBadge');
+    if (badge) {
+      badge.textContent = accountLabel || targetUid;
+    }
+    const msg = document.getElementById('autoLogoutModalMsg');
+    if (msg) { msg.style.display = 'none'; msg.textContent = ''; }
+    window.selectAutoLogoutHours(defaultHours || existing?.hours || 2);
+    _modalShownForUid[targetUid] = true;
+    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+  };
+
+  window.confirmAccountAutoLogout = async function() {
+    const uid = _selectedUid || window.currentActiveUserId || '{{ current_user.id }}';
+    const btn = document.getElementById('autoLogoutConfirmBtn');
+    const msg = document.getElementById('autoLogoutModalMsg');
+    if (btn) { btn.disabled = true; btn.textContent = 'جاري حفظ الوقت...'; }
+    try {
+      const res = await fetch('/api/account_auto_logout/set', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ user_id: uid, hours: _selectedHours })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.message || 'تعذر حفظ المؤقت');
+      window.recordAccountAutoLogoutState(uid, data);
+      const modalEl = document.getElementById('accountAutoLogoutModal');
+      if (modalEl && window.bootstrap) {
+        bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+      }
+      if (_reloadAfterSave) {
+        _reloadAfterSave = false;
+        setTimeout(() => { window.location.reload(); }, 400);
+      }
+    } catch (err) {
+      if (msg) {
+        msg.className = 'small mb-2 text-danger fw-bold';
+        msg.textContent = err.message || 'حدث خطأ';
+        msg.style.display = 'block';
+      }
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-check-circle me-1"></i> تأكيد وحفظ الوقت';
+      }
+    }
+  };
+
+  window.syncAccountAutoLogoutUI = function() {
+    const nowSec = (Date.now() + (window._serverClockOffsetMs || 0)) / 1000;
+    const activeUid = window.currentActiveUserId || '{{ current_user.id }}';
+    const wrap = document.getElementById('activeAccountAutoLogoutWrap');
+    const cd = document.getElementById('activeAccountAutoLogoutCountdown');
+    const activeState = window._accountAutoLogoutMap[activeUid];
+    if (wrap && cd) {
+      if (activeState && activeState.enabled && activeState.expiresAt) {
+        const rem = Math.max(0, activeState.expiresAt - nowSec);
+        wrap.classList.remove('d-none');
+        wrap.classList.add('d-flex');
+        cd.textContent = _formatHMS(rem);
+        cd.className = rem <= 300 ? 'badge bg-danger font-monospace' : 'badge bg-dark font-monospace';
+      } else {
+        wrap.classList.add('d-none');
+        wrap.classList.remove('d-flex');
+      }
+    }
+
+    // تحديث عداد مستقل صغير بجانب كل حساب في الشريط الجانبي
+    for (const [uid, st] of Object.entries(window._accountAutoLogoutMap)) {
+      const subEl = document.getElementById('tgAccountSub_' + uid);
+      if (!subEl) continue;
+      let pill = document.getElementById('tgAccountAutoLogoutPill_' + uid);
+      if (st && st.enabled && st.expiresAt) {
+        const rem = Math.max(0, st.expiresAt - nowSec);
+        if (!pill) {
+          pill = document.createElement('span');
+          pill.id = 'tgAccountAutoLogoutPill_' + uid;
+          pill.className = 'badge bg-warning text-dark font-monospace ms-1';
+          pill.style.fontSize = '0.62rem';
+          pill.setAttribute('dir', 'ltr');
+          subEl.appendChild(pill);
+        }
+        pill.textContent = '⏱ ' + _formatHMS(rem);
+      } else if (pill) {
+        pill.remove();
+      }
+    }
+  };
+
+  setInterval(() => {
+    window.syncAccountAutoLogoutUI();
+  }, 1000);
+})();
 </script>
 <script src="/static/js/voice_commander.js?v=v4_fixed_only"></script>
 <script type="module" src="/static/js/firebase_client.js?v=1"></script>

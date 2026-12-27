@@ -8970,6 +8970,21 @@ def api_verify_code():
                 except Exception as _sync_e:
                     logger.debug(f"Sync phone account name error: {_sync_e}")
 
+            # تفعيل طلب اختيار مدة التشغيل (2/3/4/5 ساعات) بعد تسجيل الدخول الفعلي لهذا الحساب فقط
+            try:
+                _st_login = load_settings(user_id) or {}
+                _st_login['auto_logout_enabled'] = False
+                _st_login['auto_logout_hours'] = None
+                _st_login['auto_logout_started_at'] = None
+                _st_login['auto_logout_expires_at'] = None
+                _st_login['auto_logout_pending_selection'] = True
+                save_settings(user_id, _st_login, force=True)
+                with USERS_LOCK:
+                    if user_id in USERS:
+                        USERS[user_id]['settings'] = _st_login
+            except Exception as _al_err:
+                logger.debug(f"Auto-logout pending flag error for {user_id}: {_al_err}")
+
             return jsonify({
                 "success": True,
                 "user_id": user_id,
@@ -8981,7 +8996,10 @@ def api_verify_code():
                 "account_username": account_username,
                 "account_avatar": account_avatar,
                 "logged_in": True,
-                "connected": True
+                "connected": True,
+                "auto_logout_pending": True,
+                "auto_logout_options": list(ALLOWED_AUTO_LOGOUT_HOURS),
+                "server_now": time.time(),
             })
 
         elif result["status"] == "password_required":
@@ -9626,20 +9644,115 @@ def api_config_summary():
     return jsonify({"success": True, "config": _cfg.get_config_summary()})
 
 
-@app.route("/api/user_logout", methods=["POST"])
-def api_user_logout():
-    req_data = request.get_json(silent=True) or {}
-    user_id = resolve_request_user_id(req_data) if 'resolve_request_user_id' in globals() else (session.get('user_id') or req_data.get('user_id') or 'user_1')
+# ==========================================
+# ⏱️ مؤقت التشغيل وتسجيل الخروج التلقائي المنفصل لكل حساب (2/3/4/5 ساعات)
+# ==========================================
+ALLOWED_AUTO_LOGOUT_HOURS = (2, 3, 4, 5)
+_AUTO_LOGOUT_LOCK = threading.Lock()
+_AUTO_LOGOUT_IN_PROGRESS = set()
+_AUTO_LOGOUT_WATCHDOG_STARTED = False
+
+
+def _get_auto_logout_state(user_id, settings=None):
+    st = settings if isinstance(settings, dict) else (load_settings(user_id) or {})
+    enabled = bool(st.get('auto_logout_enabled', False))
+    pending = bool(st.get('auto_logout_pending_selection', False))
+    raw_hours = st.get('auto_logout_hours')
+    raw_started = st.get('auto_logout_started_at')
+    raw_expires = st.get('auto_logout_expires_at')
+    hours = int(raw_hours) if str(raw_hours or '').isdigit() and int(raw_hours) in ALLOWED_AUTO_LOGOUT_HOURS else None
+    try:
+        started_at = float(raw_started) if raw_started is not None else None
+    except Exception:
+        started_at = None
+    try:
+        expires_at = float(raw_expires) if raw_expires is not None else None
+    except Exception:
+        expires_at = None
+
+    now = time.time()
+    if enabled and expires_at:
+        remaining = max(0, int(expires_at - now))
+    else:
+        enabled = False if not expires_at else enabled
+        remaining = 0
+
+    return {
+        "auto_logout_enabled": enabled,
+        "auto_logout_hours": hours,
+        "auto_logout_started_at": started_at,
+        "auto_logout_expires_at": expires_at,
+        "auto_logout_remaining_sec": remaining,
+        "auto_logout_pending": pending,
+        "server_now": now,
+    }
+
+
+def _clear_account_auto_logout_fields(settings):
+    if isinstance(settings, dict):
+        settings['auto_logout_enabled'] = False
+        settings['auto_logout_hours'] = None
+        settings['auto_logout_started_at'] = None
+        settings['auto_logout_expires_at'] = None
+        settings['auto_logout_pending_selection'] = False
+    return settings
+
+
+def _set_account_auto_logout(user_id, hours):
     if not user_id or user_id not in PREDEFINED_USERS:
-        return jsonify({
+        return {"success": False, "message": "❌ حساب غير صالح"}, 400
+    try:
+        hours_int = int(hours)
+    except Exception:
+        return {"success": False, "message": "❌ يرجى اختيار مدة صحيحة بالساعات (2 أو 3 أو 4 أو 5)"}, 400
+    if hours_int not in ALLOWED_AUTO_LOGOUT_HOURS:
+        return {"success": False, "message": "❌ المدة المسموحة فقط هي: ساعتان، 3، 4، أو 5 ساعات"}, 400
+
+    now = time.time()
+    expires_at = now + (hours_int * 3600)
+    st = load_settings(user_id) or {}
+    st['auto_logout_enabled'] = True
+    st['auto_logout_hours'] = hours_int
+    st['auto_logout_started_at'] = now
+    st['auto_logout_expires_at'] = expires_at
+    st['auto_logout_pending_selection'] = False
+    save_settings(user_id, st, force=True)
+
+    with USERS_LOCK:
+        if user_id in USERS:
+            USERS[user_id]['settings'] = st
+
+    state = _get_auto_logout_state(user_id, st)
+    payload = {"success": True, "user_id": user_id, **state}
+    try:
+        socketio.emit('account_auto_logout_updated', payload)
+        socketio.emit('log_update', {
+            "message": f"⏱️ تم ضبط مؤقت الخروج التلقائي لهذا الحساب: {hours_int} ساعات (بدقة الخادم)"
+        }, to=user_id)
+    except Exception:
+        pass
+    logger.info(f"[{user_id}] Auto-logout timer set to {hours_int}h (expires_at={int(expires_at)})")
+    return payload, 200
+
+
+def perform_user_logout(user_id, reason="manual"):
+    """تنفيذ تسجيل الخروج الكامل لحساب واحد محدد فقط دون التأثير على أي حساب آخر."""
+    if not user_id or user_id not in PREDEFINED_USERS:
+        return {
             "success": False,
             "message": "❌ لا توجد جلسة نشطة"
-        })
+        }
+
+    with _AUTO_LOGOUT_LOCK:
+        if user_id in _AUTO_LOGOUT_IN_PROGRESS:
+            return {"success": True, "user_id": user_id, "message": "جاري تسجيل الخروج بالفعل"}
+        _AUTO_LOGOUT_IN_PROGRESS.add(user_id)
 
     try:
-        logger.info(f"User {user_id} logging out...")
+        is_auto = (reason == "auto_timeout")
+        logger.info(f"User {user_id} logging out (reason={reason})...")
 
-        # إيقاف أي دفعة إرسال نشطة فوراً قبل الخروج
+        # إيقاف أي دفعة إرسال نشطة فوراً قبل الخروج لهذا الحساب فقط
         try:
             ev = BATCH_CANCEL_EVENTS.get(user_id)
             if ev:
@@ -9703,7 +9816,7 @@ def api_user_logout():
         except Exception as _lpe:
             logger.debug(f"Preserve phone before logout notice: {_lpe}")
 
-        # حذف ملفات الجلسة المحلية (.session و _string.txt) حتى لا تعاد المصادقة تلقائياً
+        # حذف ملفات الجلسة المحلية (.session و _string.txt) لهذا الحساب فقط
         for sess_path in (
             os.path.join(SESSIONS_DIR, f"{user_id}_session.session"),
             os.path.join(SESSIONS_DIR, f"{user_id}_string.txt"),
@@ -9720,7 +9833,7 @@ def api_user_logout():
         except Exception:
             pass
 
-        # إيقاف النشر الدوري فوراً عند تسجيل الخروج
+        # إيقاف النشر الدوري فوراً لهذا الحساب فقط
         try:
             rotating_manager.stop(user_id)
             logger.info(f"Rotating send stopped on logout for {user_id}")
@@ -9737,10 +9850,11 @@ def api_user_logout():
                 'authenticated': False,
                 'connected': False,
                 'rotating_persistent': False,
-                'monitoring_persistent': False
+                'monitoring_persistent': False,
             })
-            save_settings(user_id, settings)
-            logger.info(f"Settings cleared for {user_id}")
+            _clear_account_auto_logout_fields(settings)
+            save_settings(user_id, settings, force=True)
+            logger.info(f"Settings & auto-logout timer cleared for {user_id}")
         except Exception as e:
             logger.error(f"خطأ في مسح الإعدادات: {e}")
 
@@ -9750,19 +9864,40 @@ def api_user_logout():
         except Exception:
             pass
 
-        socketio.emit('log_update', {
-            "message": "🚪 تم تسجيل الخروج وإنهاء جلسة التليجرام (مع الإبقاء على أرقامك وأسمائها محفوظة)"
-        }, to=user_id)
-
-        socketio.emit('connection_status', {
-            "status": "disconnected"
-        }, to=user_id)
-
+        log_msg = (
+            f"⏱️ انتهى الوقت المحدد للتشغيل — تم تسجيل الخروج تلقائياً من الحساب ({_logout_name or _logout_phone or user_id}) فقط"
+            if is_auto
+            else "🚪 تم تسجيل الخروج وإنهاء جلسة التليجرام (مع الإبقاء على أرقامك وأسمائها محفوظة)"
+        )
+        socketio.emit('log_update', {"message": log_msg}, to=user_id)
+        socketio.emit('connection_status', {"status": "disconnected"}, to=user_id)
         socketio.emit('account_updated', {
             "logged_in": False,
             "connected": False,
-            "user_id": user_id
+            "user_id": user_id,
+            "auto_logout_enabled": False,
+            "auto_logout_hours": None,
+            "auto_logout_expires_at": None,
+            "auto_logout_remaining_sec": 0,
+            "auto_logout_pending": False,
         })
+        socketio.emit('account_auto_logout_updated', {
+            "user_id": user_id,
+            "auto_logout_enabled": False,
+            "auto_logout_hours": None,
+            "auto_logout_expires_at": None,
+            "auto_logout_remaining_sec": 0,
+            "auto_logout_pending": False,
+            "server_now": time.time(),
+        })
+        if is_auto:
+            socketio.emit('account_auto_logged_out', {
+                "user_id": user_id,
+                "account_name": _logout_name or user_id,
+                "account_phone": _logout_phone,
+                "reason": "auto_timeout",
+                "message": log_msg,
+            })
 
         socketio.emit('login_status', {
             "logged_in": False,
@@ -9770,23 +9905,106 @@ def api_user_logout():
             "awaiting_code": False,
             "awaiting_password": False,
             "is_running": False,
-            "user_id": user_id
+            "user_id": user_id,
+            "auto_logout_enabled": False,
+            "auto_logout_expires_at": None,
+            "auto_logout_pending": False,
         }, to=user_id)
 
-        logger.info(f"User {user_id} logged out successfully")
-
-        return jsonify({
+        logger.info(f"User {user_id} logged out successfully (reason={reason})")
+        return {
             "success": True,
             "user_id": user_id,
-            "message": "✅ تم تسجيل الخروج وإنهاء جلسة التليجرام مع بقاء الرقم والاسم محفوظين دائماً"
-        })
+            "reason": reason,
+            "message": log_msg if is_auto else "✅ تم تسجيل الخروج وإنهاء جلسة التليجرام مع بقاء الرقم والاسم محفوظين دائماً"
+        }
 
     except Exception as e:
         logger.error(f"خطأ في تسجيل الخروج للمستخدم {user_id}: {str(e)}")
-        return jsonify({
+        return {
             "success": False,
             "message": f"❌ خطأ في تسجيل الخروج: {str(e)}"
-        })
+        }
+    finally:
+        with _AUTO_LOGOUT_LOCK:
+            _AUTO_LOGOUT_IN_PROGRESS.discard(user_id)
+
+
+def _check_expired_auto_logouts_once():
+    """فحص جميع الحسابات بشكل مستقل وتسجيل الخروج فقط لأي حساب انتهى وقته المحدد بدقة."""
+    now = time.time()
+    for uid in list(PREDEFINED_USERS.keys()):
+        try:
+            with USERS_LOCK:
+                u_mem = USERS.get(uid)
+                mem_st = u_mem.get('settings') if u_mem else None
+            st = load_settings(uid) or mem_st or {}
+            if not st.get('auto_logout_enabled'):
+                continue
+            exp = st.get('auto_logout_expires_at')
+            if exp is None:
+                continue
+            try:
+                exp_ts = float(exp)
+            except Exception:
+                continue
+            if now >= exp_ts:
+                logger.warning(f"⏰ [{uid}] انتهى مؤقت التشغيل المحدد (now={now:.1f} >= expires={exp_ts:.1f}) — جاري تسجيل الخروج التلقائي لهذا الحساب فقط")
+                perform_user_logout(uid, reason="auto_timeout")
+        except Exception as _ce:
+            logger.error(f"Auto-logout check error for {uid}: {_ce}")
+
+
+def _start_account_auto_logout_watchdog():
+    global _AUTO_LOGOUT_WATCHDOG_STARTED
+    if _AUTO_LOGOUT_WATCHDOG_STARTED:
+        return
+    _AUTO_LOGOUT_WATCHDOG_STARTED = True
+
+    def _watchdog_loop():
+        # فحص فوري عند تشغيل الخادم لمعالجة أي حساب انتهى وقته أثناء إعادة التشغيل
+        try:
+            _check_expired_auto_logouts_once()
+        except Exception:
+            pass
+        while True:
+            time.sleep(5)
+            try:
+                _check_expired_auto_logouts_once()
+            except Exception as _we:
+                logger.debug(f"Auto-logout watchdog tick error: {_we}")
+
+    _OSThread(target=_watchdog_loop, daemon=True, name="AutoLogoutWatchdog").start()
+    logger.info("⏱️ تم تشغيل مراقب الخروج التلقائي المنفصل لكل حساب (دقة فحص كل 5 ثوانٍ)")
+
+
+@app.route("/api/account_auto_logout/set", methods=["POST"])
+def api_account_auto_logout_set():
+    data = request.get_json(silent=True) or {}
+    user_id = str(data.get('user_id') or '').strip() or (
+        resolve_request_user_id(data) if 'resolve_request_user_id' in globals() else session.get('user_id', 'user_1')
+    )
+    hours = data.get('hours')
+    payload, code = _set_account_auto_logout(user_id, hours)
+    return jsonify(payload), code
+
+
+@app.route("/api/account_auto_logout/status", methods=["GET"])
+def api_account_auto_logout_status():
+    target_uid = (request.args.get('user_id') or '').strip()
+    if target_uid:
+        if target_uid not in PREDEFINED_USERS:
+            return jsonify({"success": False, "message": "حساب غير موجود"}), 404
+        return jsonify({"success": True, "user_id": target_uid, **_get_auto_logout_state(target_uid)})
+    all_states = {uid: _get_auto_logout_state(uid) for uid in PREDEFINED_USERS.keys()}
+    return jsonify({"success": True, "server_now": time.time(), "accounts": all_states})
+
+
+@app.route("/api/user_logout", methods=["POST"])
+def api_user_logout():
+    req_data = request.get_json(silent=True) or {}
+    user_id = resolve_request_user_id(req_data) if 'resolve_request_user_id' in globals() else (session.get('user_id') or req_data.get('user_id') or 'user_1')
+    return jsonify(perform_user_logout(user_id, reason="manual"))
 
 @app.route("/api/get_account_info", methods=["GET"])
 def api_get_account_info():
@@ -11201,6 +11419,7 @@ def api_get_login_status():
                 if os.path.exists(avatar_file) and os.path.getsize(avatar_file) > 0:
                     account_avatar = f"/api/account_avatar/{user_id}?t={int(os.path.getmtime(avatar_file))}"
 
+            _al_state = _get_auto_logout_state(user_id, user_data.get('settings'))
             return jsonify({
                 "logged_in": authenticated, 
                 "connected": connected,
@@ -11215,7 +11434,8 @@ def api_get_login_status():
                 "account_name": account_name,
                 "account_username": account_username,
                 "account_phone": account_phone,
-                "account_avatar": account_avatar
+                "account_avatar": account_avatar,
+                **_al_state
             })
 
     cur_settings = load_settings(user_id) or {}
@@ -11269,6 +11489,7 @@ def api_get_all_accounts_info():
             av_file = os.path.join(SESSIONS_DIR, 'avatars', f"{uid}.jpg")
             if os.path.exists(av_file) and os.path.getsize(av_file) > 0:
                 aavatar = f"/api/account_avatar/{uid}?t={int(os.path.getmtime(av_file))}"
+        _al_state = _get_auto_logout_state(uid, st)
         result[uid] = {
             "id": uid,
             "name": aname or udata.get("name", uid),
@@ -11278,7 +11499,8 @@ def api_get_all_accounts_info():
             "account_name": aname,
             "account_username": auser,
             "account_phone": aphone,
-            "account_avatar": aavatar
+            "account_avatar": aavatar,
+            **_al_state
         }
     return jsonify(result)
 
@@ -16583,6 +16805,7 @@ alert_queue.start()
 # تهيئة الحلقة المشتركة مبكراً قبل أي اتصالات gevent
 _ensure_shared_login_loop()
 load_all_sessions()
+_start_account_auto_logout_watchdog()
 
 def _auto_resume_persistent_tasks():
     def worker():

@@ -33,7 +33,7 @@ const TDLIB_API_HASH = process.env.TDLIB_API_HASH || TELEGRAM_API_HASH;
 const SESSION_SECRET = process.env.SESSION_SECRET || 'tg_session_anwer_foud_secure_key_2026';
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
 const GROQ_API_KEY = process.env.GROQ_API_KEY || '';
-const RENDER_DEPLOY_HOOK = process.env.RENDER_DEPLOY_HOOK || process.env.RENDER_DEPLOY_HOOK_URL || 'https://api.render.com/deploy/srv-davr5su7bikc73f5978g?key=hZAEDlsJijM';
+const RENDER_DEPLOY_HOOK = process.env.RENDER_DEPLOY_HOOK || process.env.RENDER_DEPLOY_HOOK_URL || '';
 
 const DC_CLUSTERS = [
   { id: 1, name: 'DC1 - Miami (Production)', ip: '149.154.175.50', port: 443 },

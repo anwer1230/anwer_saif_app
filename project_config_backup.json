@@ -90,7 +90,7 @@
     "token_env_var": "GITHUB_TOKEN"
   },
   "render": {
-    "deploy_hook_url": "https://api.render.com/deploy/srv-davr5su7bikc73f5978g?key=hZAEDlsJijM"
+    "deploy_hook_env_var": "RENDER_DEPLOY_HOOK"
   },
   "web_push": {
     "vapid_public_key": "BIkbfhrnC0MgiZk3KJ8fPTUX300SviFxsJguvQjx6q-TNMxK23yhqhyr5Q5vqad8-k3aD1J7NPWg3GbKHuJdpOc",

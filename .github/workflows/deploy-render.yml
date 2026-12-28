@@ -3,7 +3,7 @@ name: Auto Deploy to Render
 on:
   push:
     branches:
-      - '**'
+      - main
   workflow_dispatch:
 
 jobs:
@@ -15,13 +15,16 @@ jobs:
         env:
           RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
         run: |
+          if [ -z "$RENDER_DEPLOY_HOOK" ]; then
+            echo "❌ RENDER_DEPLOY_HOOK secret is not configured in GitHub Actions secrets."
+            exit 1
+          fi
           echo "🚀 Triggering automatic deployment to Render for anwer_saif_app..."
-          HOOK_URL="${RENDER_DEPLOY_HOOK:-https://api.render.com/deploy/srv-davr5su7bikc73f5978g?key=hZAEDlsJijM}"
-          HTTP_CODE=$(curl -sS -o /tmp/render_resp.txt -w "%{http_code}" -X POST "$HOOK_URL")
-          cat /tmp/render_resp.txt || true
-          echo ""
+          HTTP_CODE=$(curl -sS -o /tmp/render_resp.txt -w "%{http_code}" -X POST "$RENDER_DEPLOY_HOOK")
           echo "HTTP_STATUS:$HTTP_CODE"
           if [ "$HTTP_CODE" -lt 200 ] || [ "$HTTP_CODE" -ge 300 ]; then
+            cat /tmp/render_resp.txt || true
+            echo ""
             echo "❌ Render deploy hook returned status $HTTP_CODE"
             exit 1
           fi

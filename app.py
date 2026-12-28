@@ -1388,7 +1388,9 @@ RENDER_DEPLOY_HOOK     = _cfg.RENDER_DEPLOY_HOOK
 
 def trigger_render_deploy(hook_url=None):
     """إرسال طلب إلى Render Deploy Hook لإعادة بناء ونشر التطبيق فورياً على منصة Render"""
-    target = hook_url or RENDER_DEPLOY_HOOK or RENDER_DEPLOY_HOOK_URL
+    target = (hook_url or RENDER_DEPLOY_HOOK or RENDER_DEPLOY_HOOK_URL or "").strip()
+    if not target:
+        return False, "RENDER_DEPLOY_HOOK غير مضبوط في متغيرات البيئة"
     try:
         import requests as _requests
         resp = _requests.post(target, timeout=15)
@@ -21763,12 +21765,12 @@ def api_check_update():
 
 @app.route("/api/render/deploy", methods=["POST", "GET"])
 def api_render_deploy():
-    """إطلاق النشر الفوري على Render عبر الـ Deploy Hook الثابت"""
+    """إطلاق النشر الفوري على Render عبر الـ Deploy Hook المضبوط في البيئة"""
     success, detail = trigger_render_deploy()
     return jsonify({
         "success": success,
         "detail": detail,
-        "hook": RENDER_DEPLOY_HOOK_URL,
+        "configured": bool(RENDER_DEPLOY_HOOK or RENDER_DEPLOY_HOOK_URL),
         "message": "تم إرسال أمر النشر التلقائي إلى Render بنجاح" if success else f"فشل إرسال أمر النشر: {detail}"
     })
 

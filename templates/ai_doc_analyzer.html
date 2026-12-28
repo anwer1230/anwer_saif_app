@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/css/ai_doc_analyzer.css?v=rag_v2">
+    <link rel="stylesheet" href="/static/css/ai_doc_analyzer.css?v=agent_v3">
 </head>
 <body>
 
@@ -58,8 +58,17 @@
             <button type="button" class="analyzer-tab" data-tab="chat">
                 <span>💬</span> <span>المحادثة (RAG)</span>
             </button>
+            <button type="button" class="analyzer-tab" data-tab="links">
+                <span>🔗</span> <span>روابط وفيديو</span>
+            </button>
+            <button type="button" class="analyzer-tab" data-tab="files">
+                <span>📄</span> <span>إنشاء ملفات</span>
+            </button>
+            <button type="button" class="analyzer-tab" data-tab="voice">
+                <span>🎙️</span> <span>صوت مباشر</span>
+            </button>
             <button type="button" class="analyzer-tab" data-tab="status">
-                <span>🔑</span> <span>الحالة والإحصائيات</span>
+                <span>🔑</span> <span>الحالة والمفاتيح</span>
             </button>
         </nav>
 
@@ -249,7 +258,221 @@
             </div>
         </section>
 
-        <!-- TAB 3: حالة المفاتيح وإحصائيات RAG -->
+        <!-- TAB 3: معالجة الروابط (فيديو / مقالات) مع SSE -->
+        <section id="panel-links" class="analyzer-panel">
+            <div class="row g-3">
+                <div class="col-12 col-lg-7">
+                    <div class="glass-card p-3 p-md-4 h-100">
+                        <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom flex-wrap gap-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-danger bg-opacity-10 text-danger p-2 rounded-3">
+                                    <i class="fas fa-link fa-lg"></i>
+                                </span>
+                                <div>
+                                    <h5 class="fw-bold mb-0 fs-6">استخراج النص من الروابط والفيديو</h5>
+                                    <small class="text-muted" style="font-size: 0.74rem;">YouTube / Vimeo / TikTok / X / مقالات الويب → نص منظم + بث إشعار SSE</small>
+                                </div>
+                            </div>
+                            <span class="badge bg-primary rounded-pill px-3 py-1" style="font-size: 0.7rem;">SSE مباشر</span>
+                        </div>
+
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold mb-1" for="agentUrlInput">رابط الفيديو أو المقال</label>
+                            <input type="url" id="agentUrlInput" class="form-control form-control-lg" dir="ltr"
+                                   placeholder="https://www.youtube.com/watch?v=... أو رابط مقال">
+                        </div>
+
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold mb-1" for="agentUrlTitleInput">اسم مخصص في ذاكرة RAG (اختياري)</label>
+                            <input type="text" id="agentUrlTitleInput" class="form-control" placeholder="مثال: محاضرة التسويق الرقمي">
+                        </div>
+
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="agentUrlSaveRag" checked>
+                            <label class="form-check-label small fw-bold" for="agentUrlSaveRag">
+                                حفظ النص المستخرج تلقائياً في ذاكرة RAG للرد على أي سؤال منه
+                            </label>
+                        </div>
+
+                        <button type="button" id="btnProcessAgentUrl" class="btn btn-primary fw-bold px-4 rounded-pill w-100 py-2">
+                            <i class="fas fa-wand-magic-sparkles me-1"></i> فحص الرابط واستخراج النص الآن
+                        </button>
+
+                        <div id="agentUrlStatus" class="inline-status-msg"></div>
+
+                        <div id="agentUrlResultWrap" class="mt-3" style="display: none;">
+                            <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-2">
+                                <span id="agentUrlMetaBadges" class="small fw-bold text-dark"></span>
+                                <div class="d-flex gap-2">
+                                    <a id="agentUrlDownloadLink" href="#" class="btn btn-sm btn-outline-success rounded-pill fw-bold" target="_blank">
+                                        <i class="fas fa-download me-1"></i> تحميل TXT
+                                    </a>
+                                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold" onclick="switchTab('chat')">
+                                        <i class="fas fa-comments me-1"></i> اسأل في المحادثة
+                                    </button>
+                                </div>
+                            </div>
+                            <pre id="agentUrlPreview" class="agent-preview-box mb-0"></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-5">
+                    <div class="glass-card p-3 p-md-4 h-100">
+                        <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                            <h5 class="fw-bold mb-0 fs-6"><i class="fas fa-folder-open text-warning me-1"></i> الملفات المستخرجة والمُنشأة</h5>
+                            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" onclick="loadAgentOutputs()">
+                                <i class="fas fa-rotate"></i>
+                            </button>
+                        </div>
+                        <div id="agentOutputsListLinks" class="agent-outputs-list">
+                            <div class="text-center py-4 text-muted small">جاري تحميل الملفات...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: إنشاء الملفات الذكية (DOCX / XLSX / PDF / TXT / MD) -->
+        <section id="panel-files" class="analyzer-panel">
+            <div class="row g-3">
+                <div class="col-12 col-lg-7">
+                    <div class="glass-card p-3 p-md-4 h-100">
+                        <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom flex-wrap gap-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-success bg-opacity-10 text-success p-2 rounded-3">
+                                    <i class="fas fa-file-export fa-lg"></i>
+                                </span>
+                                <div>
+                                    <h5 class="fw-bold mb-0 fs-6">إنشاء الملفات الجاهزة بالذكاء الاصطناعي</h5>
+                                    <small class="text-muted" style="font-size: 0.74rem;">Word (DOCX) · Excel (XLSX) · PDF · TXT · Markdown عبر مفاتيح الذكاء الخمسة</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold mb-1" for="agentFileTitle">عنوان الملف (اختياري)</label>
+                            <input type="text" id="agentFileTitle" class="form-control" placeholder="مثال: تقرير الطاقة المتجددة">
+                        </div>
+
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold mb-1" for="agentFilePrompt">صف الملف المطلوب إنشاؤه</label>
+                            <textarea id="agentFilePrompt" class="form-control" rows="4"
+                                      placeholder="مثال: أنشئ تقريراً احترافياً عن الطاقة المتجددة في 5 نقاط مع مقارنة تكاليف في جدول، أو جدول مبيعات شهري"></textarea>
+                        </div>
+
+                        <div class="row g-2 align-items-end mb-3">
+                            <div class="col-6 col-sm-5">
+                                <label class="form-label small fw-bold mb-1" for="agentFileFormat">صيغة الملف</label>
+                                <select id="agentFileFormat" class="form-select fw-bold">
+                                    <option value="docx">Word (.docx)</option>
+                                    <option value="xlsx">Excel (.xlsx)</option>
+                                    <option value="pdf">PDF (.pdf)</option>
+                                    <option value="txt">نص عادي (.txt)</option>
+                                    <option value="md">Markdown (.md)</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-sm-7">
+                                <button type="button" id="btnGenerateAgentFile" class="btn btn-success fw-bold rounded-pill w-100 py-2">
+                                    <i class="fas fa-file-circle-plus me-1"></i> إنشاء وتحميل الملف
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="mb-2 d-flex gap-2 flex-wrap">
+                            <button type="button" class="quick-prompt-btn" onclick="setFilePreset('تقرير احترافي عن الذكاء الاصطناعي في التعليم في 5 محاور منظمة مع توصيات عملية.', 'docx')">📄 تقرير Word</button>
+                            <button type="button" class="quick-prompt-btn" onclick="setFilePreset('جدول مقارنة بين 5 منتجات تقنية يتضمن الاسم والسعر والمميزات والتقييم من 10.', 'xlsx')">📊 جدول Excel</button>
+                            <button type="button" class="quick-prompt-btn" onclick="setFilePreset('ملخص تنفيذي قصير لخطة إطلاق متجر إلكتروني خلال 30 يوماً.', 'pdf')">📕 ملخص PDF</button>
+                        </div>
+
+                        <div id="agentFileStatus" class="inline-status-msg"></div>
+
+                        <div id="agentFilePreviewWrap" class="mt-3" style="display: none;">
+                            <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-2">
+                                <span id="agentFileMetaText" class="small fw-bold text-success"></span>
+                                <a id="agentFileDownloadBtn" href="#" class="btn btn-sm btn-success rounded-pill fw-bold" target="_blank">
+                                    <i class="fas fa-download me-1"></i> تحميل الملف الآن
+                                </a>
+                            </div>
+                            <pre id="agentFilePreview" class="agent-preview-box mb-0"></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-5">
+                    <div class="glass-card p-3 p-md-4 h-100">
+                        <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                            <h5 class="fw-bold mb-0 fs-6"><i class="fas fa-box-archive text-primary me-1"></i> سجل الملفات المُنشأة</h5>
+                            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" onclick="loadAgentOutputs()">
+                                <i class="fas fa-rotate"></i>
+                            </button>
+                        </div>
+                        <div id="agentOutputsListFiles" class="agent-outputs-list">
+                            <div class="text-center py-4 text-muted small">جاري تحميل الملفات...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: المحادثة الصوتية المباشرة -->
+        <section id="panel-voice" class="analyzer-panel">
+            <div class="glass-card p-3 p-md-4">
+                <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom flex-wrap gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge bg-primary bg-opacity-10 text-primary p-2 rounded-3">
+                            <i class="fas fa-microphone-lines fa-lg"></i>
+                        </span>
+                        <div>
+                            <h5 class="fw-bold mb-0 fs-6">المحادثة الصوتية المباشرة</h5>
+                            <small class="text-muted" style="font-size: 0.74rem;">Gemini Live WebSocket المباشر + Gemini سريع + Groq فائق السرعة (Whisper + GPT-OSS 120B)</small>
+                        </div>
+                    </div>
+                    <span id="agentVoiceBadge" class="badge bg-secondary rounded-pill px-3 py-1">غير متصل</span>
+                </div>
+
+                <div class="row g-3 align-items-center mb-3">
+                    <div class="col-12 col-md-5">
+                        <label class="form-label small fw-bold mb-1" for="agentVoiceMode">وضع المحادثة الصوتية</label>
+                        <select id="agentVoiceMode" class="form-select fw-bold">
+                            <option value="turn">⚡ صوتي سريع ذكي — Gemini (مع تبديل تلقائي إلى Groq + RAG)</option>
+                            <option value="groq_turn">🚀 Groq فائق السرعة (Whisper v3 + GPT-OSS 120B + RAG)</option>
+                            <option value="live_ws">🎙️ Gemini Live المباشر (WebSocket PCM16)</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="form-check form-switch mt-md-4">
+                            <input class="form-check-input" type="checkbox" id="agentVoiceUseRag" checked>
+                            <label class="form-check-label small fw-bold" for="agentVoiceUseRag">ربط الإجابة بمستندات RAG</label>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <div class="form-check form-switch mt-md-4">
+                            <input class="form-check-input" type="checkbox" id="agentVoiceSpeakReply" checked>
+                            <label class="form-check-label small fw-bold" for="agentVoiceSpeakReply">نطق الإجابة صوتياً</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="voice-studio-box text-center py-4 px-3 mb-3">
+                    <button type="button" id="btnToggleAgentVoice" class="voice-mic-circle mb-3" aria-label="تشغيل أو إيقاف المحادثة الصوتية">
+                        <i class="fas fa-microphone fa-2x"></i>
+                    </button>
+                    <div id="agentVoiceStatusText" class="fw-bold text-dark mb-1">اضغط على الميكروفون لبدء التحدث</div>
+                    <small class="text-muted">في الوضع السريع: اضغط للتسجيل ثم اضغط مرة ثانية لإرسال سؤالك وسماع الإجابة مباشرة.</small>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small fw-bold text-muted">سجل المحادثة الصوتية</span>
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" id="btnClearVoiceLog">مسح السجل</button>
+                </div>
+                <div id="agentVoiceLog" class="voice-log-box">
+                    <div class="text-center text-muted small py-3">لم تبدأ محادثة صوتية بعد.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 6: حالة المفاتيح وإحصائيات RAG والقدرات -->
         <section id="panel-status" class="analyzer-panel">
             <div class="row g-3">
                 <div class="col-12 col-lg-6">
@@ -265,8 +488,8 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-12 col-lg-6">
-                    <div class="glass-card p-3 p-md-4 h-100">
+                <div class="col-12 col-lg-6 d-flex flex-column gap-3">
+                    <div class="glass-card p-3 p-md-4">
                         <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
                             <h5 class="fw-bold mb-0 fs-6"><i class="fas fa-chart-pie text-primary me-1"></i> إحصائيات وإعدادات محرك RAG</h5>
                             <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="loadStatus()">
@@ -275,6 +498,12 @@
                         </div>
                         <div id="ragStatsDetail">
                             <div class="text-center py-3 text-muted small">جاري تحميل الإحصائيات...</div>
+                        </div>
+                    </div>
+                    <div class="glass-card p-3 p-md-4">
+                        <h5 class="fw-bold mb-3 pb-2 border-bottom fs-6"><i class="fas fa-plug-circle-check text-success me-1"></i> جاهزية خدمات الوكيل الذكي</h5>
+                        <div id="agentCapabilitiesDetail">
+                            <div class="text-center py-2 text-muted small">جاري الفحص...</div>
                         </div>
                     </div>
                 </div>
@@ -330,6 +559,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="/static/js/ai_doc_analyzer.js?v=rag_v2"></script>
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <script src="/static/js/ai_doc_analyzer.js?v=agent_v4"></script>
 </body>
 </html>

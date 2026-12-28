@@ -1567,9 +1567,9 @@ def _get_rag_stats_payload() -> Dict[str, Any]:
     }
 
 
-def register_ai_doc_analyzer_routes(app):
-    """تسجيل كافة مسارات API وواجهة المستكشف والمحلل الذكي المطور بـ RAG"""
-    from flask import request, jsonify, render_template, make_response
+def register_ai_doc_analyzer_routes(app, socketio=None):
+    """تسجيل كافة مسارات API وواجهة المستكشف والمحلل الذكي المطور بـ RAG والوكيل الذكي"""
+    from flask import request, jsonify, render_template, make_response, send_file
 
     @app.route("/ai_doc_analyzer", methods=["GET"])
     @app.route("/ai_doc_analyzer/", methods=["GET"])
@@ -2172,4 +2172,338 @@ def register_ai_doc_analyzer_routes(app):
         res = call_gemini_multimodal(test_prompt, system_instruction="رد باختصار شديد")
         return jsonify(res)
 
-    logger.info("✅ Registered upgraded AI Doc & Image Analyzer (RAG + Vision + Streaming) routes.")
+    # ═════════════════════════════════════════════════════════════════════════
+    # 8. مسارات الوكيل الذكي (روابط وفيديو + إنشاء ملفات + إشعارات SSE + صوت مباشر)
+    # ═════════════════════════════════════════════════════════════════════════
+    import importlib.util
+    import shutil
+    from ai_doc_agent import OUTPUT_DIR as _AGENT_OUTPUT_DIR
+    from ai_doc_agent import task_events as _task_events
+    from ai_doc_agent.url_processor import process_url as _agent_process_url
+    from ai_doc_agent.file_generator import (
+        generate_file as _agent_generate_file,
+        list_output_files as _agent_list_outputs,
+        resolve_safe_output_path as _agent_resolve_output,
+    )
+    from ai_doc_agent.live_voice import (
+        has_websockets as _agent_has_ws,
+        process_voice_turn as _agent_process_voice_turn,
+        register_voice_socketio_handlers as _agent_reg_voice_sio,
+    )
+
+    def _ingest_text_into_rag(title: str, text: str, source_kind: str = "url") -> Dict[str, Any]:
+        wc = count_words(text)
+        if wc == 0:
+            raise RuntimeError("النص المستخرج فارغ ولا يمكن إضافته إلى RAG.")
+        clipped_words = wc > MAX_WORDS_PER_FILE
+        if clipped_words:
+            words_list = [w for w in _WS_RE.split(text.strip()) if w][:MAX_WORDS_PER_FILE]
+            text = " ".join(words_list)
+            wc = len(words_list)
+        chunks = chunk_text(text)
+        embs = embed_texts([c["text"] for c in chunks])
+        raw_size = len(text.encode("utf-8"))
+        doc_id = _make_doc_id()
+        doc_data = {
+            "id": doc_id,
+            "name": (title or "محتوى مستخرج").strip()[:120],
+            "size": raw_size,
+            "size_human": _format_size_human(raw_size),
+            "mime_type": "text/plain",
+            "extension": "txt",
+            "source_kind": source_kind,
+            "is_image": False,
+            "image_path": "",
+            "char_count": len(text),
+            "word_count": wc,
+            "page_count": 1,
+            "preview_summary": f"مستخرج من {source_kind} ({wc:,} كلمة — {len(chunks)} مقطع)",
+            "created_at": _now_iso(),
+        }
+        _persist_document_and_chunks(doc_data, chunks, embs)
+        return {"docId": doc_id, "wordCount": wc, "chunkCount": len(chunks), "clipped": clipped_words}
+
+    @app.route("/api/ai_docs/agent/capabilities", methods=["GET"])
+    def api_ai_docs_agent_capabilities():
+        from ai_doc_agent.groq_service import get_groq_status as _get_groq_status
+        g_status = _get_groq_status()
+        return jsonify({
+            "success": True,
+            "capabilities": {
+                "captionless": bool(shutil.which("captionless")),
+                "groq": g_status["configured"],
+                "groqKeysCount": g_status["keysCount"],
+                "groqHints": g_status["hints"],
+                "groqChatModel": g_status["chatModel"],
+                "groqFastModel": g_status["fastModel"],
+                "groqWhisperModel": g_status["whisperModel"],
+                "trafilatura": importlib.util.find_spec("trafilatura") is not None,
+                "playwright": importlib.util.find_spec("playwright") is not None,
+                "reportlab": importlib.util.find_spec("reportlab") is not None,
+                "arabicReshaper": importlib.util.find_spec("arabic_reshaper") is not None,
+                "websockets": _agent_has_ws(),
+                "ffmpeg": bool(shutil.which("ffmpeg")),
+                "node": bool(shutil.which("node")),
+                "liveSocketIO": socketio is not None,
+            },
+            "outputsCount": len(_agent_list_outputs()),
+        })
+
+    @app.route("/api/ai_docs/agent/process-url", methods=["POST"])
+    def api_ai_docs_agent_process_url():
+        body = request.get_json(silent=True) or {}
+        url = str(body.get("url") or "").strip()
+        save_to_rag = bool(body.get("saveToRag", True))
+        custom_title = str(body.get("title") or "").strip()
+        if not url:
+            return jsonify({"success": False, "error": "يرجى إدخال رابط صحيح أولاً."}), 400
+
+        task_id = f"task_{int(time.time()*1000)}_{''.join(random.choices(string.ascii_lowercase + string.digits, k=6))}"
+
+        def _worker():
+            _task_events.publish(task_id, {"status": "processing", "message": "جاري فحص الرابط وتحديد نوع المحتوى..."})
+            try:
+                res = _agent_process_url(url, key_rotator=key_rotator)
+                extracted_text = res.get("text") or ""
+                kind = res.get("type") or "article"
+                method = res.get("method") or ""
+
+                out_name = f"extracted_{kind}_{int(time.time())}_{''.join(random.choices(string.ascii_lowercase + string.digits, k=4))}.txt"
+                out_path = os.path.join(_AGENT_OUTPUT_DIR, out_name)
+                with open(out_path, "w", encoding="utf-8") as f_out:
+                    f_out.write(extracted_text)
+
+                rag_info = None
+                rag_error = None
+                if save_to_rag and extracted_text.strip():
+                    _task_events.publish(task_id, {"status": "processing", "message": "تم الاستخراج — جاري تقطيع النص وحفظه في ذاكرة RAG..."})
+                    try:
+                        rag_title = custom_title or (
+                            f"فيديو: {url[:60]}" if kind == "video" else f"مقال: {url[:60]}"
+                        )
+                        rag_info = _ingest_text_into_rag(rag_title, extracted_text, source_kind="url")
+                    except Exception as re_err:
+                        rag_error = str(re_err)
+
+                _task_events.publish(task_id, {
+                    "status": "done",
+                    "type": kind,
+                    "method": method,
+                    "url": url,
+                    "filename": out_name,
+                    "file": f"/api/ai_docs/agent/outputs/{out_name}",
+                    "wordCount": count_words(extracted_text),
+                    "preview": extracted_text[:900],
+                    "ragSaved": rag_info is not None,
+                    "ragInfo": rag_info,
+                    "ragError": rag_error,
+                })
+            except Exception as err:
+                _task_events.publish(task_id, {"status": "error", "message": str(err)})
+
+        threading.Thread(target=_worker, daemon=True).start()
+        return jsonify({"success": True, "task_id": task_id})
+
+    @app.route("/api/ai_docs/agent/events/<task_id>", methods=["GET"])
+    def api_ai_docs_agent_events(task_id: str):
+        return _sse_response(_task_events.subscribe(task_id))
+
+    @app.route("/api/ai_docs/agent/generate-file", methods=["POST"])
+    def api_ai_docs_agent_generate_file():
+        try:
+            body = request.get_json(silent=True) or {}
+            prompt = str(body.get("prompt") or "").strip()
+            fmt = str(body.get("fmt") or "docx").strip().lower().lstrip(".")
+            title = str(body.get("title") or "").strip() or (prompt[:40] if prompt else "ملف")
+            raw_content = str(body.get("rawContent") or "").strip()
+
+            if fmt not in ("docx", "xlsx", "pdf", "txt", "md"):
+                return jsonify({"success": False, "error": f"صيغة غير مدعومة: {fmt}"}), 400
+            if not prompt and not raw_content:
+                return jsonify({"success": False, "error": "يرجى كتابة وصف الملف أو لصق المحتوى."}), 400
+
+            used_meta = {}
+            if raw_content:
+                content = raw_content
+            else:
+                if fmt == "xlsx":
+                    sys_prompt = (
+                        "أنت خبير إنشاء جداول Excel. أعد جدولاً منظماً بصيغة CSV (صفوف مفصولة بفواصل، "
+                        "والصف الأول هو أسماء الأعمدة). لا تضف أي شرح أو مقدمة أو علامات ``` قبل أو بعد الجدول."
+                    )
+                else:
+                    sys_prompt = (
+                        f"أنت مساعد خبير في إنشاء الملفات بصيغة {fmt.upper()}. "
+                        "أعد المحتوى المطلوب فقط بشكل احترافي منظم بعناوين ونقاط واضحة ومناسب للغة المستخدم "
+                        "(استخدم Markdown منظماً للعناوين والقوائم والجداول). لا تضف مقدمات خارجية."
+                    )
+
+                provider = str(body.get("provider") or "auto").strip().lower()
+                content = ""
+                gemini_err = ""
+                groq_err = ""
+
+                # المحاولة الأولى: Gemini (إلا إذا اختار المستخدم Groq صراحةً)
+                if provider != "groq":
+                    ai_resp = call_gemini_multimodal(
+                        contents=[{"role": "user", "parts": [{"text": prompt}]}],
+                        system_instruction=sys_prompt,
+                        temperature=0.25,
+                    )
+                    if ai_resp.get("success") and (ai_resp.get("text") or "").strip():
+                        content = (ai_resp.get("text") or "").strip()
+                        used_meta = {
+                            "provider": "gemini",
+                            "key_name": ai_resp.get("key_name", ""),
+                            "key_hint": ai_resp.get("key_hint", ""),
+                            "model": ai_resp.get("model", ""),
+                            "elapsed_seconds": ai_resp.get("elapsed_seconds", 0),
+                        }
+                    else:
+                        gemini_err = ai_resp.get("error", "تعذر التوليد عبر Gemini")
+
+                # الخطة البديلة التلقائية: Groq (openai/gpt-oss-120b مع تدوير المفاتيح)
+                if not content and provider != "gemini":
+                    from ai_doc_agent.groq_service import groq_chat_completion, is_groq_configured
+                    if is_groq_configured():
+                        g_resp = groq_chat_completion(
+                            messages=[
+                                {"role": "system", "content": sys_prompt},
+                                {"role": "user", "content": prompt},
+                            ],
+                            temperature=0.3,
+                            max_tokens=4096,
+                        )
+                        if g_resp.get("success") and (g_resp.get("text") or "").strip():
+                            content = (g_resp.get("text") or "").strip()
+                            used_meta = {
+                                "provider": "groq",
+                                "fallbackUsed": bool(gemini_err),
+                                "key_name": g_resp.get("key_name", ""),
+                                "key_hint": g_resp.get("key_hint", ""),
+                                "model": g_resp.get("model", ""),
+                                "elapsed_seconds": g_resp.get("elapsed_seconds", 0),
+                            }
+                        else:
+                            groq_err = g_resp.get("error", "تعذر التوليد عبر Groq")
+
+                if not content:
+                    detail = " | ".join(x for x in (gemini_err, groq_err) if x) or "لا يوجد مزوّد ذكاء متاح"
+                    return jsonify({"success": False, "error": f"فشل توليد المحتوى: {detail}"}), 502
+
+            out_path = _agent_generate_file(content, fmt, title=title)
+            return jsonify({
+                "success": True,
+                "filename": out_path.name,
+                "file": f"/api/ai_docs/agent/outputs/{out_path.name}",
+                "format": fmt,
+                "preview": content[:800],
+                "size": out_path.stat().st_size,
+                "meta": used_meta,
+            })
+        except Exception as err:
+            logger.error(f"Error in generate-file: {err}", exc_info=True)
+            return jsonify({"success": False, "error": str(err)}), 500
+
+    @app.route("/api/ai_docs/agent/outputs", methods=["GET"])
+    def api_ai_docs_agent_outputs_list():
+        return jsonify({"success": True, "files": _agent_list_outputs()})
+
+    @app.route("/api/ai_docs/agent/outputs/<path:filename>", methods=["GET"])
+    def api_ai_docs_agent_outputs_download(filename: str):
+        try:
+            target = _agent_resolve_output(filename)
+            return send_file(str(target), as_attachment=True, download_name=target.name)
+        except ValueError:
+            return jsonify({"success": False, "error": "اسم ملف غير صالح"}), 400
+        except FileNotFoundError:
+            return jsonify({"success": False, "error": "الملف غير موجود"}), 404
+
+    @app.route("/api/ai_docs/agent/outputs/<path:filename>", methods=["DELETE"])
+    def api_ai_docs_agent_outputs_delete(filename: str):
+        try:
+            target = _agent_resolve_output(filename)
+            target.unlink()
+            return jsonify({"success": True})
+        except ValueError:
+            return jsonify({"success": False, "error": "اسم ملف غير صالح"}), 400
+        except FileNotFoundError:
+            return jsonify({"success": False, "error": "الملف غير موجود"}), 404
+
+    @app.route("/api/ai_docs/agent/voice/turn", methods=["POST"])
+    def api_ai_docs_agent_voice_turn():
+        try:
+            audio_bytes = b""
+            mime_type = "audio/webm"
+            use_rag = True
+            history = []
+
+            voice_provider = "auto"
+            if request.content_type and "multipart/form-data" in request.content_type:
+                f = request.files.get("audio") or request.files.get("file")
+                if not f:
+                    return jsonify({"success": False, "error": "لم يتم استلام تسجيل صوتي."}), 400
+                audio_bytes = f.read(15 * 1024 * 1024)
+                mime_type = f.content_type or "audio/webm"
+                use_rag = str(request.form.get("useRag", "1")).lower() in ("1", "true", "yes")
+                voice_provider = str(request.form.get("provider") or "auto").strip().lower()
+                raw_hist = request.form.get("history") or "[]"
+                try:
+                    history = json.loads(raw_hist)
+                except Exception:
+                    history = []
+            else:
+                body = request.get_json(silent=True) or {}
+                b64_data = str(body.get("data") or "")
+                if not b64_data:
+                    return jsonify({"success": False, "error": "بيانات الصوت فارغة."}), 400
+                audio_bytes = base64.b64decode(b64_data)
+                mime_type = str(body.get("mimeType") or "audio/webm")
+                use_rag = bool(body.get("useRag", True))
+                voice_provider = str(body.get("provider") or "auto").strip().lower()
+                history = body.get("history") or []
+
+            rag_ctx = ""
+            if use_rag:
+                try:
+                    with _DB_LOCK:
+                        conn = _get_db()
+                        try:
+                            rows = conn.execute(
+                                """
+                                SELECT d.name, c.text FROM chunks c
+                                JOIN documents d ON d.id = c.document_id
+                                WHERE d.is_image = 0
+                                ORDER BY d.created_at DESC, c.chunk_index ASC
+                                LIMIT 25
+                                """
+                            ).fetchall()
+                            if rows:
+                                rag_ctx = "\n".join(f"[{r['name']}] {r['text']}" for r in rows)[:18000]
+                        finally:
+                            conn.close()
+                except Exception:
+                    rag_ctx = ""
+
+            res = _agent_process_voice_turn(
+                audio_bytes=audio_bytes,
+                mime_type=mime_type,
+                key_rotator=key_rotator,
+                rag_context=rag_ctx,
+                history=history if isinstance(history, list) else [],
+                provider=voice_provider,
+            )
+            return jsonify(res), (200 if res.get("success") else 502)
+        except Exception as err:
+            logger.error(f"Error in voice/turn: {err}", exc_info=True)
+            return jsonify({"success": False, "error": str(err)}), 500
+
+    # تسجيل جسر Gemini Live WebSocket عبر Socket.IO إن كان متاحاً
+    if socketio is not None:
+        try:
+            _agent_reg_voice_sio(socketio, key_rotator)
+            logger.info("✅ Registered Gemini Live Voice Socket.IO bridge handlers.")
+        except Exception as vs_err:
+            logger.warning(f"Could not register voice Socket.IO handlers: {vs_err}")
+
+    logger.info("✅ Registered upgraded AI Doc & Image Analyzer (RAG + Vision + Streaming + Agent Suite) routes.")

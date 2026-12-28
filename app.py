@@ -8002,6 +8002,13 @@ def handle_switch_user(data):
 
 @socketio.on('disconnect')
 def handle_disconnect(data=None):
+    try:
+        sid = getattr(request, 'sid', None)
+        if sid:
+            from ai_doc_agent.live_voice import cleanup_voice_session
+            cleanup_voice_session(sid)
+    except Exception:
+        pass
     if 'user_id' in session:
         user_id = session['user_id']
         leave_room(user_id)
@@ -22218,7 +22225,7 @@ register_admin_routes(
 # ── تسجيل مسارات المستكشف والمحلل الذكي للملفات والمستندات (AI Doc Analyzer) ──
 try:
     from ai_doc_analyzer import register_ai_doc_analyzer_routes
-    register_ai_doc_analyzer_routes(app)
+    register_ai_doc_analyzer_routes(app, socketio=socketio)
     logger.info("✅ تم تسجيل مسارات المحلل الذكي للمستندات والصور (AI Doc Analyzer) بنجاح")
 except Exception as _e_ai_doc:
     logger.error(f"❌ خطأ في تسجيل مسارات المحلل الذكي للمستندات: {_e_ai_doc}")

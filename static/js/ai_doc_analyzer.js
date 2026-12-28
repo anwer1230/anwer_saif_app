@@ -20,6 +20,10 @@ function switchTab(tabName) {
     });
     if (tabName === 'status') {
         loadStatus();
+        loadAgentCapabilities();
+    }
+    if (tabName === 'links' || tabName === 'files') {
+        loadAgentOutputs();
     }
     if (tabName === 'chat') {
         scrollChatToBottom();
@@ -1156,9 +1160,554 @@ async function testKeysConnectivity() {
     }
 }
 
+// ════════════════════════════════════════════════════════════════════════════
+// 6. خدمات الوكيل الذكي: روابط/فيديو (SSE) + إنشاء ملفات + صوت مباشر + قدرات
+// ════════════════════════════════════════════════════════════════════════════
+const AGENT_API = `${AI_DOCS_API}/agent`;
+let activeUrlEventSource = null;
+
+// ── 6.1 معالجة الروابط (فيديو / مقالات) مع SSE ──
+const btnProcessAgentUrl = document.getElementById('btnProcessAgentUrl');
+if (btnProcessAgentUrl) {
+    btnProcessAgentUrl.addEventListener('click', async () => {
+        const urlInput = document.getElementById('agentUrlInput');
+        const titleInput = document.getElementById('agentUrlTitleInput');
+        const saveRagCb = document.getElementById('agentUrlSaveRag');
+        const resultWrap = document.getElementById('agentUrlResultWrap');
+        const previewEl = document.getElementById('agentUrlPreview');
+        const metaBadges = document.getElementById('agentUrlMetaBadges');
+        const dlLink = document.getElementById('agentUrlDownloadLink');
+
+        const url = (urlInput.value || '').trim();
+        if (!url) {
+            showToast('⚠️ يرجى إدخال رابط فيديو أو مقال أولاً.', 'info', 3000);
+            return;
+        }
+
+        if (activeUrlEventSource) {
+            activeUrlEventSource.close();
+            activeUrlEventSource = null;
+        }
+
+        btnProcessAgentUrl.disabled = true;
+        resultWrap.style.display = 'none';
+        setInlineStatus('agentUrlStatus', '⏳ جاري إرسال الرابط وبدء المتابعة المباشرة...', 'info');
+
+        try {
+            const res = await fetch(`${AGENT_API}/process-url`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    url,
+                    title: (titleInput.value || '').trim(),
+                    saveToRag: Boolean(saveRagCb && saveRagCb.checked)
+                })
+            });
+            const initData = await res.json();
+            if (!res.ok || !initData.task_id) {
+                throw new Error(initData.error || 'تعذر بدء مهمة معالجة الرابط');
+            }
+
+            const es = new EventSource(`${AGENT_API}/events/${encodeURIComponent(initData.task_id)}`);
+            activeUrlEventSource = es;
+
+            es.onmessage = async (ev) => {
+                let data = null;
+                try {
+                    data = JSON.parse(ev.data);
+                } catch (_) {
+                    return;
+                }
+                if (!data) return;
+
+                if (data.status === 'processing' || data.status === 'connected') {
+                    setInlineStatus('agentUrlStatus', `⏳ ${escapeHtml(data.message || 'جاري المعالجة...')}`, 'info');
+                } else if (data.status === 'done') {
+                    es.close();
+                    activeUrlEventSource = null;
+                    btnProcessAgentUrl.disabled = false;
+
+                    const kindLabel = data.type === 'video' ? '🎬 فيديو' : '📰 مقال ويب';
+                    const methodLabel = data.method ? ` • ${escapeHtml(data.method)}` : '';
+                    const ragMsg = data.ragSaved
+                        ? `<br>✅ تم حفظه في ذاكرة RAG (${data.ragInfo.wordCount.toLocaleString()} كلمة → ${data.ragInfo.chunkCount} مقطع) وجاهز لأي سؤال!`
+                        : (data.ragError ? `<br>⚠️ تعذر الحفظ في RAG: ${escapeHtml(data.ragError)}` : '');
+
+                    setInlineStatus(
+                        'agentUrlStatus',
+                        `🎉 <b>تم استخراج النص بنجاح!</b> (${kindLabel}${methodLabel} • ${(data.wordCount || 0).toLocaleString()} كلمة)${ragMsg}`,
+                        'success'
+                    );
+                    showToast(`✅ تم استخراج النص بنجاح (${kindLabel})`, 'success', 5000);
+
+                    metaBadges.textContent = `${kindLabel} • ${(data.wordCount || 0).toLocaleString()} كلمة`;
+                    dlLink.href = data.file || '#';
+                    previewEl.textContent = data.preview || '';
+                    resultWrap.style.display = 'block';
+
+                    await loadAgentOutputs();
+                    if (data.ragSaved) {
+                        await loadSessionData(false);
+                        await loadStatus();
+                    }
+                } else if (data.status === 'error') {
+                    es.close();
+                    activeUrlEventSource = null;
+                    btnProcessAgentUrl.disabled = false;
+                    const msg = `❌ ${escapeHtml(data.message || 'فشل استخراج النص من الرابط')}`;
+                    setInlineStatus('agentUrlStatus', msg, 'error');
+                    showToast(msg, 'error', 6000);
+                }
+            };
+
+            es.onerror = () => {
+                if (activeUrlEventSource === es) {
+                    es.close();
+                    activeUrlEventSource = null;
+                    btnProcessAgentUrl.disabled = false;
+                    setInlineStatus('agentUrlStatus', '⚠️ انقطع الاتصال بخط المتابعة المباشر. تحقق من سجل الملفات المستخرجة.', 'error');
+                }
+            };
+        } catch (err) {
+            btnProcessAgentUrl.disabled = false;
+            const msg = `❌ ${escapeHtml(err.message)}`;
+            setInlineStatus('agentUrlStatus', msg, 'error');
+            showToast(msg, 'error', 5000);
+        }
+    });
+}
+
+// ── 6.2 إنشاء الملفات الذكية (DOCX / XLSX / PDF / TXT / MD) ──
+function setFilePreset(promptText, fmt) {
+    const p = document.getElementById('agentFilePrompt');
+    const s = document.getElementById('agentFileFormat');
+    if (p) p.value = promptText;
+    if (s && fmt) s.value = fmt;
+    if (p) p.focus();
+}
+
+const btnGenerateAgentFile = document.getElementById('btnGenerateAgentFile');
+if (btnGenerateAgentFile) {
+    btnGenerateAgentFile.addEventListener('click', async () => {
+        const titleInput = document.getElementById('agentFileTitle');
+        const promptInput = document.getElementById('agentFilePrompt');
+        const fmtSelect = document.getElementById('agentFileFormat');
+        const wrap = document.getElementById('agentFilePreviewWrap');
+        const previewEl = document.getElementById('agentFilePreview');
+        const metaText = document.getElementById('agentFileMetaText');
+        const dlBtn = document.getElementById('agentFileDownloadBtn');
+
+        const prompt = (promptInput.value || '').trim();
+        const fmt = fmtSelect.value || 'docx';
+        const title = (titleInput.value || '').trim();
+
+        if (!prompt) {
+            showToast('⚠️ اكتب وصف الملف المطلوب إنشاؤه أولاً.', 'info', 3000);
+            return;
+        }
+
+        btnGenerateAgentFile.disabled = true;
+        btnGenerateAgentFile.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> جاري الإنشاء...';
+        wrap.style.display = 'none';
+        setInlineStatus('agentFileStatus', `⏳ جاري توليد المحتوى وبناء ملف ${fmt.toUpperCase()}...`, 'info');
+
+        try {
+            const res = await fetch(`${AGENT_API}/generate-file`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ prompt, fmt, title })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                throw new Error(data.error || 'فشل إنشاء الملف');
+            }
+
+            const keyInfo = data.meta && data.meta.key_name
+                ? ` • ${escapeHtml(data.meta.key_name)} (${data.meta.elapsed_seconds || 0}ث)`
+                : '';
+            setInlineStatus(
+                'agentFileStatus',
+                `✅ تم إنشاء الملف <b>${escapeHtml(data.filename)}</b> (${formatSize(data.size)})${keyInfo}`,
+                'success'
+            );
+            showToast(`✅ تم إنشاء ملف ${data.format.toUpperCase()} بنجاح!`, 'success', 4500);
+
+            metaText.textContent = `${data.filename} • ${formatSize(data.size)}`;
+            dlBtn.href = data.file;
+            previewEl.textContent = data.preview || '';
+            wrap.style.display = 'block';
+
+            await loadAgentOutputs();
+        } catch (err) {
+            const msg = `❌ ${escapeHtml(err.message)}`;
+            setInlineStatus('agentFileStatus', msg, 'error');
+            showToast(msg, 'error', 5500);
+        } finally {
+            btnGenerateAgentFile.disabled = false;
+            btnGenerateAgentFile.innerHTML = '<i class="fas fa-file-circle-plus me-1"></i> إنشاء وتحميل الملف';
+        }
+    });
+}
+
+// ── 6.3 سجل الملفات المستخرجة والمُنشأة ──
+async function loadAgentOutputs() {
+    const targets = [
+        document.getElementById('agentOutputsListLinks'),
+        document.getElementById('agentOutputsListFiles')
+    ].filter(Boolean);
+    if (!targets.length) return;
+
+    try {
+        const res = await fetch(`${AGENT_API}/outputs`);
+        const data = await res.json();
+        const files = (data && data.files) || [];
+
+        const html = files.length === 0
+            ? '<div class="text-center py-4 text-muted small">لا توجد ملفات مستخرجة أو مُنشأة بعد.</div>'
+            : files.map(f => {
+                let icon = 'fa-file-lines text-secondary';
+                if (f.ext === 'docx') icon = 'fa-file-word text-primary';
+                else if (f.ext === 'xlsx') icon = 'fa-file-excel text-success';
+                else if (f.ext === 'pdf') icon = 'fa-file-pdf text-danger';
+                else if (f.ext === 'md') icon = 'fa-code text-info';
+                return `
+                    <div class="agent-output-row">
+                        <i class="fas ${icon} fa-lg flex-shrink-0"></i>
+                        <div class="agent-output-info">
+                            <div class="agent-output-name" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</div>
+                            <small class="text-muted">${formatSize(f.size)} • ${escapeHtml(f.modified || '')}</small>
+                        </div>
+                        <a href="${escapeHtml(f.url)}" class="btn btn-sm btn-outline-success py-0 px-2" title="تحميل" target="_blank">
+                            <i class="fas fa-download"></i>
+                        </a>
+                        <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" data-out-del="${escapeHtml(f.name)}" title="حذف">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>`;
+            }).join('');
+
+        targets.forEach(container => {
+            container.innerHTML = html;
+            container.querySelectorAll('[data-out-del]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    if (!btn.dataset.armed) {
+                        btn.dataset.armed = '1';
+                        btn.textContent = '؟';
+                        setTimeout(() => {
+                            if (btn.dataset.armed) {
+                                delete btn.dataset.armed;
+                                btn.innerHTML = '<i class="fas fa-trash"></i>';
+                            }
+                        }, 3000);
+                        return;
+                    }
+                    const name = btn.dataset.outDel;
+                    const delRes = await fetch(`${AGENT_API}/outputs/${encodeURIComponent(name)}`, { method: 'DELETE' });
+                    if (delRes.ok) {
+                        showToast('🗑️ تم حذف الملف.', 'info', 2500);
+                        loadAgentOutputs();
+                    }
+                });
+            });
+        });
+    } catch (_) {
+        targets.forEach(c => {
+            c.innerHTML = '<div class="text-center py-3 text-danger small">تعذر تحميل سجل الملفات.</div>';
+        });
+    }
+}
+
+// ── 6.4 المحادثة الصوتية المباشرة (Gemini Live WS + Turn Fallback) ──
+let voiceRecording = false;
+let voiceMediaRecorder = null;
+let voiceChunks = [];
+let voiceStream = null;
+let voiceAudioCtx = null;
+let voiceProcessor = null;
+let voiceSocket = null;
+let voiceHistory = [];
+
+function setVoiceUI(active, badgeText, badgeClass, statusText) {
+    const btn = document.getElementById('btnToggleAgentVoice');
+    const badge = document.getElementById('agentVoiceBadge');
+    const statusEl = document.getElementById('agentVoiceStatusText');
+    if (btn) btn.classList.toggle('is-recording', Boolean(active));
+    if (badge) {
+        badge.className = `badge ${badgeClass} rounded-pill px-3 py-1`;
+        badge.textContent = badgeText;
+    }
+    if (statusEl) statusEl.textContent = statusText;
+}
+
+function appendVoiceLog(role, text, meta = '') {
+    const logBox = document.getElementById('agentVoiceLog');
+    if (!logBox) return;
+    const emptyHint = logBox.querySelector('.text-center');
+    if (emptyHint) emptyHint.remove();
+    const div = document.createElement('div');
+    div.className = `voice-msg ${role === 'user' ? 'is-user' : 'is-ai'}`;
+    div.innerHTML = `<strong>${role === 'user' ? '🗣️ أنت:' : '🤖 الذكاء:'}</strong> ${escapeHtml(text)}${meta ? `<div class="small opacity-75 mt-1">${escapeHtml(meta)}</div>` : ''}`;
+    logBox.appendChild(div);
+    logBox.scrollTop = logBox.scrollHeight;
+}
+
+function speakArabicText(text) {
+    const cb = document.getElementById('agentVoiceSpeakReply');
+    if (!cb || !cb.checked || !('speechSynthesis' in window) || !text) return;
+    try {
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(text);
+        utt.lang = 'ar-SA';
+        utt.rate = 1.0;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const arVoice = voices.find(v => (v.lang || '').toLowerCase().startsWith('ar'));
+        if (arVoice) utt.voice = arVoice;
+        window.speechSynthesis.speak(utt);
+    } catch (_) {}
+}
+
+function playPcm24kBase64(b64) {
+    try {
+        if (!voiceAudioCtx) {
+            voiceAudioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
+        }
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        const pcm16 = new Int16Array(bytes.buffer);
+        const buffer = voiceAudioCtx.createBuffer(1, pcm16.length, 24000);
+        const channel = buffer.getChannelData(0);
+        for (let i = 0; i < pcm16.length; i++) channel[i] = pcm16[i] / 0x8000;
+        const src = voiceAudioCtx.createBufferSource();
+        src.buffer = buffer;
+        src.connect(voiceAudioCtx.destination);
+        src.start();
+    } catch (_) {}
+}
+
+function stopVoiceAll() {
+    voiceRecording = false;
+    if (voiceMediaRecorder && voiceMediaRecorder.state !== 'inactive') {
+        try { voiceMediaRecorder.stop(); } catch (_) {}
+    }
+    if (voiceProcessor) {
+        try { voiceProcessor.disconnect(); } catch (_) {}
+        voiceProcessor = null;
+    }
+    if (voiceStream) {
+        voiceStream.getTracks().forEach(t => t.stop());
+        voiceStream = null;
+    }
+    if (voiceSocket) {
+        try { voiceSocket.emit('ai_voice_stop'); } catch (_) {}
+    }
+}
+
+async function startTurnVoiceRecording() {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    voiceStream = stream;
+    voiceChunks = [];
+    const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+        ? 'audio/webm;codecs=opus'
+        : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '');
+    voiceMediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+
+    voiceMediaRecorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) voiceChunks.push(ev.data);
+    };
+
+    voiceMediaRecorder.onstop = async () => {
+        const blob = new Blob(voiceChunks, { type: mimeType || 'audio/webm' });
+        if (voiceStream) {
+            voiceStream.getTracks().forEach(t => t.stop());
+            voiceStream = null;
+        }
+        if (blob.size < 400) {
+            setVoiceUI(false, 'جاهز', 'bg-secondary', 'التسجيل قصير جداً — اضغط وحاول مرة أخرى.');
+            return;
+        }
+        setVoiceUI(false, 'جاري التحليل...', 'bg-warning text-dark', '⏳ جاري إرسال الصوت وتحليله بمفاتيح الذكاء...');
+        try {
+            const voiceMode = (document.getElementById('agentVoiceMode')?.value || 'turn');
+            const fd = new FormData();
+            fd.append('audio', blob, 'voice.webm');
+            fd.append('useRag', document.getElementById('agentVoiceUseRag').checked ? '1' : '0');
+            fd.append('provider', voiceMode === 'groq_turn' ? 'groq' : 'auto');
+            fd.append('history', JSON.stringify(voiceHistory.slice(-6)));
+
+            const res = await fetch(`${AGENT_API}/voice/turn`, { method: 'POST', body: fd });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                throw new Error(data.error || 'تعذر تحليل الصوت');
+            }
+            if (data.transcript) {
+                appendVoiceLog('user', data.transcript);
+                voiceHistory.push({ role: 'user', content: data.transcript });
+            }
+            const metaStr = `${data.key_name || ''} • ${data.model || ''} (${data.elapsed_seconds || 0}ث)`;
+            appendVoiceLog('ai', data.reply || '', metaStr);
+            voiceHistory.push({ role: 'assistant', content: data.reply || '' });
+            speakArabicText(data.reply || '');
+            setVoiceUI(false, 'جاهز', 'bg-success', '✅ تم الرد — اضغط للتحدث مجدداً.');
+        } catch (err) {
+            showToast(`❌ ${escapeHtml(err.message)}`, 'error', 5000);
+            setVoiceUI(false, 'خطأ', 'bg-danger', `❌ ${err.message}`);
+        }
+    };
+
+    voiceMediaRecorder.start();
+    voiceRecording = true;
+    setVoiceUI(true, 'يسجّل الآن', 'bg-danger', '🔴 تحدث الآن... ثم اضغط لإيقاف التسجيل وإرسال سؤالك.');
+}
+
+async function startLiveWsVoice() {
+    if (typeof io === 'undefined') {
+        showToast('⚠️ Socket.IO غير متاح — تم التبديل للوضع الصوتي السريع.', 'info', 4000);
+        document.getElementById('agentVoiceMode').value = 'turn';
+        return startTurnVoiceRecording();
+    }
+    if (!voiceSocket) {
+        voiceSocket = io();
+        voiceSocket.on('ai_voice_event', async (msg) => {
+            if (!msg) return;
+            if (msg.type === 'ready') {
+                setVoiceUI(true, 'متصل مباشرة', 'bg-success', `🟢 متصل بـ Gemini Live (${msg.key_name || ''}) — تحدث الآن`);
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    voiceStream = stream;
+                    voiceAudioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+                    const src = voiceAudioCtx.createMediaStreamSource(stream);
+                    voiceProcessor = voiceAudioCtx.createScriptProcessor(4096, 1, 1);
+                    voiceProcessor.onaudioprocess = (e) => {
+                        if (!voiceRecording || !voiceSocket) return;
+                        const input = e.inputBuffer.getChannelData(0);
+                        const pcm16 = new Int16Array(input.length);
+                        for (let i = 0; i < input.length; i++) {
+                            pcm16[i] = Math.max(-1, Math.min(1, input[i])) * 0x7fff;
+                        }
+                        const bytes = new Uint8Array(pcm16.buffer);
+                        let bin = '';
+                        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+                        voiceSocket.emit('ai_voice_audio', { data: btoa(bin) });
+                    };
+                    src.connect(voiceProcessor);
+                    voiceProcessor.connect(voiceAudioCtx.destination);
+                } catch (micErr) {
+                    stopVoiceAll();
+                    setVoiceUI(false, 'خطأ', 'bg-danger', `تعذر فتح الميكروفون: ${micErr.message}`);
+                }
+            } else if (msg.type === 'audio' && msg.data) {
+                playPcm24kBase64(msg.data);
+            } else if (msg.type === 'text' && msg.data) {
+                appendVoiceLog('ai', msg.data, 'Gemini Live WS');
+            } else if (msg.type === 'fallback') {
+                stopVoiceAll();
+                showToast(`ℹ️ ${escapeHtml(msg.message)}`, 'info', 6000);
+                document.getElementById('agentVoiceMode').value = 'turn';
+                setVoiceUI(false, 'تم التبديل للسريع', 'bg-warning text-dark', 'اضغط على الميكروفون للتسجيل في الوضع السريع المتوافق.');
+            } else if (msg.type === 'error') {
+                stopVoiceAll();
+                setVoiceUI(false, 'خطأ', 'bg-danger', `❌ ${msg.message}`);
+            } else if (msg.type === 'closed') {
+                if (voiceRecording) {
+                    stopVoiceAll();
+                    setVoiceUI(false, 'غير متصل', 'bg-secondary', 'تم إغلاق الجلسة الصوتية.');
+                }
+            }
+        });
+    }
+
+    voiceRecording = true;
+    setVoiceUI(true, 'جاري الاتصال...', 'bg-warning text-dark', '⏳ جاري الاتصال بـ Gemini Live عبر مفاتيح الذكاء...');
+    voiceSocket.emit('ai_voice_start', { voice: 'Puck' });
+}
+
+const btnToggleAgentVoice = document.getElementById('btnToggleAgentVoice');
+if (btnToggleAgentVoice) {
+    btnToggleAgentVoice.addEventListener('click', async () => {
+        const mode = document.getElementById('agentVoiceMode').value || 'turn';
+        if (voiceRecording) {
+            if ((mode === 'turn' || mode === 'groq_turn') && voiceMediaRecorder && voiceMediaRecorder.state !== 'inactive') {
+                voiceRecording = false;
+                voiceMediaRecorder.stop();
+            } else {
+                stopVoiceAll();
+                setVoiceUI(false, 'غير متصل', 'bg-secondary', 'تم إيقاف المحادثة الصوتية.');
+            }
+            return;
+        }
+        try {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                throw new Error('المتصفح لا يدعم الوصول إلى الميكروفون.');
+            }
+            if (mode === 'live_ws') {
+                await startLiveWsVoice();
+            } else {
+                await startTurnVoiceRecording();
+            }
+        } catch (err) {
+            stopVoiceAll();
+            showToast(`❌ ${escapeHtml(err.message)}`, 'error', 5000);
+            setVoiceUI(false, 'خطأ', 'bg-danger', `تعذر بدء التسجيل: ${err.message}`);
+        }
+    });
+}
+
+const btnClearVoiceLog = document.getElementById('btnClearVoiceLog');
+if (btnClearVoiceLog) {
+    btnClearVoiceLog.addEventListener('click', () => {
+        voiceHistory = [];
+        const logBox = document.getElementById('agentVoiceLog');
+        if (logBox) {
+            logBox.innerHTML = '<div class="text-center text-muted small py-3">لم تبدأ محادثة صوتية بعد.</div>';
+        }
+    });
+}
+
+// ── 6.5 فحص جاهزية خدمات الوكيل الذكي ──
+async function loadAgentCapabilities() {
+    const el = document.getElementById('agentCapabilitiesDetail');
+    if (!el) return;
+    try {
+        const res = await fetch(`${AGENT_API}/capabilities`);
+        const data = await res.json();
+        if (!data.success) return;
+        const c = data.capabilities || {};
+        const groqHints = Array.isArray(c.groqHints) && c.groqHints.length ? ` (${c.groqHints.join('، ')})` : '';
+        const groqLabel = c.groq ? `Groq AI (${c.groqKeysCount || 1} مفاتيح)` : 'Groq AI';
+        const items = [
+            [groqLabel, c.groq],
+            ['captionless CLI', c.captionless],
+            ['Trafilatura', c.trafilatura],
+            ['BeautifulSoup (بديل)', true],
+            ['Playwright (JS)', c.playwright],
+            ['ReportLab PDF', c.reportlab],
+            ['Pillow PDF (بديل)', true],
+            ['WebSockets (Live)', c.websockets],
+            ['Socket.IO Bridge', c.liveSocketIO],
+            ['FFmpeg', c.ffmpeg],
+            ['Node.js', c.node],
+            ['Arabic Reshaper', c.arabicReshaper],
+        ];
+        const groqMeta = c.groq
+            ? `<div class="small text-muted mt-2">🚀 <strong>مفاتيح Groq جاهزة${escapeHtml(groqHints)}</strong> — الدردشة: <code>${escapeHtml(c.groqChatModel || 'openai/gpt-oss-120b')}</code> • السريع: <code>${escapeHtml(c.groqFastModel || 'openai/gpt-oss-20b')}</code> • الصوت: <code>${escapeHtml(c.groqWhisperModel || 'whisper-large-v3')}</code></div>`
+            : '';
+        el.innerHTML = `<div class="cap-grid">${items.map(([label, ok]) => `
+            <div class="cap-item">
+                <span>${escapeHtml(label)}</span>
+                <span class="badge ${ok ? 'bg-success' : 'bg-secondary'} rounded-pill">${ok ? 'جاهز' : 'اختياري'}</span>
+            </div>`).join('')}</div>
+            ${groqMeta}
+            <div class="small text-muted mt-2">📁 الملفات المستخرجة/المُنشأة المحفوظة: <strong>${data.outputsCount || 0}</strong></div>`;
+    } catch (_) {
+        el.innerHTML = '<div class="text-danger small">تعذر جلب حالة القدرات.</div>';
+    }
+}
+
 // ── التهيئة ──
 window.addEventListener('DOMContentLoaded', () => {
     loadSessionData(true);
     loadStatus();
+    loadAgentCapabilities();
     setInterval(loadStatus, 30000);
 });

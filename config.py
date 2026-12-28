@@ -391,25 +391,51 @@ if _ALL_GEMINI_KEYS and not os.environ.get("GEMINI_API_KEYS", "").strip():
     os.environ["GEMINI_API_KEYS"] = ",".join(_ALL_GEMINI_KEYS)
 
 
-def get_groq_api_key() -> str:
-    key = _env_str("GROQ_API_KEY", "")
-    if key:
-        return key
+def get_all_groq_keys() -> List[str]:
+    """جمع جميع مفاتيح Groq من متغيرات البيئة (.env) وملف ai_engine/.groq_key دون تكرار."""
+    found: List[str] = []
+    seen = set()
+
+    def _add(raw_val: str) -> None:
+        cleaned = (raw_val or "").strip()
+        if cleaned and cleaned not in seen:
+            seen.add(cleaned)
+            found.append(cleaned)
+
+    _add(_env_str("GROQ_API_KEY", ""))
+    for idx in range(1, 6):
+        _add(_env_str(f"GROQ_API_KEY_{idx}", ""))
+    env_csv = _env_str("GROQ_API_KEYS", "")
+    for part in env_csv.replace(";", ",").split(","):
+        _add(part)
+
     groq_file = os.path.join(BASE_DIR, "ai_engine", ".groq_key")
     if os.path.exists(groq_file):
         try:
             with open(groq_file, "r", encoding="utf-8") as f:
-                val = f.read().strip()
-            if val:
-                return val
+                for line in f:
+                    _add(line)
         except Exception:
             pass
-    return ""
+    return found
+
+
+def get_groq_api_key() -> str:
+    keys = get_all_groq_keys()
+    return keys[0] if keys else ""
 
 
 GROQ_API_KEY = get_groq_api_key()
+GROQ_API_KEYS = get_all_groq_keys()
 if GROQ_API_KEY:
     os.environ.setdefault("GROQ_API_KEY", GROQ_API_KEY)
+if GROQ_API_KEYS and not os.environ.get("GROQ_API_KEYS", "").strip():
+    os.environ["GROQ_API_KEYS"] = ",".join(GROQ_API_KEYS)
+
+# نماذج Groq المعتمدة للاستخدام داخل خدمات الوكيل الذكي
+GROQ_CHAT_MODEL = _env_str("GROQ_CHAT_MODEL", "openai/gpt-oss-120b")
+GROQ_FAST_MODEL = _env_str("GROQ_FAST_MODEL", "openai/gpt-oss-20b")
+GROQ_WHISPER_MODEL = _env_str("GROQ_WHISPER_MODEL", "whisper-large-v3")
 
 OLLAMA_URL = _env_str("OLLAMA_URL", "")
 MODEL_TEXT = _env_str("AI_MODEL_TEXT", "allam-2-7b")
@@ -534,6 +560,10 @@ def get_config_summary() -> Dict[str, Any]:
             "gemini_keys_count": len(gemini_records),
             "gemini_primary_hint": gemini_records[0]["hint"] if gemini_records else "",
             "groq_configured": bool(get_groq_api_key()),
+            "groq_keys_count": len(get_all_groq_keys()),
+            "groq_chat_model": GROQ_CHAT_MODEL,
+            "groq_fast_model": GROQ_FAST_MODEL,
+            "groq_whisper_model": GROQ_WHISPER_MODEL,
             "model_text": MODEL_TEXT,
             "model_logic": MODEL_LOGIC,
         },

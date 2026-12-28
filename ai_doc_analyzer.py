@@ -103,10 +103,16 @@ _DB_LOCK = threading.RLock()
 # 2. قاعدة بيانات SQLite الدائمة للمستندات والصور والمتجهات والمحادثة
 # ═════════════════════════════════════════════════════════════════════════════
 
+class NoDocumentsError(RuntimeError):
+    """استثناء مخصص عندما تكون قاعدة بيانات المستندات فارغة فعلياً."""
+
+
 def _get_db() -> sqlite3.Connection:
     conn = sqlite3.connect(DB_PATH, timeout=30.0, check_same_thread=False)
     conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA journal_mode = WAL")
+    conn.execute("PRAGMA busy_timeout = 30000")
+    conn.execute("PRAGMA journal_mode = DELETE")
+    conn.execute("PRAGMA synchronous = NORMAL")
     conn.execute("PRAGMA foreign_keys = ON")
     return conn
 
@@ -1199,19 +1205,21 @@ def build_multimodal_rag_payload(
     with _DB_LOCK:
         conn = _get_db()
         try:
+            docs = []
             if safe_ids:
                 placeholders = ",".join("?" for _ in safe_ids)
                 docs = conn.execute(
                     f"SELECT * FROM documents WHERE id IN ({placeholders}) ORDER BY created_at DESC",
                     tuple(safe_ids),
                 ).fetchall()
-            else:
+            # إن كانت المعرّفات المحددة قديمة أو محذوفة، ابحث في جميع المستندات المتاحة تلقائياً
+            if not docs:
                 docs = conn.execute(
                     "SELECT * FROM documents ORDER BY created_at DESC"
                 ).fetchall()
 
             if not docs:
-                raise RuntimeError("لا توجد مستندات أو صور محفوظة. ارفع ملفاً/صورة أو الصق نصاً أولاً.")
+                raise NoDocumentsError("لا توجد مستندات أو صور محفوظة. ارفع ملفاً/صورة أو الصق نصاً أولاً.")
 
             text_docs = [d for d in docs if not d["is_image"]]
             image_docs = [d for d in docs if d["is_image"]]
@@ -1794,6 +1802,7 @@ def register_ai_doc_analyzer_routes(app, socketio=None):
                 "rejected": rejected,
                 "totalAccepted": len(accepted),
                 "totalRejected": len(rejected),
+                "totalDocuments": len(list_documents_db()),
             })
 
         return _sse_response(_generate())
@@ -1975,6 +1984,7 @@ def register_ai_doc_analyzer_routes(app, socketio=None):
                         "chunkCount": total_chunks,
                         "sizeHuman": doc_data["size_human"],
                     },
+                    "totalDocuments": len(list_documents_db()),
                 })
             except Exception as err:
                 yield _sse_line({"type": "error", "error": str(err)})
@@ -2054,6 +2064,8 @@ def register_ai_doc_analyzer_routes(app, socketio=None):
                     "model": done_meta.get("model", ""),
                     "elapsed_seconds": done_meta.get("elapsed_seconds", 0),
                 })
+            except NoDocumentsError as nd_err:
+                yield _sse_line({"type": "error", "code": "NO_DOCUMENTS", "error": str(nd_err)})
             except Exception as err:
                 yield _sse_line({"type": "error", "error": str(err)})
 
@@ -2102,6 +2114,8 @@ def register_ai_doc_analyzer_routes(app, socketio=None):
                     },
                 )
             return jsonify(resp)
+        except NoDocumentsError as nd_err:
+            return jsonify({"success": False, "code": "NO_DOCUMENTS", "error": str(nd_err)}), 404
         except Exception as e:
             logger.error(f"Error in api_ai_docs_ask: {e}", exc_info=True)
             return jsonify({"success": False, "error": str(e)}), 500

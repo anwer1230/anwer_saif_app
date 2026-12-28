@@ -9,6 +9,158 @@ let allDocuments = [];
 let selectedDocIds = new Set();
 let chatHistory = [];
 let isStreamingChat = false;
+let isRestoringDocs = false;
+
+// ── نسخ احتياطي محلي (IndexedDB) لاستعادة الملفات تلقائياً عند إعادة تشغيل الخادم السحابي ──
+const IDB_NAME = 'ai_doc_analyzer_backup_v1';
+const IDB_STORE = 'docs';
+const MAX_CACHE_FILE_BYTES = 15 * 1024 * 1024; // 15MB للملف الواحد
+
+function openBackupDB() {
+    return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('IndexedDB unavailable'));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+                db.createObjectStore(IDB_STORE, { keyPath: 'name' });
+            }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+    });
+}
+
+async function cacheFileEntry(file, docId = '') {
+    if (!file || !file.name || file.size > MAX_CACHE_FILE_BYTES) return;
+    try {
+        const db = await openBackupDB();
+        await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).put({
+                name: file.name,
+                kind: 'file',
+                docId,
+                mimeType: file.type || 'application/octet-stream',
+                blob: file,
+                savedAt: Date.now(),
+            });
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+    } catch (_) {}
+}
+
+async function cachePasteEntry(name, text, docId = '') {
+    if (!name || !text) return;
+    try {
+        const db = await openBackupDB();
+        await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).put({
+                name,
+                kind: 'paste',
+                docId,
+                text,
+                savedAt: Date.now(),
+            });
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+    } catch (_) {}
+}
+
+async function getCachedEntries() {
+    try {
+        const db = await openBackupDB();
+        const items = await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => reject(req.error);
+        });
+        db.close();
+        return items;
+    } catch (_) {
+        return [];
+    }
+}
+
+async function removeCachedEntryByName(name) {
+    if (!name) return;
+    try {
+        const db = await openBackupDB();
+        await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).delete(name);
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+    } catch (_) {}
+}
+
+async function clearLocalDocCache() {
+    try {
+        const db = await openBackupDB();
+        await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).clear();
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+    } catch (_) {}
+}
+
+async function restoreMissingDocsToServer() {
+    if (isRestoringDocs) return 0;
+    const cached = await getCachedEntries();
+    if (!cached.length) return 0;
+
+    isRestoringDocs = true;
+    let restoredCount = 0;
+    try {
+        const filesToRestore = cached.filter(e => e.kind === 'file' && e.blob);
+        if (filesToRestore.length > 0) {
+            const fd = new FormData();
+            filesToRestore.forEach(e => {
+                const f = new File([e.blob], e.name, { type: e.mimeType || e.blob.type || 'application/octet-stream' });
+                fd.append('files', f);
+            });
+            const res = await fetch(`${AI_DOCS_API}/upload/stream`, { method: 'POST', body: fd });
+            if (res.ok && res.body) {
+                await readSSE(res, ev => {
+                    if (ev.type === 'done' && Array.isArray(ev.documents)) {
+                        restoredCount += ev.documents.length;
+                    }
+                });
+            }
+        }
+        const pastesToRestore = cached.filter(e => e.kind === 'paste' && e.text);
+        for (const p of pastesToRestore) {
+            const res = await fetch(`${AI_DOCS_API}/paste/stream`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: p.name, text: p.text }),
+            });
+            if (res.ok && res.body) {
+                await readSSE(res, ev => {
+                    if (ev.type === 'done' && ev.document) restoredCount += 1;
+                });
+            }
+        }
+        if (restoredCount > 0) {
+            showToast(`🔄 تمت استعادة <b>${restoredCount}</b> ملف تلقائياً بعد إعادة تشغيل الخادم.`, 'info', 4500);
+        }
+    } catch (_) {
+    } finally {
+        isRestoringDocs = false;
+    }
+    return restoredCount;
+}
 
 // ── التبويبات ──
 function switchTab(tabName) {
@@ -26,6 +178,7 @@ function switchTab(tabName) {
         loadAgentOutputs();
     }
     if (tabName === 'chat') {
+        loadSessionData(false);
         scrollChatToBottom();
     }
 }
@@ -119,7 +272,7 @@ async function readSSE(response, onEvent) {
     while (true) {
         const { done, value } = await reader.read();
         if (done) break;
-        buffer += decoder.decode(value, { stream: true });
+        buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, '\n');
         const events = buffer.split('\n\n');
         buffer = events.pop() || '';
         for (const evt of events) {
@@ -376,6 +529,17 @@ async function handleFileUpload(files) {
         }
 
         if (accepted.length > 0) {
+            // حفظ نسخة احتياطية محلية في المتصفح لحماية الملفات عند إعادة تشغيل الخادم
+            const acceptedByName = new Map(accepted.map(d => [d.name, d.id]));
+            for (const f of files) {
+                if (acceptedByName.has(f.name)) {
+                    await cacheFileEntry(f, acceptedByName.get(f.name));
+                }
+            }
+            // تحديث قائمة المستندات من الخادم قبل إتاحة زر الانتقال للمحادثة
+            await loadSessionData(false);
+            await loadStatus();
+
             let html = `🎉 <b>تم رفع وحفظ ${accepted.length} ملف بنجاح!</b><br>`;
             html += `<small>✅ تم التقطيع والتضمين وإيصاله للذكاء الاصطناعي — جاهز للأسئلة</small><br><br>`;
             html += accepted.map(d => {
@@ -410,10 +574,9 @@ async function handleFileUpload(files) {
             html += rejected.map(r => `• ${escapeHtml(r.name)}: ${escapeHtml(r.reason)}`).join('<br>');
             setInlineStatus('uploadInlineStatus', html, 'error');
             progress.fail(html);
+            await loadSessionData(false);
+            await loadStatus();
         }
-
-        await loadSessionData(false);
-        await loadStatus();
 
     } catch (err) {
         pContainer.style.display = 'none';
@@ -502,6 +665,10 @@ document.getElementById('btnSavePaste').addEventListener('click', async () => {
         }
 
         if (docData) {
+            await cachePasteEntry(docData.name, text, docData.id || '');
+            await loadSessionData(false);
+            await loadStatus();
+
             nameInput.value = '';
             pasteTextArea.value = '';
             pasteWordCounter.textContent = `📊 0 / ${MAX_WORDS_PER_FILE.toLocaleString()} كلمة`;
@@ -528,9 +695,6 @@ document.getElementById('btnSavePaste').addEventListener('click', async () => {
                     });
                 }
             });
-
-            await loadSessionData(false);
-            await loadStatus();
         }
     } catch (err) {
         const msg = `❌ ${escapeHtml(err.message)}`;
@@ -542,13 +706,22 @@ document.getElementById('btnSavePaste').addEventListener('click', async () => {
 });
 
 // ── 3. إدارة المستندات والصور المحفوظة في SQLite ──
-async function loadSessionData(restoreChat = true) {
+async function loadSessionData(restoreChat = true, allowAutoRestore = true) {
     try {
         const res = await fetch(`${AI_DOCS_API}/session`);
         const data = await res.json();
         if (!data.success) return;
 
-        allDocuments = data.documents || [];
+        let serverDocs = data.documents || [];
+        // إن أُعيد تشغيل الخادم ومسحت قاعدة البيانات المؤقتة بينما لدينا نسخة محلية، استعدها تلقائياً
+        if (allowAutoRestore && serverDocs.length === 0 && !isRestoringDocs) {
+            const restored = await restoreMissingDocsToServer();
+            if (restored > 0) {
+                return loadSessionData(restoreChat, false);
+            }
+        }
+
+        allDocuments = serverDocs;
         // تنظيف التحديد من أي مستند محذوف
         const validIds = new Set(allDocuments.map(d => d.id));
         selectedDocIds = new Set([...selectedDocIds].filter(id => validIds.has(id)));
@@ -651,12 +824,16 @@ function renderDocumentsList() {
                 return;
             }
             const id = btn.dataset.deleteId;
+            const deletedDoc = allDocuments.find(d => d.id === id);
             try {
                 const res = await fetch(`${AI_DOCS_API}/documents/${encodeURIComponent(id)}`, { method: 'DELETE' });
                 if (res.ok) {
+                    if (deletedDoc && deletedDoc.name) {
+                        await removeCachedEntryByName(deletedDoc.name);
+                    }
                     selectedDocIds.delete(id);
                     showToast('🗑️ تم حذف المستند بنجاح', 'info', 2500);
-                    await loadSessionData(false);
+                    await loadSessionData(false, false);
                     await loadStatus();
                 } else {
                     showToast('❌ تعذر حذف المستند', 'error', 3500);
@@ -718,6 +895,7 @@ document.getElementById('btnClearFiles').addEventListener('click', async functio
 
     try {
         await fetch(`${AI_DOCS_API}/clear`, { method: 'POST' });
+        await clearLocalDocCache();
         allDocuments = [];
         selectedDocIds.clear();
         chatHistory = [];
@@ -803,6 +981,12 @@ document.getElementById('askForm').addEventListener('submit', async e => {
 
     const mode = (document.querySelector('input[name="chatMode"]:checked') || {}).value || 'grounded';
     if (mode === 'grounded' && allDocuments.length === 0) {
+        const restored = await restoreMissingDocsToServer();
+        if (restored > 0) {
+            await loadSessionData(false, false);
+        }
+    }
+    if (mode === 'grounded' && allDocuments.length === 0) {
         showToast('⚠️ لا توجد مستندات أو صور محفوظة. ارفع ملفاً أو الصق نصاً أولاً، أو انتقل إلى وضع "محادثة عامة".', 'info', 4500);
         return;
     }
@@ -816,11 +1000,11 @@ document.getElementById('askForm').addEventListener('submit', async e => {
     btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm"></span> جاري البث...';
     isStreamingChat = true;
 
-    const { bubbleEl, contentEl, metaEl, sourcesEl } = appendAssistantBubble();
+    const { bubbleEl, contentEl, metaEl, sourcesEl, footerEl } = appendAssistantBubble();
     bubbleEl.classList.add('is-loading');
     contentEl.textContent = '💭 جاري التفكير...';
 
-    try {
+    const runChatRequest = async (allowRetry) => {
         const res = await fetch(`${AI_DOCS_API}/chat/stream`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -835,11 +1019,14 @@ document.getElementById('askForm').addEventListener('submit', async e => {
         if (!res.ok || !res.body) {
             const err = await res.json().catch(() => ({ error: 'فشل الاتصال بالخادم' }));
             bubbleEl.classList.remove('is-loading');
-            contentEl.textContent = `❌ ${err.error || 'خطأ غير معروف'}`;
-            return;
+            if (footerEl) footerEl.classList.add('d-none');
+            contentEl.innerHTML = `<span class="text-danger fw-bold">❌ ${escapeHtml(err.error || 'خطأ غير معروف')}</span>`;
+            return '';
         }
 
         let fullText = '';
+        let noDocsError = false;
+        let lastErrText = '';
         await readSSE(res, data => {
             if (data.type === 'stage' && !fullText) {
                 contentEl.textContent = data.stage === 'retrieving'
@@ -853,13 +1040,16 @@ document.getElementById('askForm').addEventListener('submit', async e => {
                 contentEl.innerHTML = formatMarkdown(fullText);
                 scrollChatToBottom();
             } else if (data.type === 'error') {
-                bubbleEl.classList.remove('is-loading');
-                contentEl.innerHTML = (fullText ? formatMarkdown(fullText) + '<br><br>' : '') +
-                    `<span class="text-danger fw-bold">❌ ${escapeHtml(data.error)}</span>`;
+                if (allowRetry && mode === 'grounded' && data.code === 'NO_DOCUMENTS') {
+                    noDocsError = true;
+                } else {
+                    lastErrText = data.error || 'حدث خطأ أثناء المعالجة';
+                }
             } else if (data.type === 'done') {
                 bubbleEl.classList.remove('is-loading');
                 fullText = data.fullText || fullText;
                 contentEl.innerHTML = formatMarkdown(fullText);
+                if (footerEl) footerEl.classList.remove('d-none');
                 renderMetaBar(metaEl, data);
                 if (Array.isArray(data.sources) && data.sources.length > 0) {
                     renderSources(sourcesEl, data.sources);
@@ -868,6 +1058,27 @@ document.getElementById('askForm').addEventListener('submit', async e => {
             }
         });
 
+        if (noDocsError && allowRetry) {
+            contentEl.textContent = '🔄 جاري استعادة المستند تلقائياً وإعادة الإرسال...';
+            const restored = await restoreMissingDocsToServer();
+            if (restored > 0) {
+                await loadSessionData(false, false);
+                return runChatRequest(false);
+            }
+            lastErrText = 'لا توجد مستندات أو صور محفوظة. ارفع ملفاً/صورة أو الصق نصاً أولاً.';
+        }
+
+        if (lastErrText) {
+            bubbleEl.classList.remove('is-loading');
+            if (!fullText && footerEl) footerEl.classList.add('d-none');
+            contentEl.innerHTML = (fullText ? formatMarkdown(fullText) + '<br><br>' : '') +
+                `<span class="text-danger fw-bold">❌ ${escapeHtml(lastErrText)}</span>`;
+        }
+        return fullText;
+    };
+
+    try {
+        const fullText = await runChatRequest(true);
         if (fullText) {
             chatHistory.push({ role: 'user', content: question });
             chatHistory.push({ role: 'assistant', content: fullText });
@@ -876,7 +1087,8 @@ document.getElementById('askForm').addEventListener('submit', async e => {
         loadStatus();
     } catch (err) {
         bubbleEl.classList.remove('is-loading');
-        contentEl.textContent = `❌ خطأ في الاتصال: ${err.message}`;
+        if (footerEl) footerEl.classList.add('d-none');
+        contentEl.innerHTML = `<span class="text-danger fw-bold">❌ خطأ في الاتصال: ${escapeHtml(err.message)}</span>`;
     } finally {
         isStreamingChat = false;
         btnSubmit.disabled = false;
@@ -935,7 +1147,7 @@ function appendAssistantBubble() {
     chat.appendChild(wrapper);
     scrollChatToBottom();
 
-    return { wrapper, bubbleEl, contentEl, metaEl, sourcesEl };
+    return { wrapper, bubbleEl, contentEl, metaEl, sourcesEl, footerEl };
 }
 
 function renderMetaBar(metaEl, meta) {

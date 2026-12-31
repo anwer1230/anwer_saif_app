@@ -28,19 +28,25 @@ import requests
 logger = logging.getLogger("studio_ai_router")
 
 TEXT_MODELS: List[str] = [
-    "gemini-helium",
     "gemini-3.5-flash-lite",
-    "gemini-4-hydrogen",
     "gemini-3-flash-preview",
     "gemini-flash-lite-latest",
+    "gemini-helium",
+    "gemini-4-hydrogen",
 ]
 
 CODE_MODELS: List[str] = [
+    "gemini-3-flash-preview",
+    "gemini-3.5-flash-lite",
     "gemini-4-hydrogen",
     "gemini-helium",
-    "gemini-3.5-flash-lite",
-    "gemini-3-flash-preview",
     "gemini-flash-lite-latest",
+]
+
+IMAGE_MODELS: List[str] = [
+    "gemini-3.1-flash-lite-image",
+    "gemini-nano-banana-3",
+    "gemini-3-pro-image",
 ]
 
 TTS_MODELS: List[str] = [
@@ -85,16 +91,39 @@ def get_gemini_keys() -> List[str]:
     return keys
 
 
-def get_groq_key() -> str:
-    """جلب مفتاح Groq من config.py أو البيئة."""
+def get_groq_keys() -> List[str]:
+    """جلب جميع مفاتيح Groq المتاحة من config.py أو البيئة دون تكرار."""
+    keys: List[str] = []
     try:
         import config as _cfg
-        key = (_cfg.get_groq_api_key() or "").strip()
-        if key:
-            return key
+        if hasattr(_cfg, "get_all_groq_keys"):
+            for k in _cfg.get_all_groq_keys():
+                kc = str(k or "").strip()
+                if kc and kc not in keys:
+                    keys.append(kc)
+        elif hasattr(_cfg, "get_groq_api_key"):
+            kc = str(_cfg.get_groq_api_key() or "").strip()
+            if kc:
+                keys.append(kc)
     except Exception:
         pass
-    return os.environ.get("GROQ_API_KEY", "").strip()
+    for env_name in ("GROQ_API_KEY", "GROQ_API_KEY_1", "GROQ_API_KEY_2"):
+        val = os.environ.get(env_name, "").strip()
+        if val and val not in keys:
+            keys.append(val)
+    env_csv = os.environ.get("GROQ_API_KEYS", "").strip()
+    if env_csv:
+        for raw in env_csv.replace(";", ",").split(","):
+            kc = raw.strip()
+            if kc and kc not in keys:
+                keys.append(kc)
+    return keys
+
+
+def get_groq_key() -> str:
+    """جلب مفتاح Groq الأساسي من config.py أو البيئة."""
+    keys = get_groq_keys()
+    return keys[0] if keys else ""
 
 
 def _ordered_keys_for_attempt(all_keys: List[str]) -> List[str]:
@@ -137,15 +166,14 @@ def _call_groq_fallback(
     prefer_code: bool = False,
     json_mode: bool = False,
 ) -> Tuple[Optional[str], str]:
-    """الانتقال التلقائي إلى Groq عند استنفاد مفاتيح Gemini."""
-    groq_key = get_groq_key()
-    if not groq_key:
+    """الانتقال التلقائي إلى Groq مع التدوير بين جميع المفاتيح والنماذج الحديثة."""
+    groq_keys = get_groq_keys()
+    if not groq_keys:
         return None, ""
     try:
         from groq import Groq
-        client = Groq(api_key=groq_key)
     except Exception as exc:
-        logger.debug(f"Groq init error: {exc}")
+        logger.debug(f"Groq import error: {exc}")
         return None, ""
 
     msgs: List[Dict[str, str]] = []
@@ -155,46 +183,54 @@ def _call_groq_fallback(
         msgs.append({"role": "system", "content": "أرجع كائن أو مصفوفة JSON صالحة فقط بدون أي شرح أو markdown."})
     msgs.append({"role": "user", "content": prompt})
 
-    groq_models: List[str] = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]
+    groq_models: List[str] = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"]
     try:
         import config as _cfg
+        for attr in ("GROQ_CHAT_MODEL", "GROQ_FAST_MODEL"):
+            m_val = str(getattr(_cfg, attr, "") or "").strip()
+            if m_val and m_val not in groq_models:
+                groq_models.insert(0, m_val)
         cfg_model = (_cfg.MODEL_CODE if prefer_code else _cfg.MODEL_TEXT) or ""
         if cfg_model and cfg_model not in groq_models:
-            groq_models.insert(0, cfg_model)
+            groq_models.append(cfg_model)
     except Exception:
         pass
 
-    for model_name in groq_models:
+    for groq_key in groq_keys:
         try:
-            kwargs: Dict[str, Any] = {
-                "model": model_name,
-                "messages": msgs,
-                "temperature": temperature,
-                "max_tokens": min(max_tokens, 8000),
-            }
-            if json_mode and model_name in ("llama-3.3-70b-versatile", "llama-3.1-8b-instant"):
-                kwargs["response_format"] = {"type": "json_object"}
-            resp = client.chat.completions.create(**kwargs)
-            content = (resp.choices[0].message.content or "").strip()
-            if content:
-                return content, f"Groq:{model_name}"
-        except Exception as exc:
-            logger.debug(f"Groq model {model_name} failed: {exc}")
-            # إن فشل response_format نعيد بدون json_mode لنفس النموذج
-            if json_mode and "response_format" in str(exc).lower():
-                try:
-                    resp = client.chat.completions.create(
-                        model=model_name,
-                        messages=msgs,
-                        temperature=temperature,
-                        max_tokens=min(max_tokens, 8000),
-                    )
-                    content = (resp.choices[0].message.content or "").strip()
-                    if content:
-                        return content, f"Groq:{model_name}"
-                except Exception:
-                    pass
+            client = Groq(api_key=groq_key)
+        except Exception:
             continue
+        for model_name in groq_models:
+            try:
+                kwargs: Dict[str, Any] = {
+                    "model": model_name,
+                    "messages": msgs,
+                    "temperature": temperature,
+                    "max_tokens": max(512, min(max_tokens, 8000)),
+                }
+                if json_mode and model_name in ("openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.3-70b-versatile"):
+                    kwargs["response_format"] = {"type": "json_object"}
+                resp = client.chat.completions.create(**kwargs)
+                content = (resp.choices[0].message.content or "").strip()
+                if content:
+                    return content, f"Groq:{model_name}"
+            except Exception as exc:
+                logger.debug(f"Groq model {model_name} failed: {exc}")
+                if json_mode and "response_format" in str(exc).lower():
+                    try:
+                        resp = client.chat.completions.create(
+                            model=model_name,
+                            messages=msgs,
+                            temperature=temperature,
+                            max_tokens=max(512, min(max_tokens, 8000)),
+                        )
+                        content = (resp.choices[0].message.content or "").strip()
+                        if content:
+                            return content, f"Groq:{model_name}"
+                    except Exception:
+                        pass
+                continue
 
     return None, ""
 
@@ -454,21 +490,302 @@ def call_studio_tts_wav(
     raise RuntimeError(f"تعذر توليد التعليق الصوتي عبر Gemini TTS: {last_err or 'استنفاد جميع المفاتيح'}")
 
 
+_IMAGE_KEY_COOLDOWN_UNTIL: Dict[str, float] = {}
+_IMAGE_UA = "SpeedEnjazStudio/1.0 (https://github.com/anwer1230/anwer_saif_app)"
+
+
+def _try_gemini_image_bytes(
+    prompt: str,
+    *,
+    aspect_ratio: str = "16:9",
+    timeout_per_req: float = 35.0,
+) -> Tuple[Optional[bytes], str, str]:
+    """
+    محاولة توليد صورة حقيقية بالذكاء الاصطناعي عبر مفاتيح Gemini المهيأة.
+    ملاحظة: نماذج توليد الصور تتطلب مفتاح Gemini مدفوع (Billing Enabled).
+    """
+    clean_prompt = (prompt or "").strip()
+    if not clean_prompt:
+        return None, "", "prompt_empty"
+
+    all_keys = get_gemini_keys()
+    if not all_keys:
+        return None, "", "no_gemini_keys"
+
+    now = time.time()
+    with _STATE_LOCK:
+        active_keys = [k for k in all_keys if _IMAGE_KEY_COOLDOWN_UNTIL.get(k, 0.0) <= now]
+    if not active_keys:
+        return None, "", "image_keys_cooling"
+
+    last_err = ""
+    for key in active_keys:
+        for model in _available_models(IMAGE_MODELS):
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+            payload: Dict[str, Any] = {
+                "contents": [{"parts": [{"text": clean_prompt}]}],
+                "generationConfig": {
+                    "responseModalities": ["IMAGE"],
+                },
+            }
+            if aspect_ratio in ("1:1", "2:3", "3:2", "3:4", "4:3", "9:16", "16:9"):
+                payload["generationConfig"]["imageConfig"] = {"aspectRatio": aspect_ratio}
+            try:
+                resp = requests.post(
+                    url,
+                    headers={"Content-Type": "application/json", "X-goog-api-key": key},
+                    json=payload,
+                    timeout=timeout_per_req,
+                )
+                if resp.status_code == 200:
+                    data = resp.json()
+                    cands = data.get("candidates") or []
+                    if cands:
+                        parts = cands[0].get("content", {}).get("parts") or []
+                        for p in parts:
+                            inline = p.get("inlineData") or {}
+                            b64 = inline.get("data") or ""
+                            if b64:
+                                img_bytes = base64.b64decode(b64)
+                                if len(img_bytes) > 512:
+                                    return img_bytes, f"gemini:{model}", ""
+                elif resp.status_code == 404:
+                    _mark_model_unavailable(model)
+                    last_err = f"404:{model}"
+                    continue
+                elif resp.status_code in (403, 429):
+                    # المفتاح غير مفوّض لتوليد الصور أو استُنفدت حصته — نضعه في تهدئة خاصة بالصور
+                    with _STATE_LOCK:
+                        _IMAGE_KEY_COOLDOWN_UNTIL[key] = time.time() + 300.0
+                    last_err = f"{resp.status_code}:billing_or_quota"
+                    break
+                elif resp.status_code == 400 and "imageConfig" in payload["generationConfig"]:
+                    payload["generationConfig"].pop("imageConfig", None)
+                    resp2 = requests.post(
+                        url,
+                        headers={"Content-Type": "application/json", "X-goog-api-key": key},
+                        json=payload,
+                        timeout=timeout_per_req,
+                    )
+                    if resp2.status_code == 200:
+                        data = resp2.json()
+                        parts = (data.get("candidates") or [{}])[0].get("content", {}).get("parts") or []
+                        for p in parts:
+                            b64 = (p.get("inlineData") or {}).get("data") or ""
+                            if b64:
+                                img_bytes = base64.b64decode(b64)
+                                if len(img_bytes) > 512:
+                                    return img_bytes, f"gemini:{model}", ""
+                    last_err = f"400:{resp2.text[:120]}"
+                else:
+                    last_err = f"HTTP_{resp.status_code}"
+            except Exception as exc:
+                last_err = str(exc)[:120]
+                continue
+
+    return None, "", last_err or "gemini_image_unavailable"
+
+
+def _download_valid_image(url: str, timeout: float = 14.0) -> Optional[bytes]:
+    if not url or not url.startswith(("https://", "http://")):
+        return None
+    try:
+        r = requests.get(url, headers={"User-Agent": _IMAGE_UA}, timeout=timeout)
+        if r.status_code != 200:
+            return None
+        ctype = (r.headers.get("Content-Type") or "").lower()
+        raw = r.content
+        if not raw or len(raw) < 4096:
+            return None
+        is_magic_ok = raw[:3] == b"\xff\xd8\xff" or raw[:8] == b"\x89PNG\r\n\x1a\n" or raw[:4] == b"RIFF"
+        if ("image/" in ctype or is_magic_ok) and "svg" not in ctype:
+            return raw
+    except Exception:
+        return None
+    return None
+
+
+def fetch_real_scene_photo_bytes(
+    query: str,
+    *,
+    width: int = 1280,
+    used_urls: Optional[set] = None,
+    timeout: float = 12.0,
+) -> Tuple[Optional[bytes], str, str]:
+    """
+    جلب صورة فوتوغرافية حقيقية عالية الدقة ومجانية دائماً بدون مفاتيح API
+    عبر Wikipedia PageImages ثم Wikimedia Commons Search.
+    """
+    clean_q = re.sub(r"[^\w\u0600-\u06ff\s\-]", " ", query or "").strip()
+    clean_q = re.sub(r"\s+", " ", clean_q).strip()
+    if not clean_q:
+        return None, "", ""
+
+    words = clean_q.split()
+    search_variants: List[str] = []
+    # نجرب العبارة القصيرة ثم الكلمتين الأساسيتين ثم أول كلمة مهمة
+    for v in (
+        " ".join(words[:3]),
+        " ".join(words[:2]),
+        words[0] if words else "",
+    ):
+        vv = v.strip()
+        if vv and vv.lower() not in [x.lower() for x in search_variants]:
+            search_variants.append(vv)
+
+    seen_urls = used_urls if used_urls is not None else set()
+    thumb_w = max(640, min(1600, int(width or 1280)))
+
+    # 1) Wikipedia PageImages (الأسرع والأدق للمواضيع الوثائقية والثقافية والعلمية)
+    for variant in search_variants:
+        try:
+            r = requests.get(
+                "https://en.wikipedia.org/w/api.php",
+                params={
+                    "action": "query",
+                    "generator": "search",
+                    "gsrsearch": variant,
+                    "gsrlimit": 5,
+                    "prop": "pageimages",
+                    "piprop": "thumbnail",
+                    "pithumbsize": thumb_w,
+                    "format": "json",
+                },
+                headers={"User-Agent": _IMAGE_UA},
+                timeout=timeout,
+            )
+            if r.status_code == 200:
+                pages = (r.json() or {}).get("query", {}).get("pages", {}) or {}
+                ordered = sorted(pages.values(), key=lambda p: p.get("index", 99))
+                for p in ordered:
+                    thumb = p.get("thumbnail") or {}
+                    src = thumb.get("source") or ""
+                    tw = int(thumb.get("width") or 0)
+                    th = int(thumb.get("height") or 0)
+                    if not src or src in seen_urls:
+                        continue
+                    if tw < 420 or th < 260 or ".svg" in src.lower():
+                        continue
+                    raw = _download_valid_image(src, timeout=timeout)
+                    if raw:
+                        seen_urls.add(src)
+                        return raw, "wikipedia_commons", str(p.get("title") or variant)
+        except Exception as exc:
+            logger.debug(f"Wikipedia image fetch error ({variant}): {exc}")
+
+    # 2) Wikimedia Commons File Search
+    for variant in search_variants:
+        try:
+            r = requests.get(
+                "https://commons.wikimedia.org/w/api.php",
+                params={
+                    "action": "query",
+                    "list": "search",
+                    "srsearch": variant,
+                    "srnamespace": 6,
+                    "srlimit": 6,
+                    "format": "json",
+                },
+                headers={"User-Agent": _IMAGE_UA},
+                timeout=timeout,
+            )
+            if r.status_code == 200:
+                hits = (r.json() or {}).get("query", {}).get("search", []) or []
+                for h in hits:
+                    title = str(h.get("title") or "")
+                    if not title or any(bad in title.lower() for bad in (".svg", ".pdf", ".tif", ".djvu", ".ogv", ".webm", "logo", "icon", "flag")):
+                        continue
+                    r2 = requests.get(
+                        "https://commons.wikimedia.org/w/api.php",
+                        params={
+                            "action": "query",
+                            "titles": title,
+                            "prop": "imageinfo",
+                            "iiprop": "url|size|mime",
+                            "iiurlwidth": thumb_w,
+                            "format": "json",
+                        },
+                        headers={"User-Agent": _IMAGE_UA},
+                        timeout=timeout,
+                    )
+                    if r2.status_code != 200:
+                        continue
+                    pages = (r2.json() or {}).get("query", {}).get("pages", {}) or {}
+                    for p in pages.values():
+                        ii = (p.get("imageinfo") or [{}])[0]
+                        mime = str(ii.get("mime") or "").lower()
+                        src = str(ii.get("thumburl") or ii.get("url") or "")
+                        iw = int(ii.get("width") or 0)
+                        if mime not in ("image/jpeg", "image/png") or iw < 600 or not src or src in seen_urls:
+                            continue
+                        raw = _download_valid_image(src, timeout=timeout)
+                        if raw:
+                            seen_urls.add(src)
+                            return raw, "wikimedia_commons", title
+        except Exception as exc:
+            logger.debug(f"Wikimedia search error ({variant}): {exc}")
+
+    return None, "", ""
+
+
+def call_studio_image_bytes(
+    prompt: str,
+    *,
+    photo_query: str = "",
+    aspect_ratio: str = "16:9",
+    width: int = 1280,
+    mode: str = "auto",
+    used_urls: Optional[set] = None,
+) -> Tuple[Optional[bytes], str, str]:
+    """
+    مولّد/مُجهّز الصور الموحد والدائم للمشاهد:
+    - mode="auto": يحاول Gemini Image API (إن توفّر مفتاح مدفوع) ثم Wikipedia/Wikimedia Commons الحقيقية.
+    - mode="gemini_ai": Gemini Image API فقط.
+    - mode="real_photo": صور فوتوغرافية حقيقية من Wikipedia/Wikimedia Commons.
+    - mode="card_only": يرجع None لاستخدام البطاقة السينمائية المرسومة.
+    يُرجع: (bytes أو None, مصدر الصورة, ملاحظة/مرجع).
+    """
+    clean_mode = (mode or "auto").strip().lower()
+    if clean_mode == "card_only":
+        return None, "card_only", ""
+
+    if clean_mode in ("auto", "gemini_ai"):
+        img_bytes, src, err = _try_gemini_image_bytes(prompt, aspect_ratio=aspect_ratio)
+        if img_bytes:
+            return img_bytes, src, ""
+        if clean_mode == "gemini_ai":
+            return None, "gemini_unavailable", err
+
+    if clean_mode in ("auto", "real_photo"):
+        query = (photo_query or "").strip() or (prompt or "").strip()
+        img_bytes, src, ref_title = fetch_real_scene_photo_bytes(query, width=width, used_urls=used_urls)
+        if img_bytes:
+            return img_bytes, src, ref_title
+
+    return None, "unavailable", ""
+
+
 def get_studio_ai_status() -> Dict[str, Any]:
     """إرجاع حالة آمنة لمفاتيح الذكاء الاصطناعي والنماذج دون كشف أي أسرار."""
     all_keys = get_gemini_keys()
+    groq_keys = get_groq_keys()
     now = time.time()
     with _STATE_LOCK:
         cooling_count = sum(1 for k in all_keys if _KEY_COOLDOWN_UNTIL.get(k, 0.0) > now)
+        img_cooling = sum(1 for k in all_keys if _IMAGE_KEY_COOLDOWN_UNTIL.get(k, 0.0) > now)
         unavailable_models = [m for m, ts in _MODEL_UNAVAILABLE_UNTIL.items() if ts > now]
-    groq_ok = bool(get_groq_key())
+    groq_ok = bool(groq_keys)
     return {
         "gemini_keys_total": len(all_keys),
         "gemini_keys_ready": max(0, len(all_keys) - cooling_count),
+        "gemini_image_keys_ready": max(0, len(all_keys) - img_cooling),
         "groq_configured": groq_ok,
+        "groq_keys_total": len(groq_keys),
         "text_models": TEXT_MODELS,
         "code_models": CODE_MODELS,
+        "image_models": IMAGE_MODELS,
         "tts_models": TTS_MODELS,
+        "real_photo_engine": "Wikipedia PageImages + Wikimedia Commons (permanent, free)",
         "temporarily_unavailable_models": unavailable_models,
         "provider_label": (
             f"Gemini AI ({len(all_keys)} مفاتيح نشطة)" + (" + Groq" if groq_ok else "")

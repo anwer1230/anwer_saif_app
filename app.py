@@ -15469,6 +15469,146 @@ def api_studio_html_to_video_sync():
         return jsonify({"error": str(e)}), 500
 
 
+# ════════════════════════════════════════════════════════════
+#  استوديو تحويل النص العادي إلى فيديو + صور حقيقية + مونتاج
+#  (إضافة مستقلة تحافظ على استوديو HTML-to-Video الحالي كاملاً)
+# ════════════════════════════════════════════════════════════
+
+def _get_text_to_video_engine():
+    import text_to_video_engine as _ttv
+    try:
+        _ttv.configure_engine(socketio=globals().get("socketio"), thread_factory=globals().get("_OSThread"))
+    except Exception:
+        pass
+    return _ttv
+
+
+@app.route("/text_to_video", methods=["GET"])
+def page_text_to_video():
+    """واجهة استوديو تحويل النص العادي إلى فيديو مع الصور الحقيقية والصوت وشريط التقدم الحي."""
+    return render_template("text_to_video.html")
+
+
+@app.route("/api/studio/text_to_video/example", methods=["GET"])
+def api_studio_text_to_video_example():
+    try:
+        engine = _get_text_to_video_engine()
+        return jsonify({"success": True, **engine.get_sample_plain_text()})
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route("/api/studio/text_to_video/capabilities", methods=["GET"])
+def api_studio_text_to_video_capabilities():
+    try:
+        engine = _get_text_to_video_engine()
+        return jsonify({"success": True, **engine.get_text_to_video_capabilities()})
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route("/api/studio/text_to_video/start", methods=["POST"])
+def api_studio_text_to_video_start():
+    try:
+        data = request.get_json(silent=True) or {}
+        plain_text = (
+            data.get("text")
+            or data.get("content")
+            or data.get("prompt")
+            or data.get("script")
+            or ""
+        ).strip()
+        if not plain_text:
+            return jsonify({"error": "يرجى إدخال نص عادي أولاً لتحويله إلى فيديو."}), 400
+
+        engine = _get_text_to_video_engine()
+        uploaded_img_ids = data.get("uploaded_image_ids") or data.get("uploadedImageIds") or []
+        if not isinstance(uploaded_img_ids, list):
+            uploaded_img_ids = []
+        job_id = engine.start_text_to_video_job(
+            text=plain_text,
+            title=(data.get("title") or data.get("filename") or "").strip(),
+            style=(data.get("style") or "documentary").strip().lower(),
+            width=int(data.get("width", 1280) or 1280),
+            height=int(data.get("height", 720) or 720),
+            fps=int(data.get("fps", 24) or 24),
+            voice_name=(data.get("voice_name") or data.get("voiceName") or "Kore").strip(),
+            image_mode=(data.get("image_mode") or data.get("imageMode") or "auto").strip().lower(),
+            music_enabled=bool(data.get("music_enabled", True)),
+            max_scenes=int(data.get("max_scenes", 30) or 30),
+            uploaded_audio_id=(data.get("uploaded_audio_id") or data.get("uploadedAudioId") or "").strip(),
+            uploaded_image_ids=uploaded_img_ids,
+        )
+        return jsonify({
+            "success": True,
+            "job_id": job_id,
+            "status_url": f"/api/studio/text_to_video/status/{job_id}",
+        })
+    except Exception as e:
+        logger.error(f"Text to video start error: {e}", exc_info=True)
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route("/api/studio/text_to_video/status/<job_id>", methods=["GET"])
+def api_studio_text_to_video_status(job_id):
+    engine = _get_text_to_video_engine()
+    st = engine.get_text_to_video_job_status(job_id)
+    if not st:
+        return jsonify({"error": "المهمة غير موجودة أو انتهت صلاحيتها"}), 404
+    return jsonify(st)
+
+
+@app.route("/api/studio/text_to_video/jobs", methods=["GET"])
+def api_studio_text_to_video_jobs():
+    engine = _get_text_to_video_engine()
+    return jsonify({"success": True, "jobs": engine.list_text_to_video_jobs(limit=25)})
+
+
+@app.route("/api/studio/text_to_video/upload_audio", methods=["POST"])
+def api_studio_text_to_video_upload_audio():
+    try:
+        f = request.files.get("file")
+        if not f or not f.filename:
+            return jsonify({"error": "يرجى اختيار ملف صوتي أولاً"}), 400
+        file_bytes = f.read()
+        if len(file_bytes) > 60 * 1024 * 1024:
+            return jsonify({"error": "حجم الملف الصوتي يتجاوز الحد الأقصى المسموح (60MB)"}), 400
+        engine = _get_text_to_video_engine()
+        res = engine.save_uploaded_audio(file_bytes, f.filename)
+        return jsonify({"success": True, **res})
+    except Exception as e:
+        logger.error(f"Text to video audio upload error: {e}", exc_info=True)
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route("/api/studio/text_to_video/upload_image", methods=["POST"])
+def api_studio_text_to_video_upload_image():
+    try:
+        f = request.files.get("file")
+        if not f or not f.filename:
+            return jsonify({"error": "يرجى اختيار صورة أولاً"}), 400
+        file_bytes = f.read()
+        if len(file_bytes) > 15 * 1024 * 1024:
+            return jsonify({"error": "حجم الصورة يتجاوز الحد الأقصى (15MB)"}), 400
+        engine = _get_text_to_video_engine()
+        res = engine.save_uploaded_scene_image(file_bytes, f.filename)
+        return jsonify({"success": True, **res})
+    except Exception as e:
+        logger.error(f"Text to video image upload error: {e}", exc_info=True)
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route("/api/studio/text_to_video/download/<job_id>/<artifact>", methods=["GET"])
+def api_studio_text_to_video_download(job_id, artifact):
+    engine = _get_text_to_video_engine()
+    item = engine.get_job_artifact_path(job_id, artifact)
+    if not item:
+        return jsonify({"error": "الملف المطلوب غير موجود أو المهمة لم تكتمل بعد"}), 404
+    file_path, download_name, mime_type = item
+    as_att = artifact not in ("video", "check") or request.args.get("dl") == "1"
+    return send_file(str(file_path), as_attachment=as_att, download_name=download_name, mimetype=mime_type, conditional=True)
+
+
 @app.route("/tools/excel/download/<path:filename>")
 def tools_excel_download(filename):
     """تحميل ملف Excel المُنشأ"""

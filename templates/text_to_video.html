@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>استوديو تحويل النص العادي إلى فيديو ومونتاج | مركز سرعة إنجاز</title>
+  <style>
+    :root {
+      --bg: #0c1017;
+      --card: #151b26;
+      --card-2: #1c2433;
+      --border: #2b3548;
+      --text: #eef2f7;
+      --muted: #9aa8be;
+      --accent: #ffd60a;
+      --accent-dark: #14171d;
+      --ok: #2ecc71;
+      --run: #38bdf8;
+      --err: #ff5c5c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 14px 48px;
+      font-family: "Noto Kufi Arabic", "Noto Sans Arabic", "Cairo", "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at top right, #192438 0%, var(--bg) 56%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container { max-width: 1060px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      margin-bottom: 18px;
+    }
+    header h1 { margin: 0; font-size: 1.45rem; color: var(--accent); }
+    header p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .nav-link {
+      text-decoration: none; color: var(--text); background: var(--card-2);
+      border: 1px solid var(--border); padding: 8px 14px; border-radius: 10px; font-size: 0.88rem;
+    }
+    .nav-link:hover { border-color: var(--accent); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; margin-bottom: 16px; box-shadow: 0 10px 26px rgba(0,0,0,0.28);
+    }
+    .cap-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; font-size: 0.82rem; color: var(--muted);
+    }
+    .cap-item {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px;
+    }
+    .cap-item.ok { border-color: rgba(46,204,113,0.45); color: #b8f5cf; }
+    .cap-item.warn { border-color: rgba(255,214,10,0.45); color: #ffe98a; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; margin-bottom: 12px;
+    }
+    label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 5px; color: #dbe3f0; }
+    input[type="text"], select, textarea {
+      width: 100%; background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+      color: var(--text); padding: 10px 12px; font-family: inherit; font-size: 0.92rem; outline: none;
+    }
+    input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    textarea { min-height: 155px; resize: vertical; }
+    .check-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin: 10px 0 14px; font-size: 0.88rem;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    button {
+      border: none; border-radius: 10px; padding: 10px 16px; font-family: inherit; font-weight: 700;
+      font-size: 0.92rem; cursor: pointer; transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: var(--accent-dark); }
+    .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: #3b1d22; color: #ffb3b3; border: 1px solid #6a2f38; }
+    .upload-row {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 12px;
+      padding-top: 12px; border-top: 1px solid var(--border);
+    }
+    .small-note { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+    .thumbs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .thumb-tag {
+      font-size: 0.78rem; background: var(--card-2); border: 1px solid var(--border);
+      padding: 3px 8px; border-radius: 6px; color: #d8e4f6;
+    }
+    .progress-wrap { background: #0e131d; border: 1px solid var(--border); border-radius: 12px; height: 18px; overflow: hidden; margin: 10px 0 8px; }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, var(--accent)); transition: width 0.35s ease; }
+    .step-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 7px; }
+    .step-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-size: 0.86rem;
+    }
+    .step-item.running { border-color: var(--run); }
+    .step-item.done { border-color: rgba(46,204,113,0.45); }
+    .step-item.error { border-color: var(--err); }
+    .step-badge { font-weight: 700; font-size: 0.8rem; white-space: nowrap; }
+    .step-item.running .step-badge { color: var(--run); }
+    .step-item.done .step-badge { color: var(--ok); }
+    .step-item.error .step-badge { color: var(--err); }
+    .logs {
+      margin-top: 12px; background: #0b0f16; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; max-height: 180px; overflow-y: auto; font-size: 0.8rem; color: #bfd0e6;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .log-line { padding: 2px 0; border-bottom: 1px dashed rgba(255,255,255,0.06); }
+    video { width: 100%; max-height: 460px; border-radius: 12px; background: #000; margin-bottom: 12px; }
+    .downloads { display: flex; flex-wrap: wrap; gap: 8px; }
+    .dl-link {
+      text-decoration: none; background: var(--card-2); color: var(--text);
+      border: 1px solid var(--border); padding: 8px 12px; border-radius: 9px; font-size: 0.84rem; font-weight: 700;
+    }
+    .dl-link.primary { background: var(--ok); color: #0c1710; border-color: var(--ok); }
+    .dl-link:hover { border-color: var(--accent); }
+    .jobs-list { display: grid; gap: 8px; }
+    .job-row {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 0.85rem;
+    }
+    .err-box {
+      background: rgba(255,92,92,0.12); border: 1px solid var(--err); color: #ffd1d1;
+      padding: 10px 12px; border-radius: 10px; margin-bottom: 12px; display: none; font-size: 0.9rem;
+    }
+    .check-preview { width: 100%; border-radius: 10px; border: 1px solid var(--border); margin-top: 10px; display: none; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>استوديو تحويل النص العادي إلى فيديو ومونتاج</h1>
+        <p>مشاهد مصوّرة حقيقية + تعليق صوتي عربي + موسيقى خلفية + ترجمة مميزة بالأصفر + ملفات المونتاج الكاملة</p>
+      </div>
+      <a class="nav-link" href="/">العودة إلى الرئيسية</a>
+    </header>
+
+    <div class="card">
+      <div id="capBar" class="cap-bar">
+        <span class="cap-item">جاري فحص جاهزية المحركات...</span>
+      </div>
+
+      <div id="errBox" class="err-box"></div>
+
+      <div class="grid">
+        <div>
+          <label for="titleInput">عنوان الفيديو</label>
+          <input type="text" id="titleInput" placeholder="مثال: المدينة التي تصنع ذاكرتها" />
+        </div>
+        <div>
+          <label for="styleSelect">النمط البصري</label>
+          <select id="styleSelect">
+            <option value="documentary">وثائقي واقعي</option>
+            <option value="cultural" selected>فيلم ثقافي</option>
+            <option value="cartoon">عرض مبسّط / كرتوني</option>
+          </select>
+        </div>
+        <div>
+          <label for="imageModeSelect">مصدر الصور لكل مشهد</label>
+          <select id="imageModeSelect">
+            <option value="auto" selected>تلقائي دائم (Gemini AI + صور حقيقية مجانية)</option>
+            <option value="real_photo">صور فوتوغرافية حقيقية (Wikipedia/Wikimedia)</option>
+            <option value="gemini_ai">توليد Gemini AI (يتطلب مفتاح مدفوع)</option>
+            <option value="card_only">بطاقات نصية سينمائية سريعة</option>
+          </select>
+        </div>
+        <div>
+          <label for="resSelect">الدقة والأبعاد</label>
+          <select id="resSelect">
+            <option value="1280x720" selected>HD أفقي سريع (1280×720)</option>
+            <option value="1920x1080">Full HD أفقي (1920×1080)</option>
+            <option value="1080x1920">Reels / Shorts عمودي (1080×1920)</option>
+            <option value="1080x1080">مربع (1080×1080)</option>
+          </select>
+        </div>
+        <div>
+          <label for="voiceSelect">نبرة المعلّق العربي</label>
+          <select id="voiceSelect">
+            <option value="Kore" selected>Kore (هادئ وواضح)</option>
+            <option value="Charon">Charon (وثائقي عميق)</option>
+            <option value="Puck">Puck (حيوي وتعليمي)</option>
+            <option value="Fenrir">Fenrir (سرد قوي)</option>
+            <option value="Zephyr">Zephyr (سلس ودافئ)</option>
+          </select>
+        </div>
+        <div>
+          <label for="fpsSelect">معدل الإطارات</label>
+          <select id="fpsSelect">
+            <option value="24" selected>24 FPS (سينمائي وسريع)</option>
+            <option value="30">30 FPS (قياسي)</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="textInput">النص العادي (فقرات أو جمل عربية — سطر لكل مشهد أو فقرات متصلة)</label>
+      <textarea id="textInput" placeholder="اكتب أو الصق أي مقال، قصة، درس، سيناريو، أو ملاحظات هنا..."></textarea>
+
+      <div class="check-row">
+        <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;">
+          <input type="checkbox" id="musicCheck" checked />
+          دمج موسيقى خلفية هادئة ومنخفضة الصوت
+        </label>
+      </div>
+
+      <div class="upload-row">
+        <div>
+          <label for="audioFileInput">رفع تعليق صوتي خاص (اختياري)</label>
+          <input type="file" id="audioFileInput" accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac" />
+          <div id="audioStatus" class="small-note">إذا تركته فارغاً سيُنشأ تعليق عربي آلي عبر Gemini TTS.</div>
+        </div>
+        <div>
+          <label for="imagesFileInput">رفع صور مخصصة للمشاهد بالترتيب (اختياري)</label>
+          <input type="file" id="imagesFileInput" accept="image/*" multiple />
+          <div id="imagesThumbs" class="thumbs"></div>
+          <div class="small-note">أي مشهد بلا صورة مرفوعة سيُجلب له تلقائياً من مولّد الصور الحقيقي.</div>
+        </div>
+      </div>
+
+      <div class="actions" style="margin-top:16px;">
+        <button id="startBtn" class="btn-primary" type="button">إنشاء الفيديو وملفات المونتاج الآن</button>
+        <button id="sampleBtn" class="btn-secondary" type="button">تحميل نموذج نصي</button>
+        <button id="clearBtn" class="btn-danger" type="button">مسح الحقول</button>
+      </div>
+    </div>
+
+    <div id="progressCard" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <strong id="progressLabel">جاري التحضير...</strong>
+        <strong id="progressPct" style="color:var(--accent);">0%</strong>
+      </div>
+      <div class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
+      <ul id="stepsList" class="step-list"></ul>
+      <div id="logsBox" class="logs"></div>
+    </div>
+
+    <div id="resultCard" class="card hidden">
+      <h3 style="margin:0 0 10px;color:var(--ok);">تم إنشاء الفيديو بنجاح</h3>
+      <div id="resultMeta" class="small-note" style="margin-bottom:10px;"></div>
+      <video id="resultVideo" controls playsinline></video>
+      <div id="downloadsBox" class="downloads"></div>
+      <img id="checkPreview" class="check-preview" alt="لوحة معاينة المشاهد" />
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;font-size:1.05rem;">المشاريع الأخيرة</h3>
+        <button id="refreshJobsBtn" class="btn-secondary" type="button" style="padding:6px 12px;font-size:0.82rem;">تحديث</button>
+      </div>
+      <div id="jobsList" class="jobs-list"><div class="small-note">لا توجد مشاريع بعد.</div></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      let uploadedAudioId = "";
+      let uploadedImageIds = [];
+      let pollTimer = null;
+      let activeJobId = "";
+
+      const el = (id) => document.getElementById(id);
+
+      function showErr(msg) {
+        const b = el("errBox");
+        b.textContent = msg || "";
+        b.style.display = msg ? "block" : "none";
+      }
+
+      function setBadge(parent, text, cls) {
+        const s = document.createElement("span");
+        s.className = "cap-item " + (cls || "");
+        s.textContent = text;
+        parent.appendChild(s);
+      }
+
+      async function loadCapabilities() {
+        try {
+          const r = await fetch("/api/studio/text_to_video/capabilities");
+          const d = await r.json();
+          const bar = el("capBar");
+          bar.innerHTML = "";
+          if (!r.ok || !d.success) {
+            setBadge(bar, "تعذر فحص حالة المحركات", "warn");
+            return;
+          }
+          setBadge(bar, d.ffmpeg_ready ? "FFmpeg جاهز" : "FFmpeg غير متاح", d.ffmpeg_ready ? "ok" : "warn");
+          setBadge(bar, d.arabic_raqm ? "تشكيل العربية RAQM مفعّل" : "تشكيل العربية احتياطي", d.arabic_raqm ? "ok" : "warn");
+          const ai = d.ai || {};
+          setBadge(bar, "الصور الحقيقية: Wikipedia/Wikimedia دائمة ومجانية", "ok");
+          if ((ai.gemini_keys_ready || 0) > 0) {
+            setBadge(bar, "Gemini TTS/AI: " + ai.gemini_keys_ready + " مفاتيح متاحة", "ok");
+          } else {
+            setBadge(bar, "Gemini AI: غير متاح حالياً", "warn");
+          }
+        } catch (_) {}
+      }
+
+      async function loadSample() {
+        showErr("");
+        try {
+          const r = await fetch("/api/studio/text_to_video/example");
+          const d = await r.json();
+          if (d.title) el("titleInput").value = d.title;
+          if (d.style) el("styleSelect").value = d.style;
+          if (d.text) el("textInput").value = d.text;
+        } catch (e) {
+          showErr("تعذر تحميل النموذج: " + e.message);
+        }
+      }
+
+      el("audioFileInput").addEventListener("change", async (ev) => {
+        const f = ev.target.files && ev.target.files[0];
+        if (!f) return;
+        const st = el("audioStatus");
+        st.textContent = "جاري رفع ومعالجة الملف الصوتي...";
+        try {
+          const fd = new FormData();
+          fd.append("file", f);
+          const r = await fetch("/api/studio/text_to_video/upload_audio", { method: "POST", body: fd });
+          const d = await r.json();
+          if (!r.ok || !d.success) throw new Error(d.error || "فشل رفع الصوت");
+          uploadedAudioId = d.audio_id;
+          st.textContent = "تم رفع الصوت: " + d.filename + " (" + (d.duration_seconds || 0) + " ثانية)";
+        } catch (e) {
+          uploadedAudioId = "";
+          st.textContent = "خطأ: " + e.message;
+        }
+      });
+
+      el("imagesFileInput").addEventListener("change", async (ev) => {
+        const files = Array.from(ev.target.files || []);
+        if (!files.length) return;
+        const thumbs = el("imagesThumbs");
+        for (const f of files) {
+          const tag = document.createElement("span");
+          tag.className = "thumb-tag";
+          tag.textContent = "جاري رفع " + f.name + "...";
+          thumbs.appendChild(tag);
+          try {
+            const fd = new FormData();
+            fd.append("file", f);
+            const r = await fetch("/api/studio/text_to_video/upload_image", { method: "POST", body: fd });
+            const d = await r.json();
+            if (!r.ok || !d.success) throw new Error(d.error || "فشل رفع الصورة");
+            uploadedImageIds.push(d.image_id);
+            tag.textContent = "مشهد " + uploadedImageIds.length + ": " + d.filename;
+          } catch (e) {
+            tag.textContent = "فشل: " + f.name;
+          }
+        }
+      });
+
+      function renderStatus(st) {
+        el("progressCard").classList.remove("hidden");
+        const pct = Math.max(0, Math.min(100, Number(st.progress || 0)));
+        el("progressBar").style.width = pct + "%";
+        el("progressPct").textContent = pct + "%";
+        el("progressLabel").textContent = st.current_step_label || "جاري التنفيذ...";
+
+        const ul = el("stepsList");
+        ul.innerHTML = "";
+        (st.steps || []).forEach((s) => {
+          const li = document.createElement("li");
+          li.className = "step-item " + (s.status || "pending");
+          const left = document.createElement("div");
+          const lbl = document.createElement("div");
+          lbl.textContent = s.label || s.id;
+          left.appendChild(lbl);
+          if (s.detail) {
+            const det = document.createElement("div");
+            det.className = "small-note";
+            det.textContent = s.detail;
+            left.appendChild(det);
+          }
+          const badge = document.createElement("span");
+          badge.className = "step-badge";
+          badge.textContent = s.status === "done" ? "مكتمل" : s.status === "running" ? "جاري..." : s.status === "error" ? "خطأ" : "بالانتظار";
+          li.appendChild(left);
+          li.appendChild(badge);
+          ul.appendChild(li);
+        });
+
+        const logs = el("logsBox");
+        logs.innerHTML = "";
+        (st.logs || []).slice().reverse().forEach((l) => {
+          const row = document.createElement("div");
+          row.className = "log-line";
+          row.textContent = "[" + (l.time || "") + "] " + (l.message || "");
+          logs.appendChild(row);
+        });
+
+        if (st.status === "completed" && st.files) {
+          stopPolling();
+          el("startBtn").disabled = false;
+          el("resultCard").classList.remove("hidden");
+          const imgSrcTxt = Object.entries(st.image_sources || {}).map(([k, v]) => k + ": " + v).join(" | ");
+          el("resultMeta").textContent =
+            "عدد المشاهد: " + (st.scenes_count || 0) +
+            " · المدة: " + (st.duration_sec || 0) + " ثانية" +
+            " · الحجم: " + (st.video_size_mb || 0) + " MB" +
+            (imgSrcTxt ? " · مصادر الصور (" + imgSrcTxt + ")" : "");
+          if (st.files.video) {
+            const vid = el("resultVideo");
+            vid.src = st.files.video;
+            vid.load();
+          }
+          const dl = el("downloadsBox");
+          dl.innerHTML = "";
+          const labels = [
+            ["video", "تحميل الفيديو MP4", true],
+            ["bundle", "حزمة المشروع ZIP", false],
+            ["montage_txt", "montage.txt", false],
+            ["montage_json", "montage.json", false],
+            ["series", "series.txt", false],
+            ["story", "story.txt", false],
+            ["check", "لوحة المعاينة check.png", false],
+          ];
+          labels.forEach(([key, text, isPrimary]) => {
+            if (!st.files[key]) return;
+            const a = document.createElement("a");
+            a.className = "dl-link" + (isPrimary ? " primary" : "");
+            a.href = st.files[key] + (key === "video" || key === "check" ? "?dl=1" : "");
+            a.textContent = text;
+            dl.appendChild(a);
+          });
+          if (st.files.check) {
+            const img = el("checkPreview");
+            img.src = st.files.check;
+            img.style.display = "block";
+          }
+          loadJobs();
+        } else if (st.status === "failed") {
+          stopPolling();
+          el("startBtn").disabled = false;
+          showErr(st.error || "فشلت مهمة إنشاء الفيديو.");
+        }
+      }
+
+      function stopPolling() {
+        if (pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+      }
+
+      async function pollOnce() {
+        if (!activeJobId) return;
+        try {
+          const r = await fetch("/api/studio/text_to_video/status/" + encodeURIComponent(activeJobId));
+          const d = await r.json();
+          if (r.ok && d && d.job_id) {
+            renderStatus(d);
+          }
+        } catch (_) {}
+      }
+
+      async function startJob() {
+        showErr("");
+        const text = (el("textInput").value || "").trim();
+        if (!text) {
+          showErr("يرجى كتابة أو لصق النص أولاً.");
+          return;
+        }
+        const [w, h] = (el("resSelect").value || "1280x720").split("x").map(Number);
+        el("startBtn").disabled = true;
+        el("resultCard").classList.add("hidden");
+        try {
+          const r = await fetch("/api/studio/text_to_video/start", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              title: (el("titleInput").value || "").trim(),
+              text,
+              style: el("styleSelect").value,
+              image_mode: el("imageModeSelect").value,
+              width: w || 1280,
+              height: h || 720,
+              fps: Number(el("fpsSelect").value || 24),
+              voice_name: el("voiceSelect").value,
+              music_enabled: el("musicCheck").checked,
+              uploaded_audio_id: uploadedAudioId,
+              uploaded_image_ids: uploadedImageIds,
+            }),
+          });
+          const d = await r.json();
+          if (!r.ok || !d.success || !d.job_id) throw new Error(d.error || "تعذر بدء المهمة");
+          activeJobId = d.job_id;
+          stopPolling();
+          pollOnce();
+          pollTimer = setInterval(pollOnce, 1200);
+        } catch (e) {
+          el("startBtn").disabled = false;
+          showErr(e.message);
+        }
+      }
+
+      async function loadJobs() {
+        const box = el("jobsList");
+        try {
+          const r = await fetch("/api/studio/text_to_video/jobs");
+          const d = await r.json();
+          const jobs = (d && d.jobs) || [];
+          box.innerHTML = "";
+          if (!jobs.length) {
+            const empty = document.createElement("div");
+            empty.className = "small-note";
+            empty.textContent = "لا توجد مشاريع محفوظة بعد.";
+            box.appendChild(empty);
+            return;
+          }
+          jobs.forEach((j) => {
+            const row = document.createElement("div");
+            row.className = "job-row";
+            const info = document.createElement("div");
+            info.textContent = (j.title || j.job_id) + " · " + (j.scenes_count || 0) + " مشاهد · " + (j.status || "");
+            const btns = document.createElement("div");
+            btns.style.display = "flex";
+            btns.style.gap = "6px";
+            const viewBtn = document.createElement("button");
+            viewBtn.className = "btn-secondary";
+            viewBtn.type = "button";
+            viewBtn.style.padding = "5px 10px";
+            viewBtn.style.fontSize = "0.8rem";
+            viewBtn.textContent = "عرض الحالة";
+            viewBtn.onclick = () => {
+              activeJobId = j.job_id;
+              pollOnce();
+            };
+            btns.appendChild(viewBtn);
+            if (j.files && j.files.video) {
+              const dl = document.createElement("a");
+              dl.className = "dl-link";
+              dl.style.padding = "5px 10px";
+              dl.href = j.files.video;
+              dl.textContent = "MP4";
+              btns.appendChild(dl);
+            }
+            row.appendChild(info);
+            row.appendChild(btns);
+            box.appendChild(row);
+          });
+        } catch (_) {}
+      }
+
+      el("startBtn").addEventListener("click", startJob);
+      el("sampleBtn").addEventListener("click", loadSample);
+      el("refreshJobsBtn").addEventListener("click", loadJobs);
+      el("clearBtn").addEventListener("click", () => {
+        el("titleInput").value = "";
+        el("textInput").value = "";
+        el("audioFileInput").value = "";
+        el("imagesFileInput").value = "";
+        el("imagesThumbs").innerHTML = "";
+        el("audioStatus").textContent = "إذا تركته فارغاً سيُنشأ تعليق عربي آلي عبر Gemini TTS.";
+        uploadedAudioId = "";
+        uploadedImageIds = [];
+        showErr("");
+      });
+
+      loadCapabilities();
+      loadJobs();
+    })();
+  </script>
+</body>
+</html>

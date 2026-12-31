@@ -54,6 +54,12 @@ TTS_MODELS: List[str] = [
     "gemini-3.8-flash-tts",
 ]
 
+MUSIC_MODELS: List[str] = [
+    "lyria-4",
+    "lyria-3.5",
+    "lyria-3-clip-preview",
+]
+
 VALID_GEMINI_VOICES = {"Kore", "Charon", "Puck", "Fenrir", "Zephyr"}
 
 _STATE_LOCK = threading.Lock()
@@ -765,6 +771,169 @@ def call_studio_image_bytes(
     return None, "unavailable", ""
 
 
+_MUSIC_KEY_COOLDOWN_UNTIL: Dict[str, float] = {}
+
+
+def _extract_interaction_audio(data: Dict[str, Any]) -> Tuple[Optional[bytes], str, str]:
+    """استخراج بيانات الصوت والنص (الكلمات إن وجدت) من استجابة v1beta/interactions."""
+    lyrics_parts: List[str] = []
+    audio_b64 = ""
+    audio_mime = "audio/mpeg"
+
+    out_audio = data.get("output_audio")
+    if isinstance(out_audio, dict) and out_audio.get("data"):
+        audio_b64 = str(out_audio.get("data") or "")
+        audio_mime = str(out_audio.get("mime_type") or "audio/mpeg")
+
+    out_text = data.get("output_text")
+    if isinstance(out_text, str) and out_text.strip():
+        lyrics_parts.append(out_text.strip())
+
+    for step in data.get("steps") or []:
+        if not isinstance(step, dict) or step.get("type") != "model_output":
+            continue
+        for block in step.get("content") or []:
+            if not isinstance(block, dict):
+                continue
+            btype = block.get("type")
+            if btype == "audio" and block.get("data") and not audio_b64:
+                audio_b64 = str(block.get("data") or "")
+                audio_mime = str(block.get("mime_type") or "audio/mpeg")
+            elif btype == "text" and block.get("text"):
+                lyrics_parts.append(str(block["text"]).strip())
+
+    if not audio_b64:
+        return None, "", "\n".join(lyrics_parts)
+    try:
+        raw = base64.b64decode(audio_b64)
+        return (raw if len(raw) > 512 else None), audio_mime, "\n".join(lyrics_parts)
+    except Exception:
+        return None, "", "\n".join(lyrics_parts)
+
+
+def _normalize_music_mime(mime: str, filename: str = "") -> str:
+    m = (mime or "").strip().lower()
+    ext = Path(filename or "").suffix.lower()
+    if m in ("audio/mp3", "audio/mpeg") or ext == ".mp3":
+        return "audio/mpeg"
+    if m in ("audio/wav", "audio/x-wav", "audio/wave") or ext == ".wav":
+        return "audio/wav"
+    return "audio/mpeg" if ext != ".wav" else "audio/wav"
+
+
+def call_studio_music_bytes(
+    prompt: str,
+    *,
+    model: Optional[str] = None,
+    output_format: str = "mp3",
+    previous_interaction_id: Optional[str] = None,
+    reference_audio_bytes: Optional[bytes] = None,
+    reference_mime_type: str = "audio/wav",
+    timeout_per_req: float = 240.0,
+) -> Tuple[Optional[bytes], str, str, str, str, str]:
+    """
+    توليد أو تعديل أغنية كاملة بغناء وتوزيع موسيقي عبر Lyria (v1beta/interactions).
+    يدعم التعديل متعدد الأدوار عبر previous_interaction_id ورفع مرجع موسيقي بدون غناء.
+    ملاحظة: جميع نماذج Lyria تتطلب مفتاح Gemini مُفعّل عليه الفوترة (Paid Tier).
+    يُرجع: (audio_bytes, mime_type, model_used, interaction_id, lyrics_text, error_reason).
+    """
+    clean_prompt = (prompt or "").strip()
+    if not clean_prompt:
+        return None, "", "", "", "", "prompt_empty"
+
+    all_keys = get_gemini_keys()
+    if not all_keys:
+        return None, "", "", "", "", "no_gemini_keys"
+
+    now = time.time()
+    with _STATE_LOCK:
+        active_keys = [k for k in all_keys if _MUSIC_KEY_COOLDOWN_UNTIL.get(k, 0.0) <= now]
+    if not active_keys:
+        return None, "", "", "", "", "billing_required_or_cooling"
+
+    fmt = (output_format or "mp3").strip().lower()
+    want_wav = fmt == "wav"
+
+    # عند وجود previous_interaction_id أو مرجع صوتي نستخدم lyria-4 حصراً لأنه الوحيد الداعم لهما.
+    if previous_interaction_id or reference_audio_bytes:
+        candidates = ["lyria-4"]
+    elif model and model in MUSIC_MODELS:
+        candidates = [model] + [m for m in MUSIC_MODELS if m != model]
+    else:
+        candidates = list(MUSIC_MODELS)
+
+    input_payload: Any = clean_prompt
+    if reference_audio_bytes and not previous_interaction_id:
+        norm_mime = _normalize_music_mime(reference_mime_type)
+        b64_ref = base64.b64encode(reference_audio_bytes).decode("ascii")
+        input_payload = [
+            {"type": "text", "text": clean_prompt},
+            {"type": "audio", "data": b64_ref, "mime_type": norm_mime},
+        ]
+
+    last_err = ""
+    billing_block_count = 0
+    for key in active_keys:
+        for mdl in _available_models(candidates):
+            body: Dict[str, Any] = {
+                "model": mdl,
+                "input": input_payload,
+                "store": True,
+            }
+            if previous_interaction_id:
+                body["previous_interaction_id"] = previous_interaction_id
+            if want_wav and mdl == "lyria-4":
+                body["response_format"] = {"type": "audio", "mime_type": "audio/wav"}
+            try:
+                resp = requests.post(
+                    "https://generativelanguage.googleapis.com/v1beta/interactions",
+                    headers={
+                        "x-goog-api-key": key,
+                        "Content-Type": "application/json",
+                        "User-Agent": "aistudio-build",
+                    },
+                    json=body,
+                    timeout=timeout_per_req,
+                )
+                if resp.status_code == 200:
+                    data = resp.json()
+                    audio_bytes, mime_type, lyrics_txt = _extract_interaction_audio(data)
+                    if audio_bytes:
+                        inter_id = str(data.get("id") or "")
+                        return audio_bytes, mime_type, mdl, inter_id, lyrics_txt, ""
+                    last_err = f"empty_audio ({data.get('status', 'unknown')})"
+                    continue
+                if resp.status_code == 404:
+                    _mark_model_unavailable(mdl, 300.0)
+                    last_err = f"HTTP 404 ({mdl})"
+                    continue
+                if resp.status_code in (403, 429):
+                    err_txt = ""
+                    try:
+                        err_txt = str(resp.json().get("error", {}).get("message", ""))[:180]
+                    except Exception:
+                        err_txt = resp.text[:160]
+                    with _STATE_LOCK:
+                        _MUSIC_KEY_COOLDOWN_UNTIL[key] = time.time() + 300.0
+                    billing_block_count += 1
+                    last_err = f"HTTP {resp.status_code}: {err_txt or 'billing_or_quota_required'}"
+                    break
+                try:
+                    err_msg = str(resp.json().get("error", {}).get("message", ""))[:180]
+                except Exception:
+                    err_msg = resp.text[:160]
+                last_err = f"HTTP {resp.status_code}: {err_msg}"
+                if "prohibited" in last_err.lower():
+                    return None, "", "", "", "", last_err
+            except Exception as exc:
+                last_err = str(exc)[:180]
+                continue
+
+    if billing_block_count == len(active_keys):
+        return None, "", "", "", "", f"lyria_requires_billing: {last_err}"
+    return None, "", "", "", "", last_err or "lyria_unavailable"
+
+
 def get_studio_ai_status() -> Dict[str, Any]:
     """إرجاع حالة آمنة لمفاتيح الذكاء الاصطناعي والنماذج دون كشف أي أسرار."""
     all_keys = get_gemini_keys()
@@ -773,18 +942,22 @@ def get_studio_ai_status() -> Dict[str, Any]:
     with _STATE_LOCK:
         cooling_count = sum(1 for k in all_keys if _KEY_COOLDOWN_UNTIL.get(k, 0.0) > now)
         img_cooling = sum(1 for k in all_keys if _IMAGE_KEY_COOLDOWN_UNTIL.get(k, 0.0) > now)
+        music_cooling = sum(1 for k in all_keys if _MUSIC_KEY_COOLDOWN_UNTIL.get(k, 0.0) > now)
         unavailable_models = [m for m, ts in _MODEL_UNAVAILABLE_UNTIL.items() if ts > now]
     groq_ok = bool(groq_keys)
     return {
         "gemini_keys_total": len(all_keys),
         "gemini_keys_ready": max(0, len(all_keys) - cooling_count),
         "gemini_image_keys_ready": max(0, len(all_keys) - img_cooling),
+        "gemini_music_keys_ready": max(0, len(all_keys) - music_cooling),
         "groq_configured": groq_ok,
         "groq_keys_total": len(groq_keys),
         "text_models": TEXT_MODELS,
         "code_models": CODE_MODELS,
         "image_models": IMAGE_MODELS,
         "tts_models": TTS_MODELS,
+        "music_models": MUSIC_MODELS,
+        "lyria_engine": "Gemini Lyria (v1beta/interactions)",
         "real_photo_engine": "Wikipedia PageImages + Wikimedia Commons (permanent, free)",
         "temporarily_unavailable_models": unavailable_models,
         "provider_label": (

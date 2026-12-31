@@ -15609,6 +15609,139 @@ def api_studio_text_to_video_download(job_id, artifact):
     return send_file(str(file_path), as_attachment=as_att, download_name=download_name, mimetype=mime_type, conditional=True)
 
 
+# ════════════════════════════════════════════════════════════
+#  استوديو تحويل النص وكلمات الأغاني إلى أغنية + كليب فيديو MP4
+#  (إضافة مستقلة مرتبطة بمفاتيح الذكاء الموجودة في المشروع)
+# ════════════════════════════════════════════════════════════
+
+def _get_text_to_song_engine():
+    import text_to_song_engine as _tts_song
+    try:
+        _tts_song.configure_engine(socketio=globals().get("socketio"), thread_factory=globals().get("_OSThread"))
+    except Exception:
+        pass
+    return _tts_song
+
+
+@app.route("/text_to_song", methods=["GET"])
+def page_text_to_song():
+    """واجهة استوديو تحويل النص إلى أغنية مع التلحين والأصوات وكليب الفيديو."""
+    return render_template("text_to_song.html")
+
+
+@app.route("/api/studio/text_to_song/presets", methods=["GET"])
+def api_studio_text_to_song_presets():
+    try:
+        engine = _get_text_to_song_engine()
+        return jsonify({"success": True, **engine.get_presets_payload()})
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route("/api/studio/text_to_song/example", methods=["GET"])
+def api_studio_text_to_song_example():
+    try:
+        engine = _get_text_to_song_engine()
+        return jsonify({"success": True, **engine.get_sample_lyrics()})
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route("/api/studio/text_to_song/capabilities", methods=["GET"])
+def api_studio_text_to_song_capabilities():
+    try:
+        engine = _get_text_to_song_engine()
+        return jsonify({"success": True, **engine.get_text_to_song_capabilities()})
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route("/api/studio/text_to_song/upload_reference", methods=["POST"])
+def api_studio_text_to_song_upload_reference():
+    try:
+        f = request.files.get("file")
+        if not f or not f.filename:
+            return jsonify({"error": "يرجى اختيار ملف موسيقى مرجعي (MP3/WAV)"}), 400
+        file_bytes = f.read()
+        if len(file_bytes) > 8 * 1024 * 1024:
+            return jsonify({"error": "حجم الملف المرجعي يتجاوز الحد الأقصى (8MB)"}), 400
+        engine = _get_text_to_song_engine()
+        res = engine.save_uploaded_reference_audio(file_bytes, f.filename)
+        return jsonify({"success": True, **res})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 400
+
+
+@app.route("/api/studio/text_to_song/upload_image", methods=["POST"])
+def api_studio_text_to_song_upload_image():
+    try:
+        f = request.files.get("file")
+        if not f or not f.filename:
+            return jsonify({"error": "يرجى اختيار صورة أولاً"}), 400
+        file_bytes = f.read()
+        if len(file_bytes) > 15 * 1024 * 1024:
+            return jsonify({"error": "حجم الصورة يتجاوز الحد الأقصى (15MB)"}), 400
+        engine = _get_text_to_song_engine()
+        res = engine.save_uploaded_scene_image(file_bytes, f.filename)
+        return jsonify({"success": True, **res})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 400
+
+
+@app.route("/api/studio/text_to_song/start", methods=["POST"])
+def api_studio_text_to_song_start():
+    try:
+        data = request.get_json(silent=True) or {}
+        engine = _get_text_to_song_engine()
+        res = engine.start_text_to_song_job(data)
+        return jsonify({"success": True, **res})
+    except ValueError as ve:
+        return jsonify({"success": False, "error": str(ve)}), 400
+    except Exception as e:
+        logger.error(f"Text to song start error: {e}", exc_info=True)
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route("/api/studio/text_to_song/edit/<job_id>", methods=["POST"])
+def api_studio_text_to_song_edit(job_id):
+    try:
+        data = request.get_json(silent=True) or {}
+        engine = _get_text_to_song_engine()
+        res = engine.edit_text_to_song_job(job_id, data)
+        return jsonify({"success": True, **res})
+    except ValueError as ve:
+        return jsonify({"success": False, "error": str(ve)}), 400
+    except Exception as e:
+        logger.error(f"Text to song edit error: {e}", exc_info=True)
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route("/api/studio/text_to_song/status/<job_id>", methods=["GET"])
+def api_studio_text_to_song_status(job_id):
+    engine = _get_text_to_song_engine()
+    st = engine.get_text_to_song_job_status(job_id)
+    if not st:
+        return jsonify({"error": "المهمة غير موجودة"}), 404
+    return jsonify(st)
+
+
+@app.route("/api/studio/text_to_song/jobs", methods=["GET"])
+def api_studio_text_to_song_jobs():
+    engine = _get_text_to_song_engine()
+    return jsonify({"success": True, "jobs": engine.list_text_to_song_jobs(limit=20)})
+
+
+@app.route("/api/studio/text_to_song/download/<job_id>/<artifact>", methods=["GET"])
+def api_studio_text_to_song_download(job_id, artifact):
+    engine = _get_text_to_song_engine()
+    item = engine.get_job_artifact_path(job_id, artifact)
+    if not item:
+        return jsonify({"error": "الملف المطلوب غير موجود أو المهمة لم تكتمل بعد"}), 404
+    file_path, download_name, mime_type = item
+    as_att = artifact not in ("audio", "video", "check") or request.args.get("dl") == "1"
+    return send_file(str(file_path), as_attachment=as_att, download_name=download_name, mimetype=mime_type, conditional=True)
+
+
 @app.route("/tools/excel/download/<path:filename>")
 def tools_excel_download(filename):
     """تحميل ملف Excel المُنشأ"""

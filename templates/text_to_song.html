@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>استوديو تحويل النص إلى أغنية وكليب فيديو | Lyria &amp; Gemini AI</title>
+  <style>
+    :root {
+      --bg: #0c0f1d;
+      --card: #15192e;
+      --card-2: #1c2240;
+      --border: #2c3560;
+      --text: #eef2ff;
+      --muted: #a1abc7;
+      --accent: #2dd4bf;
+      --accent-2: #ffd60a;
+      --accent-dark: #072220;
+      --ok: #2ecc71;
+      --run: #38bdf8;
+      --err: #ff6b6b;
+      --warn: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 14px 56px;
+      font-family: "Noto Kufi Arabic", "Cairo", "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at top left, #281a4a 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .container { max-width: 1080px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 18px;
+    }
+    header h1 { margin: 0; font-size: 1.55rem; color: var(--accent); }
+    header p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .nav-link {
+      background: var(--card-2); border: 1px solid var(--border); color: var(--text);
+      padding: 9px 14px; border-radius: 10px; text-decoration: none; font-size: 0.88rem; font-weight: 700;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; margin-bottom: 16px; box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+    }
+    .cap-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .cap-item {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 999px;
+      padding: 4px 12px; font-size: 0.78rem; color: #dbe4ff;
+    }
+    .cap-item.ok { border-color: rgba(46,204,113,0.5); color: #86efac; }
+    .cap-item.warn { border-color: rgba(251,191,36,0.5); color: #fde68a; }
+    .notice-box {
+      background: rgba(251,191,36,0.10); border: 1px solid rgba(251,191,36,0.45); color: #fef3c7;
+      padding: 10px 13px; border-radius: 10px; font-size: 0.84rem; margin-bottom: 12px;
+    }
+    .err-box {
+      background: rgba(255,107,107,0.12); border: 1px solid var(--err); color: #ffd1d1;
+      padding: 10px 13px; border-radius: 10px; margin-bottom: 12px; display: none; font-size: 0.88rem;
+    }
+    .genre-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; margin-bottom: 14px;
+    }
+    .genre-btn {
+      background: var(--card-2); border: 1px solid var(--border); color: var(--text);
+      padding: 10px 8px; border-radius: 12px; cursor: pointer; font-family: inherit;
+      font-size: 0.84rem; font-weight: 700; text-align: center; transition: 0.15s;
+    }
+    .genre-btn:hover { border-color: var(--accent); }
+    .genre-btn.active {
+      background: linear-gradient(135deg, rgba(45,212,191,0.22), rgba(76,29,149,0.38));
+      border-color: var(--accent); color: #99f6e4;
+    }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 12px;
+    }
+    label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 5px; color: #dbe4ff; }
+    input[type="text"], select, textarea {
+      width: 100%; background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 10px; color: var(--text); padding: 9px 12px; font-family: inherit;
+      font-size: 0.92rem; outline: none;
+    }
+    input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    textarea { min-height: 185px; resize: vertical; line-height: 1.85; }
+    .tag-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .tag-btn {
+      background: #232a4f; border: 1px solid var(--border); color: #c7d2fe;
+      border-radius: 8px; padding: 4px 10px; font-family: inherit; font-size: 0.78rem;
+      font-weight: 700; cursor: pointer;
+    }
+    .tag-btn:hover { border-color: var(--accent-2); color: var(--accent-2); }
+    .inst-wrap { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .inst-chip {
+      background: var(--card-2); border: 1px solid var(--border); color: var(--muted);
+      border-radius: 999px; padding: 5px 12px; font-size: 0.8rem; cursor: pointer; user-select: none;
+      font-family: inherit; font-weight: 700;
+    }
+    .inst-chip.active { background: rgba(255,214,10,0.16); border-color: var(--accent-2); color: #fde047; }
+    .upload-row {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 12px;
+      padding-top: 12px; border-top: 1px dashed var(--border);
+    }
+    .small-note { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    button, .btn-link {
+      border: none; border-radius: 10px; padding: 10px 18px; font-family: inherit;
+      font-size: 0.9rem; font-weight: 700; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 7px;
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #2dd4bf, #0d9488); color: var(--accent-dark); }
+    .btn-gold { background: linear-gradient(135deg, #ffd60a, #f59e0b); color: #141418; }
+    .btn-secondary { background: #262e54; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(255,107,107,0.15); color: #fecaca; border: 1px solid rgba(255,107,107,0.4); }
+    .progress-wrap { background: #0c0f1a; border: 1px solid var(--border); border-radius: 999px; height: 15px; overflow: hidden; margin-top: 8px; }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #2dd4bf, #ffd60a); transition: width 0.35s ease; }
+    .step-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 7px; }
+    .step-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-size: 0.86rem;
+    }
+    .step-item.running { border-color: var(--run); }
+    .step-item.done { border-color: rgba(46,204,113,0.55); }
+    .step-item.error { border-color: var(--err); }
+    .badge { font-size: 0.74rem; padding: 2px 9px; border-radius: 999px; background: #28305a; color: var(--muted); }
+    .step-item.running .badge { color: #7dd3fc; }
+    .step-item.done .badge { color: #86efac; }
+    .step-item.error .badge { color: #fca5a5; }
+    .logs {
+      margin-top: 10px; background: #090c17; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; max-height: 150px; overflow-y: auto; font-size: 0.78rem; color: #b7c4e6;
+    }
+    audio, video { width: 100%; border-radius: 12px; margin-top: 8px; border: 1px solid var(--border); background: #000; }
+    audio { background: #1c2240; }
+    .downloads { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .edit-box {
+      margin-top: 14px; padding: 12px; border-radius: 12px; background: var(--card-2);
+      border: 1px solid var(--border);
+    }
+    .check-preview { width: 100%; border-radius: 10px; border: 1px solid var(--border); margin-top: 12px; display: none; }
+    .jobs-list { display: grid; gap: 8px; }
+    .job-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 0.84rem;
+    }
+    .hidden { display: none; }
+    .check-line { display: flex; align-items: center; gap: 8px; margin-top: 8px; cursor: pointer; font-weight: 700; font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>استوديو تحويل النص إلى أغنية وكليب فيديو</h1>
+        <p>اختر نوع الأغنية (حماسية، وطنية، رقص، حزن، شيلة...) والأصوات والآلات، ثم لحّنها وحوّلها إلى كليب MP4 جاهز للتحميل.</p>
+      </div>
+      <a class="nav-link" href="/">العودة إلى الرئيسية</a>
+    </header>
+
+    <div class="card">
+      <div id="capBar" class="cap-bar">
+        <span class="cap-item">جاري فحص مفاتيح الذكاء الاصطناعي...</span>
+      </div>
+      <div id="billingNotice" class="notice-box hidden"></div>
+      <div id="errBox" class="err-box"></div>
+
+      <label>1) اختر نوع وطابع الأغنية (يضبط الصوت والآلات والسرعة تلقائياً):</label>
+      <div id="genreGrid" class="genre-grid"></div>
+
+      <div class="grid">
+        <div>
+          <label for="titleInput">عنوان الأغنية</label>
+          <input type="text" id="titleInput" placeholder="مثال: فجر العزيمة" />
+        </div>
+        <div>
+          <label for="vocalTypeSelect">نوع الصوت الغنائي</label>
+          <select id="vocalTypeSelect"></select>
+        </div>
+        <div>
+          <label for="vocalToneSelect">أسلوب وطابع الأداء</label>
+          <select id="vocalToneSelect"></select>
+        </div>
+        <div>
+          <label for="ttsVoiceSelect">صوت الأداء الاحتياطي (Gemini TTS)</label>
+          <select id="ttsVoiceSelect"></select>
+        </div>
+      </div>
+
+      <label>2) الآلات الموسيقية (اختر واحدة أو أكثر):</label>
+      <div id="instWrap" class="inst-wrap"></div>
+
+      <div class="grid">
+        <div>
+          <label for="bpmRange">سرعة الإيقاع (BPM): <span id="bpmVal" style="color:var(--accent-2);">126</span></label>
+          <input type="range" id="bpmRange" min="55" max="160" value="126" />
+        </div>
+        <div>
+          <label for="durationSelect">المدة المستهدفة</label>
+          <select id="durationSelect">
+            <option value="45">45 ثانية</option>
+            <option value="60" selected>دقيقة واحدة</option>
+            <option value="90">دقيقة ونصف</option>
+            <option value="120">دقيقتان</option>
+            <option value="180">3 دقائق</option>
+          </select>
+        </div>
+        <div>
+          <label for="formatSelect">صيغة ملف الصوت</label>
+          <select id="formatSelect">
+            <option value="mp3" selected>MP3 (خفيف وسريع)</option>
+            <option value="wav">WAV (جودة استوديو عالية)</option>
+          </select>
+        </div>
+        <div>
+          <label for="modeSelect">محرّك التلحين</label>
+          <select id="modeSelect">
+            <option value="auto" selected>تلقائي (Lyria الغنائي → Gemini TTS الفوري)</option>
+            <option value="lyria_only">Lyria فقط (غناء ولحن AI حقيقي — يحتاج مفتاح مدفوع)</option>
+            <option value="tts_performance">أداء إلقائي/إنشادي فوري + إيقاع FFmpeg (مجاني)</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="lyricsInput">3) كلمات الأغنية (اضغط على الأزرار لتنظيم المقاطع بسهولة):</label>
+      <div class="tag-bar">
+        <button type="button" class="tag-btn" data-tag="[Intro]">+ مقدمة [Intro]</button>
+        <button type="button" class="tag-btn" data-tag="[Verse 1]">+ مقطع [Verse]</button>
+        <button type="button" class="tag-btn" data-tag="[Pre-Chorus]">+ تمهيد [Pre-Chorus]</button>
+        <button type="button" class="tag-btn" data-tag="[Chorus]">+ لازمة [Chorus]</button>
+        <button type="button" class="tag-btn" data-tag="[Bridge]">+ جسر [Bridge]</button>
+        <button type="button" class="tag-btn" data-tag="[Outro]">+ خاتمة [Outro]</button>
+      </div>
+      <textarea id="lyricsInput" placeholder="اكتب كلمات الأغنية هنا... يمكنك البدء بـ [Verse] للمقطع و[Chorus] للازمة."></textarea>
+
+      <div class="grid" style="margin-top:10px;">
+        <div>
+          <label for="notesInput">توجيهات تلحين إضافية (اختياري)</label>
+          <input type="text" id="notesInput" placeholder="مثال: بداية هادئة بالعود ثم تصاعد قوي في اللازمة" />
+        </div>
+        <div>
+          <label for="resolutionSelect">دقة كليب الفيديو</label>
+          <select id="resolutionSelect">
+            <option value="720p" selected>1280×720 (HD أفقي)</option>
+            <option value="1080p">1920×1080 (Full HD أفقي)</option>
+            <option value="9:16">720×1280 (عمودي ريلز/شورتس)</option>
+          </select>
+        </div>
+        <div>
+          <label for="imageModeSelect">مصدر مشاهد الفيديو</label>
+          <select id="imageModeSelect">
+            <option value="auto" selected>تلقائي (Gemini Image ثم صور حقيقية دائمة)</option>
+            <option value="real_photo">صور فوتوغرافية حقيقية (Wikipedia/Wikimedia)</option>
+            <option value="card_only">بطاقات سينمائية نصية فقط</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="check-line">
+        <input type="checkbox" id="makeVideoCheck" checked />
+        إنشاء كليب فيديو MP4 بمشاهد صور حقيقية متزامنة مع الأغنية وكلماتها
+      </label>
+
+      <div class="upload-row">
+        <div>
+          <label for="refAudioInput">رفع لحن مرجعي اختياري (موسيقى فقط بدون غناء — MP3/WAV)</label>
+          <input type="file" id="refAudioInput" accept=".mp3,.wav,audio/mpeg,audio/wav" />
+          <div id="refAudioStatus" class="small-note">يُستخدم مع Lyria-4 لبناء التوزيع الموسيقي على إيقاعك.</div>
+        </div>
+        <div>
+          <label for="imagesInput">رفع صور مخصصة لمشاهد الكليب بالترتيب (اختياري)</label>
+          <input type="file" id="imagesInput" accept="image/*" multiple />
+          <div id="imagesStatus" class="small-note">أي مشهد بلا صورة مرفوعة سيُجلب له تلقائياً من مولّد الصور الحقيقي.</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="startBtn" type="button" class="btn-primary">تلحين وإنتاج الأغنية والكليب الآن</button>
+        <button id="sampleBtn" type="button" class="btn-secondary">تحميل نموذج كلمات</button>
+        <button id="clearBtn" type="button" class="btn-danger">مسح الحقول</button>
+      </div>
+    </div>
+
+    <div id="progressCard" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <strong id="progressLabel">جاري التحضير...</strong>
+        <strong id="progressPct" style="color:var(--accent-2);">0%</strong>
+      </div>
+      <div class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
+      <ul id="stepsList" class="step-list"></ul>
+      <div id="logsBox" class="logs"></div>
+    </div>
+
+    <div id="resultCard" class="card hidden">
+      <h3 style="margin:0 0 8px;color:var(--ok);">تم إنتاج الأغنية بنجاح</h3>
+      <div id="resultMeta" class="small-note" style="margin-bottom:6px;"></div>
+      <div id="resultNote" class="notice-box hidden"></div>
+
+      <label style="margin-top:8px;">استماع للأغنية:</label>
+      <audio id="resultAudio" controls preload="metadata"></audio>
+
+      <div id="videoWrap" class="hidden" style="margin-top:14px;">
+        <label>معاينة كليب الفيديو MP4:</label>
+        <video id="resultVideo" controls playsinline preload="metadata"></video>
+      </div>
+
+      <div id="downloadsBox" class="downloads"></div>
+
+      <div class="edit-box">
+        <label for="editInstructionInput">تعديل اللحن والتوزيع لهذه الأغنية:</label>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <input type="text" id="editInstructionInput" style="flex:1;min-width:220px;" placeholder="مثال: ارفع الحماس في اللازمة وأضف دفوفاً وإيقاعاً أسرع" />
+          <button id="editBtn" type="button" class="btn-gold">تطبيق التعديل</button>
+        </div>
+        <div id="editHint" class="small-note"></div>
+      </div>
+
+      <img id="checkPreview" class="check-preview" alt="لوحة معاينة مشاهد الكليب" />
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;font-size:1.05rem;">الأغاني السابقة</h3>
+        <button id="refreshJobsBtn" type="button" class="btn-secondary" style="padding:6px 12px;font-size:0.8rem;">تحديث</button>
+      </div>
+      <div id="jobsList" class="jobs-list"><div class="small-note">لا توجد أغاني بعد.</div></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const el = (id) => document.getElementById(id);
+      let presetsData = null;
+      let selectedGenre = "enthusiastic";
+      let selectedInstruments = new Set(["epic_drums", "orchestra", "oud"]);
+      let uploadedRefId = "";
+      let uploadedImageIds = [];
+      let activeJobId = "";
+      let pollTimer = null;
+
+      function showErr(msg) {
+        const box = el("errBox");
+        if (!msg) { box.style.display = "none"; box.textContent = ""; return; }
+        box.textContent = msg;
+        box.style.display = "block";
+      }
+
+      function fillSelect(sel, items, selectedId) {
+        sel.textContent = "";
+        (items || []).forEach((it) => {
+          const opt = document.createElement("option");
+          opt.value = it.id;
+          opt.textContent = it.label;
+          if (it.id === selectedId) opt.selected = true;
+          sel.appendChild(opt);
+        });
+      }
+
+      function applyGenrePreset(genreId) {
+        selectedGenre = genreId;
+        const g = (presetsData?.genres || []).find((x) => x.id === genreId);
+        document.querySelectorAll(".genre-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.genre === genreId);
+        });
+        if (!g) return;
+        el("vocalTypeSelect").value = g.default_vocal_type;
+        el("vocalToneSelect").value = g.default_vocal_tone;
+        el("ttsVoiceSelect").value = g.default_tts_voice;
+        el("bpmRange").value = String(g.default_bpm);
+        el("bpmVal").textContent = String(g.default_bpm);
+        selectedInstruments = new Set(g.default_instruments || []);
+        renderInstruments();
+      }
+
+      function renderInstruments() {
+        const wrap = el("instWrap");
+        wrap.textContent = "";
+        (presetsData?.instruments || []).forEach((inst) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "inst-chip" + (selectedInstruments.has(inst.id) ? " active" : "");
+          btn.textContent = inst.label;
+          btn.addEventListener("click", () => {
+            if (selectedInstruments.has(inst.id)) selectedInstruments.delete(inst.id);
+            else selectedInstruments.add(inst.id);
+            btn.classList.toggle("active", selectedInstruments.has(inst.id));
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      async function loadPresetsAndCaps() {
+        try {
+          const [prRes, capRes] = await Promise.all([
+            fetch("/api/studio/text_to_song/presets"),
+            fetch("/api/studio/text_to_song/capabilities"),
+          ]);
+          const pr = await prRes.json();
+          if (pr.success) {
+            presetsData = pr;
+            const gg = el("genreGrid");
+            gg.textContent = "";
+            pr.genres.forEach((g) => {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = "genre-btn" + (g.id === selectedGenre ? " active" : "");
+              b.dataset.genre = g.id;
+              b.textContent = g.label;
+              b.addEventListener("click", () => applyGenrePreset(g.id));
+              gg.appendChild(b);
+            });
+            fillSelect(el("vocalTypeSelect"), pr.vocal_types, "male");
+            fillSelect(el("vocalToneSelect"), pr.vocal_tones, "powerful");
+            fillSelect(el("ttsVoiceSelect"), pr.tts_voices, "Fenrir");
+            applyGenrePreset("enthusiastic");
+          }
+
+          const cap = await capRes.json();
+          const bar = el("capBar");
+          bar.textContent = "";
+          const ai = cap.ai || {};
+          const items = [
+            { text: "مفاتيح Gemini: " + (ai.gemini_keys_ready ?? 0) + "/" + (ai.gemini_keys_total ?? 0), ok: (ai.gemini_keys_ready || 0) > 0 },
+            { text: "أصوات Gemini TTS: " + (cap.tts_voices_count || 5), ok: (ai.gemini_keys_total || 0) > 0 },
+            { text: "Lyria-4 جاهز للفحص: " + (ai.gemini_music_keys_ready ?? 0), ok: (ai.gemini_music_keys_ready || 0) > 0 },
+            { text: "FFmpeg: " + (cap.ffmpeg_ready ? "جاهز" : "غير متوفر"), ok: Boolean(cap.ffmpeg_ready) },
+            { text: "صور حقيقية دائمة: Wikipedia/Wikimedia", ok: true },
+          ];
+          items.forEach((it) => {
+            const s = document.createElement("span");
+            s.className = "cap-item " + (it.ok ? "ok" : "warn");
+            s.textContent = it.text;
+            bar.appendChild(s);
+          });
+          const notice = el("billingNotice");
+          notice.textContent =
+            "مرتبط مباشرة بمفاتيح المشروع: في الوضع التلقائي يحاول المحرك التلحين والغناء الحقيقي عبر Lyria-4 أولاً (يحتاج مفتاح Gemini مُفعّل عليه الفوترة). " +
+            "وإذا كانت المفاتيح الحالية على الباقة المجانية، ينتقل تلقائياً وبوضوح إلى وضع الأداء الإلقائي/الإنشادي عبر Gemini TTS النشط + إيقاع FFmpeg مخصص لكل نوع أغنية، مع إنتاج كليب الفيديو الكامل.";
+          notice.classList.remove("hidden");
+        } catch (err) {
+          showErr("تعذر قراءة إعدادات الاستوديو: " + err.message);
+        }
+      }
+
+      document.querySelectorAll(".tag-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const ta = el("lyricsInput");
+          const tag = btn.dataset.tag;
+          const prefix = ta.value && !ta.value.endsWith("\n") ? "\n\n" : "";
+          ta.value += prefix + tag + "\n";
+          ta.focus();
+        });
+      });
+
+      el("bpmRange").addEventListener("input", () => {
+        el("bpmVal").textContent = el("bpmRange").value;
+      });
+
+      el("sampleBtn").addEventListener("click", async () => {
+        const res = await fetch("/api/studio/text_to_song/example");
+        const d = await res.json();
+        if (d.success) {
+          el("titleInput").value = d.title || "";
+          el("lyricsInput").value = d.lyrics || "";
+          if (d.genre) applyGenrePreset(d.genre);
+        }
+      });
+
+      el("clearBtn").addEventListener("click", () => {
+        el("titleInput").value = "";
+        el("lyricsInput").value = "";
+        el("notesInput").value = "";
+        uploadedRefId = "";
+        uploadedImageIds = [];
+        el("refAudioStatus").textContent = "يُستخدم مع Lyria-4 لبناء التوزيع الموسيقي على إيقاعك.";
+        el("imagesStatus").textContent = "أي مشهد بلا صورة مرفوعة سيُجلب له تلقائياً من مولّد الصور الحقيقي.";
+        showErr("");
+      });
+
+      el("refAudioInput").addEventListener("change", async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const fd = new FormData();
+        fd.append("file", f);
+        el("refAudioStatus").textContent = "جاري رفع المرجع الموسيقي...";
+        const res = await fetch("/api/studio/text_to_song/upload_reference", { method: "POST", body: fd });
+        const d = await res.json();
+        if (d.success) {
+          uploadedRefId = d.reference_id;
+          el("refAudioStatus").textContent = "تم رفع المرجع: " + d.filename + " (" + d.duration_sec + " ث)";
+        } else {
+          el("refAudioStatus").textContent = "فشل الرفع: " + (d.error || "خطأ");
+        }
+      });
+
+      el("imagesInput").addEventListener("change", async (e) => {
+        const files = Array.from(e.target.files || []).slice(0, 12);
+        uploadedImageIds = [];
+        if (!files.length) return;
+        el("imagesStatus").textContent = "جاري رفع " + files.length + " صور...";
+        for (const f of files) {
+          const fd = new FormData();
+          fd.append("file", f);
+          const res = await fetch("/api/studio/text_to_song/upload_image", { method: "POST", body: fd });
+          const d = await res.json();
+          if (d.success) uploadedImageIds.push(d.image_id);
+        }
+        el("imagesStatus").textContent = "تم رفع " + uploadedImageIds.length + " صور مخصصة.";
+      });
+
+      function renderProgress(st) {
+        el("progressCard").classList.remove("hidden");
+        el("progressLabel").textContent = st.message || "جاري المعالجة...";
+        el("progressPct").textContent = (st.progress || 0) + "%";
+        el("progressBar").style.width = (st.progress || 0) + "%";
+
+        const ul = el("stepsList");
+        ul.textContent = "";
+        (st.steps || []).forEach((s) => {
+          const li = document.createElement("li");
+          li.className = "step-item " + (s.status || "");
+          const name = document.createElement("span");
+          name.textContent = s.label;
+          const badge = document.createElement("span");
+          badge.className = "badge";
+          badge.textContent = s.status === "done" ? "مكتمل" : s.status === "running" ? "جاري..." : s.status === "error" ? "خطأ" : "بالانتظار";
+          li.appendChild(name);
+          li.appendChild(badge);
+          ul.appendChild(li);
+        });
+
+        const logs = el("logsBox");
+        logs.textContent = "";
+        (st.logs || []).slice(-18).forEach((ln) => {
+          const div = document.createElement("div");
+          div.textContent = ln;
+          logs.appendChild(div);
+        });
+        logs.scrollTop = logs.scrollHeight;
+      }
+
+      function renderResult(st) {
+        activeJobId = st.job_id;
+        el("resultCard").classList.remove("hidden");
+        el("resultMeta").textContent =
+          "النوع: " + (st.genre_label || st.genre || "") +
+          " | المحرّك: " + (st.audio_engine || "-") +
+          " | المدة: " + (st.duration_sec || 0) + " ثانية" +
+          " | الإيقاع: " + (st.bpm || "-") + " BPM";
+
+        const noteEl = el("resultNote");
+        if (st.note) {
+          noteEl.textContent = st.note;
+          noteEl.classList.remove("hidden");
+        } else {
+          noteEl.classList.add("hidden");
+        }
+
+        const arts = st.artifacts || {};
+        if (arts.audio) {
+          el("resultAudio").src = arts.audio + "?t=" + Date.now();
+        }
+        const vWrap = el("videoWrap");
+        if (arts.video) {
+          vWrap.classList.remove("hidden");
+          el("resultVideo").src = arts.video + "?t=" + Date.now();
+        } else {
+          vWrap.classList.add("hidden");
+        }
+
+        const dlBox = el("downloadsBox");
+        dlBox.textContent = "";
+        const labels = {
+          audio: "تحميل الأغنية (" + (st.audio_format || "MP3").toUpperCase() + ")",
+          video: "تحميل فيديو الكليب (MP4)",
+          lyrics: "تحميل الكلمات (TXT)",
+          plan: "خطة التلحين والمشاهد (JSON)",
+          check: "لوحة معاينة المشاهد (PNG)",
+          zip: "تحميل الحزمة الكاملة (ZIP)",
+        };
+        Object.keys(labels).forEach((k) => {
+          if (!arts[k]) return;
+          const a = document.createElement("a");
+          a.className = "btn-link " + (k === "audio" || k === "video" ? "btn-primary" : "btn-secondary");
+          a.href = arts[k] + (k === "audio" || k === "video" || k === "check" ? "?dl=1" : "");
+          a.textContent = labels[k];
+          dlBox.appendChild(a);
+        });
+
+        const chk = el("checkPreview");
+        if (arts.check) {
+          chk.src = arts.check + "?t=" + Date.now();
+          chk.style.display = "block";
+        } else {
+          chk.style.display = "none";
+        }
+
+        el("editHint").textContent = st.lyria_edit_supported
+          ? "يدعم التعديل المتسلسل المباشر عبر Lyria-4 (previous_interaction_id)."
+          : "سيُعاد إنتاج نسخة محدّثة بالتعليمات الجديدة وبنفس الكلمات والنوع.";
+      }
+
+      async function pollJob(jobId) {
+        if (pollTimer) clearInterval(pollTimer);
+        const tick = async () => {
+          try {
+            const res = await fetch("/api/studio/text_to_song/status/" + encodeURIComponent(jobId));
+            if (!res.ok) return;
+            const st = await res.json();
+            renderProgress(st);
+            if (st.status === "completed") {
+              clearInterval(pollTimer);
+              pollTimer = null;
+              el("startBtn").disabled = false;
+              el("editBtn").disabled = false;
+              renderResult(st);
+              loadJobs();
+            } else if (st.status === "failed") {
+              clearInterval(pollTimer);
+              pollTimer = null;
+              el("startBtn").disabled = false;
+              el("editBtn").disabled = false;
+              showErr(st.error || "فشلت عملية إنتاج الأغنية.");
+              loadJobs();
+            }
+          } catch (_e) {}
+        };
+        await tick();
+        pollTimer = setInterval(tick, 1800);
+      }
+
+      async function loadJobs() {
+        try {
+          const res = await fetch("/api/studio/text_to_song/jobs");
+          const d = await res.json();
+          const list = el("jobsList");
+          list.textContent = "";
+          const jobs = d.jobs || [];
+          if (!jobs.length) {
+            const empty = document.createElement("div");
+            empty.className = "small-note";
+            empty.textContent = "لا توجد أغاني بعد.";
+            list.appendChild(empty);
+            return;
+          }
+          jobs.forEach((j) => {
+            const row = document.createElement("div");
+            row.className = "job-row";
+            const info = document.createElement("div");
+            info.textContent = (j.title || j.job_id) + " — " + (j.genre_label || "") + " (" + (j.status === "completed" ? "مكتمل" : j.status === "failed" ? "فشل" : j.progress + "%") + ")";
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn-secondary";
+            btn.style.padding = "5px 12px";
+            btn.style.fontSize = "0.78rem";
+            btn.textContent = "فتح";
+            btn.addEventListener("click", async () => {
+              const sres = await fetch("/api/studio/text_to_song/status/" + encodeURIComponent(j.job_id));
+              if (!sres.ok) return;
+              const st = await sres.json();
+              renderProgress(st);
+              if (st.status === "completed") renderResult(st);
+              else if (st.status === "running") pollJob(j.job_id);
+            });
+            row.appendChild(info);
+            row.appendChild(btn);
+            list.appendChild(row);
+          });
+        } catch (_e) {}
+      }
+
+      el("startBtn").addEventListener("click", async () => {
+        showErr("");
+        const payload = {
+          title: el("titleInput").value.trim(),
+          lyrics: el("lyricsInput").value.trim(),
+          genre: selectedGenre,
+          vocal_type: el("vocalTypeSelect").value,
+          vocal_tone: el("vocalToneSelect").value,
+          tts_voice: el("ttsVoiceSelect").value,
+          instruments: Array.from(selectedInstruments),
+          bpm: Number(el("bpmRange").value || 120),
+          duration_sec: Number(el("durationSelect").value || 60),
+          output_format: el("formatSelect").value,
+          generation_mode: el("modeSelect").value,
+          custom_notes: el("notesInput").value.trim(),
+          reference_id: uploadedRefId,
+          make_video: el("makeVideoCheck").checked,
+          resolution: el("resolutionSelect").value,
+          image_mode: el("imageModeSelect").value,
+          uploaded_image_ids: uploadedImageIds,
+        };
+        if (!payload.lyrics && payload.vocal_type !== "instrumental") {
+          showErr("يرجى كتابة كلمات الأغنية أولاً أو اختيار موسيقى فقط.");
+          return;
+        }
+        el("startBtn").disabled = true;
+        el("resultCard").classList.add("hidden");
+        try {
+          const res = await fetch("/api/studio/text_to_song/start", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const d = await res.json();
+          if (!d.success) {
+            el("startBtn").disabled = false;
+            showErr(d.error || "تعذر بدء المهمة.");
+            return;
+          }
+          activeJobId = d.job_id;
+          pollJob(d.job_id);
+        } catch (err) {
+          el("startBtn").disabled = false;
+          showErr("خطأ بالاتصال: " + err.message);
+        }
+      });
+
+      el("editBtn").addEventListener("click", async () => {
+        if (!activeJobId) return;
+        const instruction = el("editInstructionInput").value.trim();
+        if (!instruction) { showErr("اكتب التعديل المطلوب أولاً."); return; }
+        showErr("");
+        el("editBtn").disabled = true;
+        try {
+          const res = await fetch("/api/studio/text_to_song/edit/" + encodeURIComponent(activeJobId), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              instruction,
+              bpm: Number(el("bpmRange").value || 120),
+              tts_voice: el("ttsVoiceSelect").value,
+              make_video: el("makeVideoCheck").checked,
+            }),
+          });
+          const d = await res.json();
+          if (!d.success) {
+            el("editBtn").disabled = false;
+            showErr(d.error || "تعذر تنفيذ التعديل.");
+            return;
+          }
+          activeJobId = d.job_id;
+          pollJob(d.job_id);
+        } catch (err) {
+          el("editBtn").disabled = false;
+          showErr("خطأ بالاتصال: " + err.message);
+        }
+      });
+
+      el("refreshJobsBtn").addEventListener("click", loadJobs);
+
+      loadPresetsAndCaps();
+      loadJobs();
+    })();
+  </script>
+</body>
+</html>

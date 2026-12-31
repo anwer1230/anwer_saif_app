@@ -15672,6 +15672,26 @@ def api_studio_text_to_song_upload_reference():
         return jsonify({"error": str(e)}), 400
 
 
+@app.route("/api/studio/text_to_song/analyze_video_ref", methods=["POST"])
+def api_studio_text_to_song_analyze_video_ref():
+    """رفع أي فيديو أو مقطع صوتي وتحليل اللحن والنوع والإيقاع والتأثيرات والآلات لمحاكاته في الأغنية."""
+    try:
+        f = request.files.get("file")
+        if not f or not f.filename:
+            return jsonify({"success": False, "error": "يرجى اختيار ملف فيديو أو صوت أولاً"}), 400
+        file_bytes = f.read()
+        if len(file_bytes) > 60 * 1024 * 1024:
+            return jsonify({"success": False, "error": "حجم الملف يتجاوز الحد الأقصى (60MB)"}), 400
+        engine = _get_text_to_song_engine()
+        res = engine.analyze_reference_video(file_bytes, f.filename)
+        return jsonify({"success": True, **res})
+    except ValueError as ve:
+        return jsonify({"success": False, "error": str(ve)}), 400
+    except Exception as e:
+        logger.error(f"Text to song video ref analysis error: {e}", exc_info=True)
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
 @app.route("/api/studio/text_to_song/upload_image", methods=["POST"])
 def api_studio_text_to_song_upload_image():
     try:

@@ -934,6 +934,89 @@ def call_studio_music_bytes(
     return None, "", "", "", "", last_err or "lyria_unavailable"
 
 
+def call_studio_audio_analysis_json(
+    audio_bytes: bytes,
+    *,
+    mime_type: str = "audio/mp3",
+    prompt: str = "",
+    timeout_per_req: float = 40.0,
+) -> Tuple[Optional[Dict[str, Any]], str]:
+    """
+    تحليل مقطع صوتي مستخرج من فيديو أو ملف صوتي عبر الاستماع الفعلي لنماذج Gemini متعددة الوسائط.
+    يُرتب gemini-3-flash-preview أولاً لأنه الأدق في رصد الإيقاع والطبول والآلات والتأثيرات.
+    """
+    if not audio_bytes or len(audio_bytes) < 512:
+        return None, "audio_empty"
+    if not (prompt or "").strip():
+        return None, "prompt_empty"
+
+    all_keys = get_gemini_keys()
+    keys_order = _ordered_keys_for_attempt(all_keys)
+    if not keys_order:
+        return None, "no_gemini_keys"
+
+    norm_mime = (mime_type or "audio/mp3").strip().lower()
+    if norm_mime == "audio/mpeg":
+        norm_mime = "audio/mp3"
+    b64_audio = base64.b64encode(audio_bytes).decode("ascii")
+    candidates = ["gemini-3-flash-preview", "gemini-3.5-flash-lite", "gemini-flash-lite-latest"]
+
+    last_err = ""
+    for key in keys_order:
+        for model in _available_models(candidates):
+            try:
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+                resp = requests.post(
+                    url,
+                    headers={"Content-Type": "application/json", "X-goog-api-key": key},
+                    json={
+                        "contents": [{
+                            "role": "user",
+                            "parts": [
+                                {"inlineData": {"mimeType": norm_mime, "data": b64_audio}},
+                                {"text": prompt},
+                            ],
+                        }],
+                        "generationConfig": {
+                            "responseMimeType": "application/json",
+                            "temperature": 0.15,
+                            "maxOutputTokens": 2048,
+                        },
+                    },
+                    timeout=timeout_per_req,
+                )
+                if resp.status_code == 200:
+                    data = resp.json()
+                    parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+                    raw_txt = "".join(str(p.get("text") or "") for p in parts).strip()
+                    if raw_txt:
+                        cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_txt, flags=re.IGNORECASE).strip()
+                        try:
+                            parsed = json.loads(cleaned)
+                            if isinstance(parsed, dict):
+                                return parsed, model
+                        except Exception:
+                            m = re.search(r"\{[\s\S]*\}", cleaned)
+                            if m:
+                                parsed = json.loads(m.group(0))
+                                if isinstance(parsed, dict):
+                                    return parsed, model
+                    last_err = f"invalid_json ({model})"
+                elif resp.status_code == 404:
+                    _mark_model_unavailable(model)
+                    last_err = f"HTTP 404 ({model})"
+                elif resp.status_code in (403, 429):
+                    _mark_key_cooldown(key, _KEY_COOLDOWN_SEC)
+                    last_err = f"HTTP {resp.status_code}"
+                    break
+                else:
+                    last_err = f"HTTP {resp.status_code}: {resp.text[:140]}"
+            except Exception as exc:
+                last_err = str(exc)[:140]
+                continue
+    return None, last_err or "audio_analysis_failed"
+
+
 def get_studio_ai_status() -> Dict[str, Any]:
     """إرجاع حالة آمنة لمفاتيح الذكاء الاصطناعي والنماذج دون كشف أي أسرار."""
     all_keys = get_gemini_keys()

@@ -147,6 +147,17 @@
     }
     .hidden { display: none; }
     .check-line { display: flex; align-items: center; gap: 8px; margin-top: 8px; cursor: pointer; font-weight: 700; font-size: 0.88rem; }
+    .ref-video-box {
+      background: linear-gradient(135deg, rgba(45,212,191,0.08), rgba(76,29,149,0.22));
+      border: 1px dashed rgba(45,212,191,0.55); border-radius: 14px; padding: 14px; margin-bottom: 16px;
+    }
+    .ref-analysis-card {
+      margin-top: 12px; background: var(--card-2); border: 1px solid rgba(45,212,191,0.45);
+      border-radius: 12px; padding: 12px; display: grid; gap: 6px; font-size: 0.84rem;
+    }
+    .ref-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; margin-top: 6px; }
+    .ref-stat { background: #12162b; border: 1px solid var(--border); border-radius: 9px; padding: 7px 10px; }
+    .ref-stat strong { color: var(--accent-2); display: block; font-size: 0.76rem; }
   </style>
 </head>
 <body>
@@ -165,6 +176,43 @@
       </div>
       <div id="billingNotice" class="notice-box hidden"></div>
       <div id="errBox" class="err-box"></div>
+
+      <div class="ref-video-box">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+          <div>
+            <strong style="color:var(--accent);font-size:0.96rem;">محاكاة اللحن والإيقاع والنوع من فيديو مرجعي (اختياري)</strong>
+            <div class="small-note" style="margin:2px 0 0;">ارفع أي فيديو أو مقطع صوتي لتستمع إليه الأداة وتقرأ سرعة الإيقاع (BPM) والنوع والآلات والصدى والتأثيرات، ثم تضبط أغنيتك على نفس الأسلوب بدقة.</div>
+          </div>
+          <button id="clearVideoRefBtn" type="button" class="btn-danger hidden" style="padding:5px 12px;font-size:0.78rem;">إزالة المرجع</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <input type="file" id="videoRefInput" accept="video/*,audio/*,.mp4,.mov,.mkv,.webm,.avi,.m4v,.mp3,.wav,.m4a,.ogg,.aac" style="flex:1;min-width:220px;" />
+          <button id="analyzeVideoRefBtn" type="button" class="btn-gold" style="padding:8px 16px;font-size:0.86rem;">تحليل اللحن والإيقاع الآن</button>
+        </div>
+        <div id="videoRefStatus" class="small-note">يدعم ملفات الفيديو (MP4/MOV/MKV/WEBM/AVI) والصوت حتى 60MB.</div>
+        <div id="videoRefCard" class="ref-analysis-card hidden">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+            <strong id="refTitle" style="color:var(--ok);">تم تحليل المرجع بنجاح</strong>
+            <span id="refVocalBadge" class="badge"></span>
+          </div>
+          <div class="ref-grid">
+            <div class="ref-stat"><strong>النوع المكتشف</strong><span id="refGenreText">-</span></div>
+            <div class="ref-stat"><strong>الإيقاع (BPM) والمفتاح</strong><span id="refBpmText">-</span></div>
+            <div class="ref-stat"><strong>الطاقة / الصدى / البيس</strong><span id="refFxText">-</span></div>
+            <div class="ref-stat"><strong>الآلات المكتشفة</strong><span id="refInstText">-</span></div>
+          </div>
+          <div class="small-note" id="refMelodyText" style="color:#dbe4ff;"></div>
+          <div class="small-note" id="refEffectsText"></div>
+          <label class="check-line" style="margin-top:4px;">
+            <input type="checkbox" id="matchVideoEffectsCheck" checked />
+            تطبيق نفس الإيقاع واللحن والتأثيرات المكتشفة عند توليد الأغنية
+          </label>
+          <label class="check-line hidden" id="useVideoBgWrap" style="margin-top:2px;">
+            <input type="checkbox" id="useVideoBgMixCheck" checked />
+            دمج الموسيقى المستخرجة من الفيديو المرجعي مباشرةً كخلفية (متاح لأنها بدون غناء)
+          </label>
+        </div>
+      </div>
 
       <label>1) اختر نوع وطابع الأغنية (يضبط الصوت والآلات والسرعة تلقائياً):</label>
       <div id="genreGrid" class="genre-grid"></div>
@@ -335,6 +383,8 @@
       let selectedGenre = "enthusiastic";
       let selectedInstruments = new Set(["epic_drums", "orchestra", "oud"]);
       let uploadedRefId = "";
+      let videoRefId = "";
+      let videoRefData = null;
       let uploadedImageIds = [];
       let activeJobId = "";
       let pollTimer = null;
@@ -467,12 +517,91 @@
         }
       });
 
+      function clearVideoRef() {
+        videoRefId = "";
+        videoRefData = null;
+        el("videoRefInput").value = "";
+        el("videoRefCard").classList.add("hidden");
+        el("clearVideoRefBtn").classList.add("hidden");
+        el("useVideoBgWrap").classList.add("hidden");
+        el("videoRefStatus").textContent = "يدعم ملفات الفيديو (MP4/MOV/MKV/WEBM/AVI) والصوت حتى 60MB.";
+      }
+
+      el("clearVideoRefBtn").addEventListener("click", clearVideoRef);
+
+      el("analyzeVideoRefBtn").addEventListener("click", async () => {
+        const f = el("videoRefInput").files?.[0];
+        if (!f) { showErr("يرجى اختيار ملف فيديو أو صوت أولاً لتحليل لحنه وإيقاعه."); return; }
+        showErr("");
+        const btn = el("analyzeVideoRefBtn");
+        btn.disabled = true;
+        el("videoRefStatus").textContent = "جاري استخراج الصوت وتحليل اللحن والإيقاع والآلات والتأثيرات...";
+        try {
+          const fd = new FormData();
+          fd.append("file", f);
+          const res = await fetch("/api/studio/text_to_song/analyze_video_ref", { method: "POST", body: fd });
+          const d = await res.json();
+          if (!d.success) {
+            el("videoRefStatus").textContent = "تعذر التحليل: " + (d.error || "خطأ");
+            showErr(d.error || "تعذر تحليل الفيديو المرجعي.");
+            btn.disabled = false;
+            return;
+          }
+          videoRefId = d.video_ref_id;
+          videoRefData = d;
+          el("videoRefCard").classList.remove("hidden");
+          el("clearVideoRefBtn").classList.remove("hidden");
+          el("refTitle").textContent = "تم التحليل: " + (d.filename || "") + " (" + (d.duration_sec || 0) + " ث — " + (d.analyzer_model || "DSP") + ")";
+          el("refGenreText").textContent = d.genre_label_ar || d.genre_id || "-";
+          el("refBpmText").textContent = (d.bpm || "-") + " BPM | " + (d.musical_key || "auto");
+          el("refFxText").textContent = "طاقة: " + (d.energy_level || "-") + " | صدى: " + (d.reverb_level || "-") + " | بيس: " + (d.bass_boost || "-");
+          el("refInstText").textContent = d.instruments_ar || "-";
+          el("refMelodyText").textContent = "اللحن والبناء: " + (d.melody_notes_ar || "");
+          el("refEffectsText").textContent = "التأثيرات: " + (d.effects_ar || "") + " | المزاج: " + (d.mood_ar || "");
+
+          const badge = el("refVocalBadge");
+          if (d.has_vocals) {
+            badge.textContent = "يحتوي غناءً — محاكاة نصية دقيقة لـ Lyria";
+            badge.style.color = "#fde68a";
+            el("useVideoBgWrap").classList.add("hidden");
+          } else {
+            badge.textContent = "موسيقى فقط — متوافق كمرجع صوتي مباشر";
+            badge.style.color = "#86efac";
+            el("useVideoBgWrap").classList.remove("hidden");
+          }
+
+          // تطبيق الإعدادات المكتشفة تلقائياً في النموذج (وتظل قابلة للتعديل اليدوي)
+          if (d.genre_id) applyGenrePreset(d.genre_id);
+          if (d.bpm) { el("bpmRange").value = String(d.bpm); el("bpmVal").textContent = String(d.bpm); }
+          if (d.vocal_type && el("vocalTypeSelect").querySelector("option[value='" + d.vocal_type + "']")) {
+            el("vocalTypeSelect").value = d.vocal_type;
+          }
+          if (d.vocal_tone && el("vocalToneSelect").querySelector("option[value='" + d.vocal_tone + "']")) {
+            el("vocalToneSelect").value = d.vocal_tone;
+          }
+          if (d.tts_voice && el("ttsVoiceSelect").querySelector("option[value='" + d.tts_voice + "']")) {
+            el("ttsVoiceSelect").value = d.tts_voice;
+          }
+          if (Array.isArray(d.instruments) && d.instruments.length) {
+            selectedInstruments = new Set(d.instruments);
+            renderInstruments();
+          }
+          el("videoRefStatus").textContent = "تمت قراءة بصمة الفيديو وتطبيق النوع والإيقاع والآلات تلقائياً!";
+        } catch (err) {
+          el("videoRefStatus").textContent = "خطأ أثناء التحليل: " + err.message;
+          showErr("خطأ بالاتصال أثناء تحليل الفيديو: " + err.message);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
       el("clearBtn").addEventListener("click", () => {
         el("titleInput").value = "";
         el("lyricsInput").value = "";
         el("notesInput").value = "";
         uploadedRefId = "";
         uploadedImageIds = [];
+        clearVideoRef();
         el("refAudioStatus").textContent = "يُستخدم مع Lyria-4 لبناء التوزيع الموسيقي على إيقاعك.";
         el("imagesStatus").textContent = "أي مشهد بلا صورة مرفوعة سيُجلب له تلقائياً من مولّد الصور الحقيقي.";
         showErr("");
@@ -686,6 +815,9 @@
           generation_mode: el("modeSelect").value,
           custom_notes: el("notesInput").value.trim(),
           reference_id: uploadedRefId,
+          video_ref_id: videoRefId,
+          match_video_effects: el("matchVideoEffectsCheck").checked,
+          use_video_bg_mix: Boolean(videoRefData && !videoRefData.has_vocals && el("useVideoBgMixCheck").checked),
           make_video: el("makeVideoCheck").checked,
           resolution: el("resolutionSelect").value,
           image_mode: el("imageModeSelect").value,

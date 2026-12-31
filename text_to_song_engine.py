@@ -18,13 +18,16 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import os
 import re
 import shutil
+import struct
 import subprocess
 import threading
 import time
 import uuid
+import wave
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -35,9 +38,11 @@ logger = logging.getLogger("text_to_song_engine")
 BASE_DIR = Path(__file__).resolve().parent
 OUTPUTS_ROOT = BASE_DIR / "pptx_app" / "outputs" / "_text_to_song"
 REF_UPLOAD_DIR = OUTPUTS_ROOT / "_uploaded_references"
+VIDEO_REF_UPLOAD_DIR = OUTPUTS_ROOT / "_uploaded_video_refs"
 IMG_UPLOAD_DIR = OUTPUTS_ROOT / "_uploaded_images"
 OUTPUTS_ROOT.mkdir(parents=True, exist_ok=True)
 REF_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+VIDEO_REF_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 IMG_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 JOB_TTL_SECONDS = 24 * 60 * 60
@@ -387,10 +392,11 @@ def _build_song_blueprint(
     bpm: int,
     duration_sec: int,
     custom_notes: str = "",
+    video_analysis: Optional[Dict[str, Any]] = None,
 ) -> Tuple[Dict[str, Any], str]:
     """
     استخدام مفاتيح Gemini النصية (أو Groq) لتنظيم الكلمات بدقة وتجهيز:
-      1) music_prompt: وصف تلحين إنجليزي احترافي لـ Lyria 4.
+      1) music_prompt: وصف تلحين إنجليزي احترافي لـ Lyria 4 (يدمج بصمة الفيديو المرجعي إن وجدت).
       2) structured_lyrics: الكلمات المنظمة دون حذف أو تحريف.
       3) scenes: مشاهد فيديو مناسبة لكلمات الأغنية مع photo_query إنجليزي للصور الحقيقية.
     """
@@ -404,12 +410,23 @@ def _build_song_blueprint(
     fallback_sections = _split_lyrics_sections(raw_lyrics)
     structured_fallback = "\n\n".join(f"[{s['tag']}]\n{s['text']}" for s in fallback_sections) or raw_lyrics.strip()
 
+    ref_block = ""
+    if isinstance(video_analysis, dict) and video_analysis.get("replication_prompt_en"):
+        ref_block = (
+            f" REFERENCE STYLE TO MATCH ACCURATELY: {video_analysis['replication_prompt_en']} "
+            f"(key/maqam feel: {video_analysis.get('musical_key') or 'auto'}, "
+            f"energy: {video_analysis.get('energy_level') or 'medium'}, "
+            f"reverb: {video_analysis.get('reverb_level') or 'medium'})."
+        )
+
     default_prompt = (
         f"Create a {duration_sec}-second {preset['en_genre']} at {bpm} BPM. "
         f"Mood: {preset['mood_desc']}. "
         f"Instrumentation: {', '.join(inst_en)}. "
-        f"Vocals: {vt['en']}, {vtn['en']}. "
-        + (f"Extra direction: {custom_notes.strip()}. " if custom_notes.strip() else "")
+        f"Vocals: {vt['en']}, {vtn['en']}."
+        + ref_block
+        + (f" Extra direction: {custom_notes.strip()}." if custom_notes.strip() else "")
+        + " "
         + (
             "Strictly instrumental track with no singing or spoken lyrics."
             if vocal_type == "instrumental"
@@ -434,7 +451,13 @@ def _build_song_blueprint(
         f"الآلات: {', '.join(inst_en)}\n"
         f"السرعة: {bpm} BPM | المدة المستهدفة: {duration_sec} ثانية\n"
         f"ملاحظات إضافية: {custom_notes or 'لا يوجد'}\n"
-        f"الكلمات:\n{raw_lyrics.strip()[:4500]}\n\n"
+        + (
+            f"بصمة الفيديو المرجعي التي يجب محاكاة إيقاعها ولحنها وتأثيراتها بدقة: {video_analysis.get('replication_prompt_en', '')}\n"
+            f"تفاصيل إضافية من المرجع: مقام/مفتاح={video_analysis.get('musical_key', '')}, صدى={video_analysis.get('reverb_level', '')}, طاقة={video_analysis.get('energy_level', '')}, اللحن={video_analysis.get('melody_notes_ar', '')}\n"
+            if isinstance(video_analysis, dict) and video_analysis.get("replication_prompt_en")
+            else ""
+        )
+        + f"الكلمات:\n{raw_lyrics.strip()[:4500]}\n\n"
         "صيغة JSON المطلوبة:\n"
         '{"structured_lyrics": "...", "music_prompt": "...", "scenes": [{"text": "...", "visual_prompt": "...", "photo_query": "...", "highlight_word": "..."}]}'
     )
@@ -588,10 +611,13 @@ def _render_tts_performance_track(
     bpm: int,
     duration_sec: int,
     output_format: str,
+    video_analysis: Optional[Dict[str, Any]] = None,
+    video_ref_mp3_path: Optional[Path] = None,
+    use_video_bg_mix: bool = False,
 ) -> Tuple[Path, str, float, str]:
     """
-    وضع الأداء الصوتي الفوري (باستخدام مفاتيح Gemini TTS النشطة في المشروع + إيقاع FFmpeg مخصص).
-    ملاحظة صريحة: هذا أداء إلقائي/إنشادي تعبيري وليس غناءً طربياً من نموذج Lyria.
+    وضع الأداء الصوتي الفوري (باستخدام مفاتيح Gemini TTS النشطة في المشروع + إيقاع FFmpeg مخصص
+    أو الخلفية الموسيقية المستخرجة من الفيديو المرجعي إن كانت بدون غناء).
     """
     preset = GENRE_PRESETS.get(genre_id, GENRE_PRESETS["enthusiastic"])
     vt_tone = VOCAL_TONES.get(vocal_tone, VOCAL_TONES[preset["default_vocal_tone"]])
@@ -677,14 +703,44 @@ def _render_tts_performance_track(
 
     total_dur = max(4.0, _probe_duration(vocals_merged) + 1.4)
     beat_wav = job_dir / "beat_bed.wav"
-    has_beat = _synthesize_genre_beat_wav(beat_wav, total_dur, genre_id, bpm)
+    used_ref_bg = False
+    if (
+        use_video_bg_mix
+        and video_ref_mp3_path
+        and video_ref_mp3_path.exists()
+        and not bool((video_analysis or {}).get("has_vocals", True))
+    ):
+        try:
+            subprocess.run(
+                [
+                    "ffmpeg", "-y", "-stream_loop", "-1", "-i", str(video_ref_mp3_path),
+                    "-t", f"{total_dur:.3f}", "-ac", "2", "-ar", "44100",
+                    "-af", f"afade=t=in:st=0:d=0.6,afade=t=out:st={max(0.0, total_dur - 1.2):.3f}:d=1.2",
+                    str(beat_wav),
+                ],
+                check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=90,
+            )
+            used_ref_bg = beat_wav.exists() and beat_wav.stat().st_size > 1000
+        except Exception:
+            used_ref_bg = False
+
+    has_beat = used_ref_bg or _synthesize_genre_beat_wav(beat_wav, total_dur, genre_id, bpm)
+
+    # ضبط الصدى والباس ليطابق تأثيرات الفيديو المرجعي المكتشفة
+    rev_lvl = str((video_analysis or {}).get("reverb_level") or "medium").lower()
+    bass_lvl = str((video_analysis or {}).get("bass_boost") or "medium").lower()
+    echo_filter = (
+        "aecho=0.8:0.65:75:0.30" if rev_lvl == "high"
+        else ("aecho=0.8:0.45:28:0.12" if rev_lvl == "low" else "aecho=0.8:0.5:42:0.18")
+    )
+    bass_filter = "bass=g=5:f=110," if bass_lvl == "high" else ("bass=g=2:f=110," if bass_lvl == "medium" else "")
+    bg_vol = "0.42" if used_ref_bg else "0.34"
 
     codec_args = ["-c:a", "pcm_s16le"] if out_ext == "wav" else ["-c:a", "libmp3lame", "-b:a", "192k"]
     if has_beat:
-        # إضافة لمسة صدى لطيفة للصوت + دمج الإيقاع الموسيقي بالخلفية
         fc = (
-            "[0:a]aecho=0.8:0.5:42:0.18,volume=1.18[v];"
-            "[1:a]volume=0.34[m];"
+            f"[0:a]{echo_filter},volume=1.18[v];"
+            f"[1:a]{bass_filter}volume={bg_vol}[m];"
             "[v][m]amix=inputs=2:duration=longest:dropout_transition=2,alimiter=limit=0.95[aout]"
         )
         subprocess.run(
@@ -709,11 +765,15 @@ def _render_tts_performance_track(
     vocals_merged.unlink(missing_ok=True)
 
     actual_dur = _probe_duration(final_track)
+    ref_note = " مع محاكاة إيقاع وتأثيرات الفيديو المرجعي" if video_analysis else ""
+    if used_ref_bg:
+        ref_note = " مع دمج الخلفية الموسيقية المستخرجة من الفيديو المرجعي"
     note = (
-        "تم إنتاج المسار بوضع الأداء الإلقائي/الإنشادي التعبيري عبر Gemini TTS مع إيقاع موسيقي مخصص للنوع "
+        f"تم إنتاج المسار بوضع الأداء الإلقائي/الإنشادي التعبيري عبر Gemini TTS{ref_note} "
         "(مفاتيح Gemini الحالية لا تتضمن فوترة لتشغيل نموذج الغناء الحقيقي Lyria-4؛ فور تفعيل مفتاح مدفوع يتحول تلقائياً للغناء الملحّن الكامل)."
     )
-    return final_track, f"gemini_tts_performance:{safe_voice}", actual_dur, note
+    engine_tag = f"gemini_tts_performance:{safe_voice}" + ("+video_bg" if used_ref_bg else ("+video_match" if video_analysis else ""))
+    return final_track, engine_tag, actual_dur, note
 
 
 def _render_music_video_clip(
@@ -958,16 +1018,25 @@ def _run_song_pipeline(
     width: int,
     height: int,
     fps: int,
+    video_ref_id: str = "",
+    match_video_effects: bool = True,
+    use_video_bg_mix: bool = False,
     previous_interaction_id: Optional[str] = None,
     edit_instruction: str = "",
 ) -> None:
     job_dir = OUTPUTS_ROOT / job_id
     job_dir.mkdir(parents=True, exist_ok=True)
     try:
+        video_analysis: Optional[Dict[str, Any]] = None
+        video_ref_mp3_path: Optional[Path] = None
+        if video_ref_id and match_video_effects:
+            video_analysis, video_ref_mp3_path = _load_video_reference(video_ref_id)
+
         # 1) التخطيط
-        _update_step(job_id, "plan", "running", 12, "جاري تحليل الكلمات وبناء وصف التلحين والمشاهد...", "بدء التخطيط الموسيقي والمرئي")
+        _update_step(job_id, "plan", "running", 12, "جاري تحليل الكلمات وبناء وصف التلحين والمشاهد...", "بدء التخطيط الموسيقي والمرئي" + (" مع محاكاة الفيديو المرجعي" if video_analysis else ""))
         blueprint, planner_model = _build_song_blueprint(
-            title, raw_lyrics, genre_id, vocal_type, vocal_tone, instruments, bpm, duration_sec, custom_notes
+            title, raw_lyrics, genre_id, vocal_type, vocal_tone, instruments, bpm, duration_sec, custom_notes,
+            video_analysis=video_analysis,
         )
         (job_dir / "lyrics.txt").write_text(blueprint["structured_lyrics"], encoding="utf-8")
         _update_step(job_id, "plan", "done", 28, "تم تنظيم الكلمات وبناء وصف التلحين.", f"نموذج التخطيط: {planner_model} | مشاهد مقترحة: {len(blueprint['scenes'])}")
@@ -982,6 +1051,16 @@ def _run_song_pipeline(
                 ref_bytes = cand.read_bytes()
                 ref_mime = "audio/wav" if cand.suffix.lower() == ".wav" else "audio/mpeg"
                 break
+        elif (
+            video_ref_mp3_path
+            and video_ref_mp3_path.exists()
+            and not previous_interaction_id
+            and not bool((video_analysis or {}).get("has_vocals", True))
+        ):
+            # تمرير الصوت المرجعي مباشرة إلى Lyria-4 فقط عندما يكون بدون غناء بشري لتجنب PROHIBITED_CONTENT
+            if video_ref_mp3_path.stat().st_size <= 8 * 1024 * 1024:
+                ref_bytes = video_ref_mp3_path.read_bytes()
+                ref_mime = "audio/mpeg"
 
         song_path: Optional[Path] = None
         audio_engine = ""
@@ -1009,7 +1088,7 @@ def _run_song_pipeline(
                 actual_dur = _probe_duration(song_path)
                 if returned_lyrics and vocal_type != "instrumental":
                     (job_dir / "lyrics.txt").write_text(blueprint["structured_lyrics"] + "\n\n---\n" + returned_lyrics, encoding="utf-8")
-                music_note = f"تم التلحين والغناء الحقيقي عبر {model_used}!"
+                music_note = f"تم التلحين والغناء الحقيقي عبر {model_used}!" + (" مع محاكاة الفيديو المرجعي." if video_analysis else "")
             else:
                 lyria_err = err_reason
                 if generation_mode == "lyria_only":
@@ -1031,6 +1110,9 @@ def _run_song_pipeline(
                 bpm=bpm,
                 duration_sec=duration_sec,
                 output_format=output_format,
+                video_analysis=video_analysis,
+                video_ref_mp3_path=video_ref_mp3_path,
+                use_video_bg_mix=use_video_bg_mix,
             )
 
         _update_step(job_id, "music", "done", 68 if make_video else 86, "تم إنتاج الملف الصوتي للأغنية بنجاح.", f"المحرّك: {audio_engine} | المدة: {actual_dur:.1f} ثانية")
@@ -1078,6 +1160,8 @@ def _run_song_pipeline(
             "image_sources": img_counts,
             "has_video": bool(clip_path and clip_path.exists()),
             "note": music_note,
+            "video_reference_id": video_ref_id or "",
+            "video_reference_analysis": video_analysis,
             "created_at": _now_iso(),
             "scenes": blueprint["scenes"],
         }
@@ -1189,6 +1273,9 @@ def start_text_to_song_job(payload: Dict[str, Any]) -> Dict[str, Any]:
 
     custom_notes = str(payload.get("custom_notes") or "").strip()[:400]
     reference_id = _safe_job_id(str(payload.get("reference_id") or ""))
+    video_ref_id = _safe_job_id(str(payload.get("video_ref_id") or ""))
+    match_video_effects = bool(payload.get("match_video_effects", True))
+    use_video_bg_mix = bool(payload.get("use_video_bg_mix", False))
     make_video = bool(payload.get("make_video", True))
     image_mode = str(payload.get("image_mode") or "auto").strip().lower()
     if image_mode not in ("auto", "real_photo", "gemini_ai", "card_only"):
@@ -1215,6 +1302,7 @@ def start_text_to_song_job(payload: Dict[str, Any]) -> Dict[str, Any]:
         "output_format": output_format,
         "generation_mode": generation_mode,
         "make_video": make_video,
+        "video_ref_id": video_ref_id,
         "lyrics": raw_lyrics,
         "status": "running",
         "progress": 5,
@@ -1252,6 +1340,9 @@ def start_text_to_song_job(payload: Dict[str, Any]) -> Dict[str, Any]:
         "width": width,
         "height": height,
         "fps": fps,
+        "video_ref_id": video_ref_id,
+        "match_video_effects": match_video_effects,
+        "use_video_bg_mix": use_video_bg_mix,
     })
     return {"job_id": job_id, "status": "running"}
 
@@ -1406,6 +1497,326 @@ def save_uploaded_reference_audio(file_bytes: bytes, filename: str) -> Dict[str,
     out_path.write_bytes(file_bytes)
     dur = _probe_duration(out_path)
     return {"reference_id": ref_id, "filename": Path(filename).name, "duration_sec": round(dur, 2)}
+
+
+def _analyze_audio_dsp(wav_path: Path) -> Dict[str, Any]:
+    """
+    تحليل صوتي رقمي حقيقي (Pure Python DSP) دون أي مكتبات خارجية إضافية:
+    يحسب الطاقة (RMS dB)، معدل العبور الصفري (لمعان الطيف)، حدة الإيقاع (Crest)،
+    وسرعة الإيقاع الفعلية BPM عبر ارتباط غلاف الطاقة (Onset Autocorrelation).
+    """
+    result: Dict[str, Any] = {
+        "duration_sec": 0.0,
+        "bpm_dsp": 110,
+        "energy_level": "medium",
+        "reverb_level": "medium",
+        "bass_boost": "medium",
+        "rms_db": -18.0,
+        "zcr": 0.08,
+        "crest": 3.5,
+    }
+    try:
+        with wave.open(str(wav_path), "rb") as wf:
+            n_ch = wf.getnchannels()
+            sw = wf.getsampwidth()
+            sr = wf.getframerate()
+            n_frames = wf.getnframes()
+            if sw != 2 or sr <= 0 or n_frames < sr // 2:
+                return result
+            max_frames = min(n_frames, sr * 75)
+            raw = wf.readframes(max_frames)
+            result["duration_sec"] = round(n_frames / float(sr), 2)
+
+        total_samples = len(raw) // 2
+        if n_ch > 1:
+            samples_iter = struct.unpack(f"<{total_samples}h", raw)
+            mono = [samples_iter[i] / 32768.0 for i in range(0, total_samples, n_ch)]
+        else:
+            samples_iter = struct.unpack(f"<{total_samples}h", raw)
+            mono = [s / 32768.0 for s in samples_iter]
+
+        if len(mono) < sr // 2:
+            return result
+
+        # حساب الطاقة الكلية ومعدل العبور الصفري
+        sq_sum = 0.0
+        peak = 1e-6
+        zcr_hits = 0
+        for i in range(1, len(mono)):
+            v = mono[i]
+            sq_sum += v * v
+            av = abs(v)
+            if av > peak:
+                peak = av
+            if (v >= 0) != (mono[i - 1] >= 0):
+                zcr_hits += 1
+        rms = math.sqrt(sq_sum / len(mono))
+        rms_db = 20.0 * math.log10(max(1e-6, rms))
+        crest = peak / max(1e-5, rms)
+        zcr = zcr_hits / float(len(mono))
+        result["rms_db"] = round(rms_db, 1)
+        result["zcr"] = round(zcr, 4)
+        result["crest"] = round(crest, 2)
+        result["energy_level"] = "high" if rms_db > -13.5 else ("low" if rms_db < -22.0 else "medium")
+        result["bass_boost"] = "high" if (zcr < 0.065 and crest >= 3.2) else ("low" if zcr > 0.14 else "medium")
+        result["reverb_level"] = "high" if crest < 2.9 else ("low" if crest > 4.6 else "medium")
+
+        # غلاف الطاقة + تغير الطاقة (Onset Envelope) بدقة ~50Hz لتقدير BPM بدقة 60–170
+        hop = max(256, int(sr / 50))
+        env: List[float] = []
+        for start in range(0, len(mono) - hop, hop):
+            seg = mono[start : start + hop]
+            e = math.sqrt(sum(x * x for x in seg) / len(seg))
+            env.append(e)
+        onset = [max(0.0, env[i] - env[i - 1]) for i in range(1, len(env))]
+        if len(onset) >= 120:
+            env_fps = sr / float(hop)
+            mean_o = sum(onset) / len(onset)
+            norm_o = [x - mean_o for x in onset]
+            best_lag = 0
+            best_score = -1e9
+            min_lag = max(4, int(round(env_fps * 60.0 / 170.0)))
+            max_lag = min(len(norm_o) // 2, int(round(env_fps * 60.0 / 60.0)))
+            for lag in range(min_lag, max_lag + 1):
+                s = 0.0
+                lim = len(norm_o) - lag
+                for i in range(lim):
+                    s += norm_o[i] * norm_o[i + lag]
+                # تفضيل طفيف للنبض الطبيعي حول 90–132 BPM لمنع أخطاء الضعف/النصف
+                cand_bpm = (env_fps * 60.0) / lag
+                weight = 1.0 - 0.15 * abs(cand_bpm - 115.0) / 60.0
+                score = s * weight
+                if score > best_score:
+                    best_score = score
+                    best_lag = lag
+            if best_lag > 0:
+                est_bpm = int(round((env_fps * 60.0) / best_lag))
+                while est_bpm < 65:
+                    est_bpm *= 2
+                while est_bpm > 165:
+                    est_bpm //= 2
+                result["bpm_dsp"] = max(55, min(165, est_bpm))
+    except Exception as exc:
+        logger.debug(f"DSP analysis error: {exc}")
+    return result
+
+
+def _load_video_reference(video_ref_id: str) -> Tuple[Optional[Dict[str, Any]], Optional[Path]]:
+    clean = _safe_job_id(video_ref_id)
+    if not clean:
+        return None, None
+    meta_path = VIDEO_REF_UPLOAD_DIR / f"{clean}.json"
+    mp3_path = VIDEO_REF_UPLOAD_DIR / f"{clean}.mp3"
+    analysis: Optional[Dict[str, Any]] = None
+    if meta_path.exists():
+        try:
+            analysis = json.loads(meta_path.read_text(encoding="utf-8"))
+        except Exception:
+            analysis = None
+    return analysis, (mp3_path if mp3_path.exists() else None)
+
+
+def analyze_reference_video(file_bytes: bytes, filename: str) -> Dict[str, Any]:
+    """
+    استخراج الصوت من أي فيديو مرفوع (أو ملف صوتي)، ثم تحليله عبر:
+      1) Pure Python DSP (BPM / طاقة / باس / صدى).
+      2) Gemini Multimodal Audio Listening (النوع، الآلات، اللحن، التأثيرات، الغناء، وصف المحاكاة).
+    يحذف ملف الفيديو الخام فوراً بعد استخراج الصوت للحفاظ على مساحة السيرفر.
+    """
+    ext = Path(filename or "").suffix.lower()
+    allowed_ext = {".mp4", ".mov", ".mkv", ".webm", ".avi", ".m4v", ".mp3", ".wav", ".m4a", ".ogg", ".aac"}
+    if ext not in allowed_ext:
+        raise ValueError("صيغة الملف غير مدعومة. ارفع فيديو (MP4/MOV/MKV/WEBM/AVI) أو صوتاً (MP3/WAV/M4A).")
+    if len(file_bytes) < 1024:
+        raise ValueError("الملف المرفوع صغير جداً أو فارغ.")
+    if len(file_bytes) > 60 * 1024 * 1024:
+        raise ValueError("حجم الملف يتجاوز الحد الأقصى (60MB).")
+
+    _cleanup_old_jobs()
+    ref_id = uuid.uuid4().hex[:12]
+    raw_path = VIDEO_REF_UPLOAD_DIR / f"{ref_id}_raw{ext}"
+    mp3_path = VIDEO_REF_UPLOAD_DIR / f"{ref_id}.mp3"
+    wav_path = VIDEO_REF_UPLOAD_DIR / f"{ref_id}_dsp.wav"
+    meta_path = VIDEO_REF_UPLOAD_DIR / f"{ref_id}.json"
+
+    try:
+        raw_path.write_bytes(file_bytes)
+        # استخراج الصوت كملف MP3 مضغوط (أول 90 ثانية كحد أقصى للتحليل السريع والدقيق)
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-i", str(raw_path),
+                "-vn", "-t", "90", "-ac", "1", "-ar", "22050", "-b:a", "48k",
+                str(mp3_path),
+            ],
+            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=90,
+        )
+        if not mp3_path.exists() or mp3_path.stat().st_size < 512:
+            raise ValueError("لم يتم العثور على مسار صوتي صالح داخل الفيديو المرفوع.")
+
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-i", str(mp3_path),
+                "-ac", "1", "-ar", "22050", "-c:a", "pcm_s16le",
+                str(wav_path),
+            ],
+            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60,
+        )
+    except ValueError:
+        raw_path.unlink(missing_ok=True)
+        mp3_path.unlink(missing_ok=True)
+        wav_path.unlink(missing_ok=True)
+        raise
+    except Exception as exc:
+        raw_path.unlink(missing_ok=True)
+        mp3_path.unlink(missing_ok=True)
+        wav_path.unlink(missing_ok=True)
+        raise ValueError(f"تعذر استخراج الصوت من الملف: {exc}")
+    finally:
+        raw_path.unlink(missing_ok=True)
+
+    dsp = _analyze_audio_dsp(wav_path)
+    wav_path.unlink(missing_ok=True)
+
+    # تحديد نوع افتراضي احتياطي من قياسات الـ DSP
+    fallback_genre = "sad" if dsp["bpm_dsp"] < 82 else ("dance" if dsp["bpm_dsp"] >= 124 and dsp["energy_level"] == "high" else ("patriotic" if 95 <= dsp["bpm_dsp"] <= 112 else "enthusiastic"))
+    valid_genres = list(GENRE_PRESETS.keys())
+    valid_vtypes = list(VOCAL_TYPES.keys())
+    valid_vtones = list(VOCAL_TONES.keys())
+    valid_inst = list(INSTRUMENTS_CATALOG.keys())
+
+    ai_prompt = (
+        "أنت مهندس صوت وملحن ومحلل موسيقي محترف. استمع جيداً لهذا المقطع الصوتي المستخرج من فيديو المستخدم، "
+        "وحلّله بدقة متناهية لمحاكاة إيقاعه ولحنه ونوعه وتأثيراته في أغنية جديدة.\n"
+        f"قياسات DSP الأولية للمساعدة: BPM تقريبي={dsp['bpm_dsp']}, طاقة={dsp['energy_level']}, مدة={dsp['duration_sec']}s.\n"
+        f"اختر genre_id من القائمة فقط: {valid_genres}\n"
+        f"اختر vocal_type من القائمة فقط: {valid_vtypes}\n"
+        f"اختر vocal_tone من القائمة فقط: {valid_vtones}\n"
+        f"اختر instruments من القائمة فقط: {valid_inst}\n"
+        "اختر tts_voice الأنسب من: ['Charon','Fenrir','Puck','Kore','Zephyr']\n"
+        "أرجع كائن JSON فقط بالحقول التالية:\n"
+        "{\n"
+        '  "genre_id": "...",\n'
+        '  "genre_label_ar": "وصف دقيق للنوع بالعربية",\n'
+        '  "bpm": 120,\n'
+        '  "musical_key": "المفتاح الموسيقي أو المقام التقريبي",\n'
+        '  "has_vocals": true,\n'
+        '  "vocal_type": "...",\n'
+        '  "vocal_tone": "...",\n'
+        '  "tts_voice": "...",\n'
+        '  "instruments": ["..."],\n'
+        '  "instruments_ar": "قائمة الآلات المسموعة بالعربية",\n'
+        '  "energy_level": "low|medium|high",\n'
+        '  "reverb_level": "low|medium|high",\n'
+        '  "bass_boost": "low|medium|high",\n'
+        '  "effects_ar": "وصف الصدى والإيقاع والبيس والتأثيرات الصوتية بالعربية",\n'
+        '  "mood_ar": "المزاج والشعور العام بالعربية",\n'
+        '  "melody_notes_ar": "وصف دقيق لحركة اللحن والبناء الإيقاعي (مقدمة/تصاعد/لازمة) بالعربية",\n'
+        '  "replication_prompt_en": "Detailed English music production prompt capturing exact genre, groove, tempo, instruments, harmonic mood, vocal delivery, reverb/effects, and dynamic build-up so an AI composer recreates this style without copying copyrighted lyrics."\n'
+        "}"
+    )
+
+    ai_data: Optional[Dict[str, Any]] = None
+    ai_model = "dsp_only"
+    try:
+        from pptx_app.modules.ai_router import call_studio_audio_analysis_json
+        ai_data, ai_model = call_studio_audio_analysis_json(mp3_path.read_bytes(), mime_type="audio/mp3", prompt=ai_prompt)
+    except Exception as exc:
+        logger.debug(f"Gemini audio analysis failed: {exc}")
+
+    genre_id = fallback_genre
+    vocal_type = GENRE_PRESETS[genre_id]["default_vocal_type"]
+    vocal_tone = GENRE_PRESETS[genre_id]["default_vocal_tone"]
+    tts_voice = GENRE_PRESETS[genre_id]["default_tts_voice"]
+    instruments = list(GENRE_PRESETS[genre_id]["default_instruments"])
+    bpm = int(dsp["bpm_dsp"])
+    has_vocals = True
+    musical_key = "auto"
+    energy_level = dsp["energy_level"]
+    reverb_level = dsp["reverb_level"]
+    bass_boost = dsp["bass_boost"]
+    genre_label_ar = GENRE_PRESETS[genre_id]["label"]
+    instruments_ar = "، ".join(INSTRUMENTS_CATALOG[i]["label"] for i in instruments if i in INSTRUMENTS_CATALOG)
+    effects_ar = f"صدى: {reverb_level} | بيس: {bass_boost} | طاقة: {energy_level}"
+    mood_ar = GENRE_PRESETS[genre_id]["mood_desc"]
+    melody_notes_ar = f"تم قياس الإيقاع رقمياً بسرعة {bpm} BPM وطاقة {energy_level}."
+    replication_prompt_en = (
+        f"Match a {bpm} BPM {GENRE_PRESETS[genre_id]['en_genre']} feel with {energy_level} energy, "
+        f"{reverb_level} reverb, and {bass_boost} bass presence."
+    )
+
+    if isinstance(ai_data, dict):
+        g = str(ai_data.get("genre_id") or "").strip().lower()
+        if g in GENRE_PRESETS:
+            genre_id = g
+        vt = str(ai_data.get("vocal_type") or "").strip().lower()
+        if vt in VOCAL_TYPES:
+            vocal_type = vt
+        vtn = str(ai_data.get("vocal_tone") or "").strip().lower()
+        if vtn in VOCAL_TONES:
+            vocal_tone = vtn
+        tv = str(ai_data.get("tts_voice") or "").strip()
+        if tv in _VALID_GEMINI_VOICES:
+            tts_voice = tv
+        raw_inst = ai_data.get("instruments")
+        if isinstance(raw_inst, list):
+            filtered = [str(i).strip().lower() for i in raw_inst if str(i).strip().lower() in INSTRUMENTS_CATALOG]
+            if filtered:
+                instruments = filtered
+        try:
+            ai_bpm = int(round(float(ai_data.get("bpm") or 0)))
+            if 55 <= ai_bpm <= 165:
+                bpm = ai_bpm
+        except Exception:
+            pass
+        if isinstance(ai_data.get("has_vocals"), bool):
+            has_vocals = ai_data["has_vocals"]
+        for field in ("energy_level", "reverb_level", "bass_boost"):
+            val = str(ai_data.get(field) or "").strip().lower()
+            if val in ("low", "medium", "high"):
+                if field == "energy_level":
+                    energy_level = val
+                elif field == "reverb_level":
+                    reverb_level = val
+                else:
+                    bass_boost = val
+        musical_key = str(ai_data.get("musical_key") or musical_key).strip()[:80]
+        genre_label_ar = str(ai_data.get("genre_label_ar") or GENRE_PRESETS[genre_id]["label"]).strip()[:120]
+        instruments_ar = str(ai_data.get("instruments_ar") or instruments_ar).strip()[:200]
+        effects_ar = str(ai_data.get("effects_ar") or effects_ar).strip()[:240]
+        mood_ar = str(ai_data.get("mood_ar") or mood_ar).strip()[:200]
+        melody_notes_ar = str(ai_data.get("melody_notes_ar") or melody_notes_ar).strip()[:400]
+        rp = str(ai_data.get("replication_prompt_en") or "").strip()
+        if len(rp) > 20:
+            replication_prompt_en = rp[:900]
+
+    analysis = {
+        "video_ref_id": ref_id,
+        "filename": Path(filename).name,
+        "duration_sec": dsp["duration_sec"],
+        "analyzer_model": ai_model,
+        "genre_id": genre_id,
+        "genre_label_ar": genre_label_ar,
+        "bpm": max(55, min(160, int(bpm))),
+        "bpm_dsp": dsp["bpm_dsp"],
+        "musical_key": musical_key,
+        "has_vocals": has_vocals,
+        "vocal_type": vocal_type,
+        "vocal_tone": vocal_tone,
+        "tts_voice": tts_voice,
+        "instruments": instruments,
+        "instruments_ar": instruments_ar,
+        "energy_level": energy_level,
+        "reverb_level": reverb_level,
+        "bass_boost": bass_boost,
+        "rms_db": dsp["rms_db"],
+        "effects_ar": effects_ar,
+        "mood_ar": mood_ar,
+        "melody_notes_ar": melody_notes_ar,
+        "replication_prompt_en": replication_prompt_en,
+        "lyria_audio_ref_allowed": not has_vocals,
+    }
+    meta_path.write_text(json.dumps(analysis, ensure_ascii=False, indent=2), encoding="utf-8")
+    return analysis
 
 
 def save_uploaded_scene_image(file_bytes: bytes, filename: str) -> Dict[str, str]:

@@ -953,7 +953,7 @@ def _build_bundle_zip(job_dir: Path, title: str, song_file: Path) -> Path:
 def _init_steps(make_video: bool) -> List[Dict[str, Any]]:
     steps = [
         {"id": "plan", "label": "تنظيم الكلمات وبناء وصف التلحين", "status": "pending"},
-        {"id": "music", "label": "توليد اللحن والغناء (Lyria / Gemini TTS)", "status": "pending"},
+        {"id": "music", "label": "توليد اللحن والغناء (Lyria / HeartMuLa مجاني / Gemini TTS)", "status": "pending"},
     ]
     if make_video:
         steps.append({"id": "video", "label": "تجهيز الصور الحقيقية ومونتاج كليب الفيديو MP4", "status": "pending"})
@@ -1068,6 +1068,7 @@ def _run_song_pipeline(
         music_note = ""
         actual_dur = 0.0
         lyria_err = ""
+        free_err = ""
 
         if generation_mode in ("auto", "lyria_only"):
             from pptx_app.modules.ai_router import call_studio_music_bytes
@@ -1098,8 +1099,86 @@ def _run_song_pipeline(
                         f"التفاصيل: {err_reason[:180]}"
                     )
 
+        # 2-ب) محرك الغناء والتلحين الحقيقي المجاني (HeartMuLa / ACE-Step v1.5 عبر Hugging Face ZeroGPU)
+        if song_path is None and generation_mode in ("auto", "free_singing"):
+            skip_msg = f"تجاوز Lyria ({lyria_err[:120]}) — الانتقال إلى محرك الغناء الحقيقي المجاني (HeartMuLa)..." if lyria_err else "جاري التلحين والغناء الحقيقي مجاناً عبر HeartMuLa..."
+            _update_step(job_id, "music", "running", 48, "جاري التلحين والغناء الحقيقي مجاناً (قد يستغرق 30-75 ثانية)...", skip_msg)
+            preset = GENRE_PRESETS.get(genre_id, GENRE_PRESETS["enthusiastic"])
+            inst_tags = [INSTRUMENTS_CATALOG[i]["en"].split()[0] for i in instruments if i in INSTRUMENTS_CATALOG]
+            genre_short = {
+                "enthusiastic": "arabic pop,motivational,energetic,anthem",
+                "patriotic": "arabic orchestral,patriotic,epic,marching",
+                "dance": "arabic dance pop,upbeat,festive,party",
+                "sad": "arabic ballad,emotional,sad,slow,melancholic",
+                "romantic": "arabic romantic,warm,love song,soft",
+                "shaila": "arabic khaleeji,traditional,drums,chant",
+                "rap": "arabic hip hop,rap,trap beat,fast",
+                "kids": "arabic kids song,cheerful,playful,happy",
+            }.get(genre_id, "arabic pop,modern")
+            vocal_tag = {
+                "male": "male vocal",
+                "female": "female vocal",
+                "choir": "choir,ensemble vocals",
+                "duet": "duet,male and female vocals",
+                "instrumental": "instrumental,no vocals",
+            }.get(vocal_type, "male vocal")
+            tone_tag = {
+                "powerful": "powerful",
+                "warm": "emotional,warm",
+                "tarab": "oriental,maqam,expressive",
+                "bright": "bright,uplifting",
+                "fast": "fast rhythm",
+            }.get(vocal_tone, "expressive")
+            ref_tags = ""
+            if isinstance(video_analysis, dict) and video_analysis.get("bpm"):
+                ref_tags = f",{video_analysis.get('energy_level') or 'medium'} energy"
+            if custom_notes.strip():
+                ref_tags += f",{custom_notes.strip()[:40]}"
+            hf_tags = f"{genre_short},{vocal_tag},{tone_tag},{bpm} bpm,{','.join(inst_tags[:5])}{ref_tags}"
+            hf_caption = f"{preset['en_genre']}, {vocal_tag}, {tone_tag}, {bpm} BPM, {', '.join(inst_tags[:5])}"
+            if isinstance(video_analysis, dict) and video_analysis.get("replication_prompt_en"):
+                hf_caption = f"{hf_caption}. {video_analysis['replication_prompt_en'][:240]}"
+
+            from pptx_app.modules.ai_router import call_studio_free_song_bytes
+            hf_lyrics = "[Instrumental]\n" if vocal_type == "instrumental" else blueprint["structured_lyrics"]
+            free_dur = max(25, min(90, int(duration_sec or 45)))
+            free_bytes, free_mime, free_engine, free_err = call_studio_free_song_bytes(
+                hf_lyrics,
+                hf_tags,
+                caption=hf_caption,
+                bpm=bpm,
+                duration_sec=free_dur,
+                vocal_language="ar",
+            )
+            if free_bytes:
+                src_ext = "wav" if "wav" in (free_mime or "").lower() else ("flac" if "flac" in (free_mime or "").lower() else "mp3")
+                raw_path = job_dir / f"song_hf_raw.{src_ext}"
+                raw_path.write_bytes(free_bytes)
+                want_ext = "wav" if output_format == "wav" else "mp3"
+                song_path = job_dir / f"song.{want_ext}"
+                if src_ext == want_ext:
+                    shutil.move(str(raw_path), str(song_path))
+                else:
+                    codec_args = ["-c:a", "pcm_s16le"] if want_ext == "wav" else ["-c:a", "libmp3lame", "-b:a", "192k"]
+                    try:
+                        subprocess.run(
+                            ["ffmpeg", "-y", "-i", str(raw_path), "-ar", "44100", "-ac", "2", *codec_args, str(song_path)],
+                            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=90,
+                        )
+                        raw_path.unlink(missing_ok=True)
+                    except Exception:
+                        shutil.move(str(raw_path), str(job_dir / f"song.{src_ext}"))
+                        song_path = job_dir / f"song.{src_ext}"
+                audio_engine = free_engine
+                actual_dur = _probe_duration(song_path)
+                music_note = (
+                    f"تم التلحين والغناء الحقيقي مجاناً عبر {free_engine} (بدون مفتاح مدفوع)!"
+                    + (" مع محاكاة إيقاع ونوع الفيديو المرجعي." if video_analysis else "")
+                )
+
         if song_path is None:
-            _update_step(job_id, "music", "running", 52, "الانتقال إلى وضع الأداء الصوتي والإيقاعي الفوري بمفاتيح المشروع...", f"سبب تجاوز Lyria: {lyria_err or 'وضع الأداء المباشر'}")
+            reason = free_err or lyria_err or "وضع الأداء المباشر"
+            _update_step(job_id, "music", "running", 56, "الانتقال إلى وضع الأداء الصوتي والإيقاعي الفوري بمفاتيح المشروع...", f"سبب الانتقال لوضع Gemini TTS: {reason[:180]}")
             song_path, audio_engine, actual_dur, music_note = _render_tts_performance_track(
                 job_dir=job_dir,
                 structured_lyrics=blueprint["structured_lyrics"],
@@ -1268,7 +1347,7 @@ def start_text_to_song_job(payload: Dict[str, Any]) -> Dict[str, Any]:
 
     output_format = "wav" if str(payload.get("output_format") or "mp3").strip().lower() == "wav" else "mp3"
     generation_mode = str(payload.get("generation_mode") or "auto").strip().lower()
-    if generation_mode not in ("auto", "lyria_only", "tts_performance"):
+    if generation_mode not in ("auto", "free_singing", "lyria_only", "tts_performance"):
         generation_mode = "auto"
 
     custom_notes = str(payload.get("custom_notes") or "").strip()[:400]
@@ -1878,6 +1957,9 @@ def get_text_to_song_capabilities() -> Dict[str, Any]:
         "ai": ai_status,
         "ffmpeg_ready": has_ffmpeg,
         "lyria_models": ai_status.get("music_models", ["lyria-4", "lyria-3.5", "lyria-3-clip-preview"]),
+        "free_singing_ready": bool(ai_status.get("free_singing_ready", True)),
+        "free_singing_engine": ai_status.get("free_singing_engine", "HeartMuLa (مجاني)"),
+        "hf_token_configured": bool(ai_status.get("hf_token_configured", False)),
         "tts_voices_count": len(_VALID_GEMINI_VOICES),
         "genres_count": len(GENRE_PRESETS),
         "real_photo_engine": "Wikipedia PageImages + Wikimedia Commons",

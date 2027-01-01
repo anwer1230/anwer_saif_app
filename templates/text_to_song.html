@@ -264,8 +264,9 @@
         <div>
           <label for="modeSelect">محرّك التلحين</label>
           <select id="modeSelect">
-            <option value="auto" selected>تلقائي (Lyria الغنائي → Gemini TTS الفوري)</option>
-            <option value="lyria_only">Lyria فقط (غناء ولحن AI حقيقي — يحتاج مفتاح مدفوع)</option>
+            <option value="auto" selected>تلقائي (Lyria → غناء مجاني HeartMuLa → Gemini TTS)</option>
+            <option value="free_singing">غناء وتلحين حقيقي مجاني (HeartMuLa / ACE-Step v1.5)</option>
+            <option value="lyria_only">Lyria فقط (غناء ولحن AI — يحتاج مفتاح مدفوع)</option>
             <option value="tts_performance">أداء إلقائي/إنشادي فوري + إيقاع FFmpeg (مجاني)</option>
           </select>
         </div>
@@ -471,11 +472,11 @@
           bar.textContent = "";
           const ai = cap.ai || {};
           const items = [
+            { text: "غناء مجاني حقيقي: " + (cap.free_singing_engine || "HeartMuLa"), ok: Boolean(cap.free_singing_ready !== false) },
             { text: "مفاتيح Gemini: " + (ai.gemini_keys_ready ?? 0) + "/" + (ai.gemini_keys_total ?? 0), ok: (ai.gemini_keys_ready || 0) > 0 },
-            { text: "أصوات Gemini TTS: " + (cap.tts_voices_count || 5), ok: (ai.gemini_keys_total || 0) > 0 },
-            { text: "Lyria-4 جاهز للفحص: " + (ai.gemini_music_keys_ready ?? 0), ok: (ai.gemini_music_keys_ready || 0) > 0 },
+            { text: "HF_TOKEN: " + (cap.hf_token_configured ? "مضبوط (ACE-Step مفعّل)" : "اختياري (HeartMuLa يعمل بدونه)"), ok: Boolean(cap.hf_token_configured) },
+            { text: "Lyria-4 مدفوع: " + (ai.gemini_music_keys_ready ?? 0), ok: (ai.gemini_music_keys_ready || 0) > 0 },
             { text: "FFmpeg: " + (cap.ffmpeg_ready ? "جاهز" : "غير متوفر"), ok: Boolean(cap.ffmpeg_ready) },
-            { text: "صور حقيقية دائمة: Wikipedia/Wikimedia", ok: true },
           ];
           items.forEach((it) => {
             const s = document.createElement("span");
@@ -485,8 +486,10 @@
           });
           const notice = el("billingNotice");
           notice.textContent =
-            "مرتبط مباشرة بمفاتيح المشروع: في الوضع التلقائي يحاول المحرك التلحين والغناء الحقيقي عبر Lyria-4 أولاً (يحتاج مفتاح Gemini مُفعّل عليه الفوترة). " +
-            "وإذا كانت المفاتيح الحالية على الباقة المجانية، ينتقل تلقائياً وبوضوح إلى وضع الأداء الإلقائي/الإنشادي عبر Gemini TTS النشط + إيقاع FFmpeg مخصص لكل نوع أغنية، مع إنتاج كليب الفيديو الكامل.";
+            "تم تفعيل الغناء والتلحين الحقيقي المجاني (HeartMuLa — 3 مرايا مجانية بدون مفتاح مدفوع أو فوترة)! " +
+            "في الوضع التلقائي يجرب المحرك Lyria-4 أولاً، ثم ينتقل فوراً إلى HeartMuLa لتلحين وغناء كلماتك العربية فعلياً، " +
+            "وإذا انشغلت خوادم ZeroGPU ينتقل لوضع Gemini TTS + إيقاع FFmpeg حتى لا تفشل العملية أبداً. " +
+            "(يمكن اختيارياً إضافة HF_TOKEN مجاني في إعدادات السيرفر لتفعيل ACE-Step v1.5 وحصة أكبر.)";
           notice.classList.remove("hidden");
         } catch (err) {
           showErr("تعذر قراءة إعدادات الاستوديو: " + err.message);

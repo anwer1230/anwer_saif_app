@@ -1017,10 +1017,330 @@ def call_studio_audio_analysis_json(
     return None, last_err or "audio_analysis_failed"
 
 
+_HEARTMULA_MIRRORS: List[Tuple[str, str]] = [
+    ("heartmula:mrfakename", "https://mrfakename-heartmula.hf.space"),
+    ("heartmula:projectlosangeles", "https://projectlosangeles-heartmula.hf.space"),
+    ("heartmula:daesung1", "https://daesung1-heartmula.hf.space"),
+]
+_ACESTEP_V15_BASE = "https://ace-music-ace-step-v1-5.hf.space"
+
+
+def get_hf_token() -> str:
+    """قراءة رمز Hugging Face الاختياري من متغيرات البيئة فقط (بدون أي قيم ثابتة في الكود)."""
+    for env_name in ("HF_TOKEN", "HUGGINGFACE_TOKEN", "HF_API_TOKEN"):
+        val = (os.environ.get(env_name) or "").strip()
+        if val:
+            return val
+    return ""
+
+
+def _hf_headers() -> Dict[str, str]:
+    tok = get_hf_token()
+    hdr = {"User-Agent": _IMAGE_UA}
+    if tok:
+        hdr["Authorization"] = f"Bearer {tok}"
+    return hdr
+
+
+def _is_valid_audio_bytes(raw: bytes) -> Tuple[bool, str]:
+    if not raw or len(raw) < 4096:
+        return False, ""
+    head = raw[:12]
+    if head[:4] == b"RIFF" and head[8:12] == b"WAVE":
+        return True, "audio/wav"
+    if head[:3] == b"ID3" or (len(head) >= 2 and head[0] == 0xFF and (head[1] & 0xE0) == 0xE0):
+        return True, "audio/mpeg"
+    if head[:4] == b"fLaC":
+        return True, "audio/flac"
+    if head[:4] == b"OggS":
+        return True, "audio/ogg"
+    return False, ""
+
+
+def _call_gradio_queue(
+    base_url: str,
+    api_prefix: str,
+    fn_index: int,
+    trigger_id: Any,
+    data: List[Any],
+    *,
+    timeout_total: float = 120.0,
+) -> Tuple[Optional[List[Any]], str]:
+    """عميل Gradio 5/6 خفيف عبر requests فقط (queue/join + queue/data SSE)."""
+    import uuid as _uuid
+
+    prefix = (api_prefix or "/gradio_api").rstrip("/")
+    sh = _uuid.uuid4().hex[:12]
+    hdr = _hf_headers()
+    hdr["Content-Type"] = "application/json"
+
+    join_payload = {
+        "data": data,
+        "event_data": None,
+        "fn_index": fn_index,
+        "trigger_id": trigger_id,
+        "session_hash": sh,
+    }
+    try:
+        rj = requests.post(f"{base_url}{prefix}/queue/join", headers=hdr, json=join_payload, timeout=20)
+        if rj.status_code != 200:
+            return None, f"queue_join HTTP {rj.status_code}: {rj.text[:160]}"
+    except Exception as exc:
+        return None, f"queue_join error: {str(exc)[:140]}"
+
+    deadline = time.time() + max(20.0, timeout_total)
+    try:
+        with requests.get(
+            f"{base_url}{prefix}/queue/data",
+            params={"session_hash": sh},
+            headers=_hf_headers(),
+            stream=True,
+            timeout=(15, max(25.0, timeout_total)),
+        ) as rs:
+            if rs.status_code != 200:
+                return None, f"queue_data HTTP {rs.status_code}"
+            for raw_line in rs.iter_lines(decode_unicode=True):
+                if time.time() > deadline:
+                    return None, "timeout_waiting_gpu"
+                if not raw_line or not raw_line.startswith("data: "):
+                    continue
+                try:
+                    msg = json.loads(raw_line[6:])
+                except Exception:
+                    continue
+                mtype = msg.get("msg")
+                if mtype == "process_completed":
+                    out = msg.get("output") or {}
+                    if not msg.get("success"):
+                        err = str(out.get("error") or out.get("title") or "worker_failed")[:220]
+                        return None, err
+                    return out.get("data") or [], ""
+    except Exception as exc:
+        return None, f"queue_stream error: {str(exc)[:140]}"
+
+    return None, "stream_ended_without_result"
+
+
+def _extract_gradio_file_url(item: Any, base_url: str, api_prefix: str = "/gradio_api") -> str:
+    if isinstance(item, dict):
+        u = str(item.get("url") or "").strip()
+        if u.startswith(("https://", "http://")):
+            return u
+        p = str(item.get("path") or "").strip()
+        if p:
+            return f"{base_url}{(api_prefix or '/gradio_api').rstrip('/')}/file={p}"
+    elif isinstance(item, list) and item:
+        return _extract_gradio_file_url(item[0], base_url, api_prefix)
+    elif isinstance(item, str) and item.startswith(("https://", "http://")):
+        return item
+    return ""
+
+
+def _try_heartmula_space(
+    base_url: str,
+    lyrics: str,
+    tags: str,
+    duration_sec: int,
+    *,
+    timeout_total: float = 125.0,
+) -> Tuple[Optional[bytes], str, str]:
+    try:
+        cfg_r = requests.get(f"{base_url}/config", headers=_hf_headers(), timeout=15)
+        if cfg_r.status_code != 200:
+            return None, "", f"config HTTP {cfg_r.status_code}"
+        cfg = cfg_r.json()
+    except Exception as exc:
+        return None, "", f"config error: {str(exc)[:120]}"
+
+    api_prefix = str(cfg.get("api_prefix") or "/gradio_api")
+    dep = None
+    for d in cfg.get("dependencies") or []:
+        if d.get("api_name") == "generate_music" and len(d.get("inputs") or []) == 6:
+            dep = d
+            break
+    if not dep:
+        return None, "", "generate_music_endpoint_missing"
+
+    safe_dur = max(20, min(90, int(duration_sec or 45)))
+    data = [
+        lyrics,
+        tags,
+        safe_dur,
+        1.0,   # Temperature
+        50,    # Top-K
+        1.5,   # CFG Scale
+    ]
+    trigger_id = (dep.get("targets") or [[None]])[0][0]
+    out_data, err = _call_gradio_queue(
+        base_url,
+        api_prefix,
+        int(dep["id"]),
+        trigger_id,
+        data,
+        timeout_total=timeout_total,
+    )
+    if err or not out_data:
+        return None, "", err or "empty_output"
+
+    file_url = _extract_gradio_file_url(out_data[0], base_url, api_prefix)
+    if not file_url:
+        return None, "", "audio_url_missing"
+    try:
+        dl = requests.get(file_url, headers=_hf_headers(), timeout=60)
+        if dl.status_code != 200:
+            return None, "", f"download HTTP {dl.status_code}"
+        ok, mime = _is_valid_audio_bytes(dl.content)
+        if not ok:
+            return None, "", "invalid_audio_bytes"
+        return dl.content, mime, ""
+    except Exception as exc:
+        return None, "", f"download error: {str(exc)[:120]}"
+
+
+def _try_acestep_v15_space(
+    lyrics: str,
+    caption: str,
+    bpm: int,
+    duration_sec: int,
+    *,
+    vocal_language: str = "ar",
+    timeout_total: float = 135.0,
+) -> Tuple[Optional[bytes], str, str]:
+    """استدعاء ديناميكي لـ ACE-Music/Ace-Step-v1.5 (يدعم العربية 'ar' وموصى به مع HF_TOKEN)."""
+    try:
+        cfg_r = requests.get(f"{_ACESTEP_V15_BASE}/config", headers=_hf_headers(), timeout=18)
+        if cfg_r.status_code != 200:
+            return None, "", f"config HTTP {cfg_r.status_code}"
+        cfg = cfg_r.json()
+    except Exception as exc:
+        return None, "", f"config error: {str(exc)[:120]}"
+
+    api_prefix = str(cfg.get("api_prefix") or "/gradio_api")
+    comps = {c["id"]: c for c in cfg.get("components") or []}
+    dep = None
+    for d in cfg.get("dependencies") or []:
+        if d.get("api_name") == "generation_wrapper":
+            dep = d
+            break
+    if not dep:
+        return None, "", "generation_wrapper_missing"
+
+    data: List[Any] = []
+    label_idx: Dict[str, List[int]] = {}
+    for idx, cid in enumerate(dep.get("inputs") or []):
+        c = comps.get(cid) or {}
+        p = c.get("props") or {}
+        val = None if c.get("type") == "state" else p.get("value")
+        data.append(val)
+        lbl = str(p.get("label") or "").strip().lower()
+        if lbl:
+            label_idx.setdefault(lbl, []).append(idx)
+
+    def _set_first(label_name: str, value: Any) -> None:
+        idxs = label_idx.get(label_name.lower())
+        if idxs:
+            data[idxs[0]] = value
+
+    if len(data) > 1:
+        data[1] = "custom"
+    _set_first("vocal language (optional)", vocal_language)
+    _set_first("vocal language", vocal_language)
+    _set_first("prompt", caption)
+    _set_first("lyrics", lyrics)
+    _set_first("bpm (optional)", max(55, min(165, int(bpm or 120))))
+    _set_first("audio duration (seconds)", max(20, min(90, int(duration_sec or 45))))
+    _set_first("batch size", 1)
+    _set_first("audio format", "mp3")
+    _set_first("random seed", True)
+
+    trigger_id = (dep.get("targets") or [[None]])[0][0]
+    out_data, err = _call_gradio_queue(
+        _ACESTEP_V15_BASE,
+        api_prefix,
+        int(dep["id"]),
+        trigger_id,
+        data,
+        timeout_total=timeout_total,
+    )
+    if err or not out_data:
+        return None, "", err or "empty_output"
+
+    file_url = _extract_gradio_file_url(out_data[0], _ACESTEP_V15_BASE, api_prefix)
+    if not file_url:
+        return None, "", "audio_url_missing"
+    try:
+        dl = requests.get(file_url, headers=_hf_headers(), timeout=60)
+        if dl.status_code != 200:
+            return None, "", f"download HTTP {dl.status_code}"
+        ok, mime = _is_valid_audio_bytes(dl.content)
+        if not ok:
+            return None, "", "invalid_audio_bytes"
+        return dl.content, mime, ""
+    except Exception as exc:
+        return None, "", f"download error: {str(exc)[:120]}"
+
+
+def call_studio_free_song_bytes(
+    lyrics: str,
+    tags: str,
+    *,
+    caption: str = "",
+    bpm: int = 120,
+    duration_sec: int = 45,
+    vocal_language: str = "ar",
+    timeout_per_mirror: float = 125.0,
+) -> Tuple[Optional[bytes], str, str, str]:
+    """
+    توليد أغنية حقيقية بغناء وتلحين كامل مجاناً عبر نماذج المصادر المفتوحة على Hugging Face ZeroGPU:
+      1) مرايا HeartMuLa (الأسرع وموثوق بالعربية بدون مفتاح — 48kHz).
+      2) ACE-Music/Ace-Step-v1.5 (عند توفر HF_TOKEN في بيئة السيرفر أو كمحاولة إضافية).
+    يُرجع: (audio_bytes, mime_type, engine_name, error_summary).
+    """
+    clean_lyrics = (lyrics or "").strip()
+    clean_tags = re.sub(r"\s+", " ", (tags or "arabic pop, upbeat, vocals, studio")).strip()[:260]
+    clean_caption = (caption or clean_tags).strip()[:450]
+    if not clean_lyrics:
+        clean_lyrics = "[Verse]\nموسيقى وأمل ونور"
+
+    errors: List[str] = []
+
+    # إذا توفر HF_TOKEN نجرب ACE-Step v1.5 أيضاً كخيار غنائي متقدم، لكن نبدأ دائماً بمرايا HeartMuLa المثبتة.
+    for engine_name, base_url in _HEARTMULA_MIRRORS:
+        audio_bytes, mime, err = _try_heartmula_space(
+            base_url,
+            clean_lyrics,
+            clean_tags,
+            duration_sec,
+            timeout_total=timeout_per_mirror,
+        )
+        if audio_bytes:
+            return audio_bytes, mime, engine_name, ""
+        errors.append(f"{engine_name}: {err}")
+        logger.info(f"Free singing mirror {engine_name} skipped: {err}")
+
+    if get_hf_token():
+        audio_bytes, mime, err = _try_acestep_v15_space(
+            clean_lyrics,
+            clean_caption,
+            bpm,
+            duration_sec,
+            vocal_language=vocal_language,
+            timeout_total=timeout_per_mirror,
+        )
+        if audio_bytes:
+            return audio_bytes, mime, "acestep-v1.5:hf", ""
+        errors.append(f"acestep-v1.5: {err}")
+    else:
+        errors.append("acestep-v1.5: يحتاج HF_TOKEN لحصة ZeroGPU (180s)")
+
+    return None, "", "", " | ".join(errors)[:420]
+
+
 def get_studio_ai_status() -> Dict[str, Any]:
     """إرجاع حالة آمنة لمفاتيح الذكاء الاصطناعي والنماذج دون كشف أي أسرار."""
     all_keys = get_gemini_keys()
     groq_keys = get_groq_keys()
+    hf_ok = bool(get_hf_token())
     now = time.time()
     with _STATE_LOCK:
         cooling_count = sum(1 for k in all_keys if _KEY_COOLDOWN_UNTIL.get(k, 0.0) > now)
@@ -1035,6 +1355,10 @@ def get_studio_ai_status() -> Dict[str, Any]:
         "gemini_music_keys_ready": max(0, len(all_keys) - music_cooling),
         "groq_configured": groq_ok,
         "groq_keys_total": len(groq_keys),
+        "hf_token_configured": hf_ok,
+        "free_singing_ready": True,
+        "free_singing_engine": "HeartMuLa (3 مرايا مجانية)" + (" + ACE-Step v1.5" if hf_ok else ""),
+        "free_singing_mirrors": [m[0] for m in _HEARTMULA_MIRRORS] + (["acestep-v1.5:hf"] if hf_ok else []),
         "text_models": TEXT_MODELS,
         "code_models": CODE_MODELS,
         "image_models": IMAGE_MODELS,
